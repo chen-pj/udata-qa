@@ -47,7 +47,9 @@ def get(url, tries=3):
 
 def abs_url(href):
     href = html.unescape(href)
-    return href if href.startswith("http") else urllib.parse.urljoin(SITE + "/", href)
+    url = href if href.startswith("http") else urllib.parse.urljoin(SITE + "/", href)
+    # 平台連結直接放中文檔名，要先編碼；已編碼的 %XX 保留不動
+    return urllib.parse.quote(url, safe=":/?=&%#;,+@")
 
 
 def parse_category(cat):
