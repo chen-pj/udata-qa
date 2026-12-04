@@ -517,7 +517,9 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                   const rowH = 26;
                   const topPad = 14;
                   const bottomPad = 32;
-                  const leftPad = 138;
+                  // 標籤（含系名）較長時，左側留更多空間
+                  const maxLabel = Math.max(...displayRows.map((r) => shortSchoolName(r.schoolName).length + (r.deptNames ? Math.min(r.deptNames.length, 15) + 1 : 0) + 4));
+                  const leftPad = Math.min(420, Math.max(150, maxLabel * 13 + 16));
                   const rightPad = 76;
                   const svgW = 860;
                   const plotW = svgW - leftPad - rightPad;
@@ -600,7 +602,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                                     : 'fill-[#334155]'
                               }`}
                             >
-                              {idx >= 20 && !showAllRanks ? `（第 ${rank} 名）` : `${rank}. `}{shortSchoolName(row.schoolName)}
+                              {idx >= 20 && !showAllRanks ? `（第 ${rank} 名）` : `${rank}. `}{shortSchoolName(row.schoolName)}{row.deptNames ? `・${row.deptNames.length > 14 ? row.deptNames.slice(0, 14) + '…' : row.deptNames}` : ''}
                             </text>
 
                             {rankingVisual.isClustered ? (
@@ -654,7 +656,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               {hoverRanking && (
                 <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg flex flex-col gap-1">
                   <span className="font-semibold text-[#1f3350]">
-                    第 {hoverRanking.rank} 名 · {hoverRanking.row.schoolName}（
+                    第 {hoverRanking.rank} 名 · {hoverRanking.row.schoolName}{hoverRanking.row.deptNames ? ` ${hoverRanking.row.deptNames}` : ''}（
                     {hoverRanking.row.ownership} · {hoverRanking.row.city || hoverRanking.row.region}）
                   </span>
                   <span

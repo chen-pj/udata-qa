@@ -74,6 +74,8 @@ export interface SchoolMetricRow {
   isTunghai: boolean;
   isFocus: boolean;
   rowCount: number;
+  /** 跨校比較學系時，這所學校實際比對到的系所名稱 */
+  deptNames?: string;
 }
 
 export interface TrendPoint {

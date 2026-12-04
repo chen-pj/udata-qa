@@ -67,8 +67,17 @@ class DuckDBEngine {
   /** 系所：用核心字模糊比對（例：社會工作學系 → %社會工作%）；額外篩選：學制、日間/進修等 */
   private applyCommonFilters(where: string[], meta: TableSchemaMeta, department?: string, extra?: ExtraFilter[]) {
     if (department && meta.deptCol) {
-      const core = department.replace(/(學士學位學程|學位學程|學程|學系|研究所|系)$/, '') || department;
-      where.push(`TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR)) LIKE ${this.quoteLiteral('%' + core + '%')}`);
+      // 常用簡稱 → 系名可能的寫法（用 | 分隔，任一符合即可）
+      const ABBR: Record<string, string> = {
+        環工: '環境工程|環境科學與工程|環境及工程|環境與工程', 資工: '資訊工程', 資管: '資訊管理', 企管: '企業管理', 社工: '社會工作',
+        化工: '化學工程|化工', 工工: '工業工程', 財金: '財務金融', 國貿: '國際經營|國際貿易', 中文: '中國文學|中文', 外文: '外國語文|外文',
+        生科: '生命科學', 應物: '應用物理', 應數: '應用數學', 機械: '機械工程|機械與', 土木: '土木工程|土木與', 電機: '電機工程|電機',
+      };
+      const raw = department.trim();
+      const base = raw.replace(/(學士學位學程|學位學程|學程|學系|研究所|系)$/, '') || raw;
+      const pats = (ABBR[base] || base).split('|').filter(Boolean);
+      const dc = `TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR))`;
+      where.push('(' + pats.map((p) => `${dc} LIKE ${this.quoteLiteral('%' + p + '%')}`).join(' OR ') + ')');
     }
     for (const f of extra || []) {
       if (meta.columns.includes(f.col) && f.value) where.push(`CAST(${this.quoteId(f.col)} AS VARCHAR) = ${this.quoteLiteral(f.value)}`);
@@ -337,6 +346,9 @@ class DuckDBEngine {
       `${aggFn1}(TRY_CAST(REPLACE(CAST(${mCol} AS VARCHAR), ',', '') AS DOUBLE)) AS val1`,
       `COUNT(*) AS row_cnt`,
     ];
+    if (department && meta.deptCol) {
+      selectParts.push(`STRING_AGG(DISTINCT TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR)), '、') AS depts`);
+    }
 
     if (secondaryCol) {
       const s2Col = this.quoteId(secondaryCol.name);
@@ -390,6 +402,7 @@ class DuckDBEngine {
         isTunghai: code === TUNGHAI_CODE,
         isFocus: code === focusSchoolCode,
         rowCount: Number(r.row_cnt ?? 1),
+        deptNames: r.depts ? String(r.depts) : undefined,
       });
     }
 

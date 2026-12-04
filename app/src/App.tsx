@@ -325,9 +325,7 @@ export default function App() {
         );
         if (!cancelled) {
           setDepartments(depts);
-          if (selectedDept && !depts.includes(selectedDept)) {
-            setSelectedDept('');
-          }
+
         }
       } catch {
         if (!cancelled) setDepartments([]);
@@ -837,19 +835,26 @@ export default function App() {
                         >
                           系所
                         </label>
-                        <select
+                        <input
                           id="filter-dept"
-                          value={selectedDept}
-                          onChange={(e) => setSelectedDept(e.target.value)}
-                          className="w-full lg:w-auto min-w-[180px] max-w-[260px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
-                        >
-                          <option value="">本校各系（不跨校）</option>
+                          list="dept-options"
+                          defaultValue={selectedDept}
+                          key={selectedTable?.id}
+                          placeholder="輸入系名或關鍵字（例：環工）"
+                          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) setSelectedDept((e.target as HTMLInputElement).value.trim()); }}
+                          onBlur={(e) => setSelectedDept(e.target.value.trim())}
+                          onChange={(e) => { if (!e.target.value) setSelectedDept(''); else if (departments.includes(e.target.value)) setSelectedDept(e.target.value); }}
+                          className="w-full lg:w-auto min-w-[220px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                        />
+                        <datalist id="dept-options">
                           {departments.map((d) => (
-                            <option key={d} value={d}>
-                              {d}
-                            </option>
+                            <option key={d} value={d} />
                           ))}
-                        </select>
+                        </datalist>
+                        {selectedDept && (
+                          <button type="button" onClick={() => { setSelectedDept(''); const el = document.getElementById('filter-dept') as HTMLInputElement | null; if (el) el.value = ''; }}
+                            className="text-[13.5px] text-[#64748b] hover:text-[#1f3350] whitespace-nowrap">改看本校各系</button>
+                        )}
                       </div>
                     )}
                   </div>
