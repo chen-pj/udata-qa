@@ -77,7 +77,14 @@ class DuckDBEngine {
       const base = raw.replace(/(學士學位學程|學位學程|學程|學系|研究所|系)$/, '') || raw;
       const pats = (ABBR[base] || base).split('|').filter(Boolean);
       const dc = `TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR))`;
-      where.push('(' + pats.map((p) => `${dc} LIKE ${this.quoteLiteral('%' + p + '%')}`).join(' OR ') + ')');
+      // 4 個字以上的寫法夠明確，出現在系名任何位置都算；
+      // 短關鍵字（例「化學」）要出現在系名開頭或「與、及、暨、、、應用」之後，避免「日本語言文化學系」被當成化學系
+      const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const cond = (p: string) =>
+        p.length >= 4
+          ? `${dc} LIKE ${this.quoteLiteral('%' + p + '%')}`
+          : `regexp_matches(${dc}, ${this.quoteLiteral('(^|與|及|暨|、|應用|\\()' + esc(p))})`;
+      where.push('(' + pats.map(cond).join(' OR ') + ')');
     }
     for (const f of extra || []) {
       if (meta.columns.includes(f.col) && f.value) where.push(`CAST(${this.quoteId(f.col)} AS VARCHAR) = ${this.quoteLiteral(f.value)}`);
@@ -347,7 +354,8 @@ class DuckDBEngine {
       `COUNT(*) AS row_cnt`,
     ];
     if (department && meta.deptCol) {
-      selectParts.push(`STRING_AGG(DISTINCT TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR)), '、') AS depts`);
+      // 跨校比較學系：每個系各自一列，不把同校不同系平均在一起
+      selectParts.push(`TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR)) AS depts`);
     }
 
     if (secondaryCol) {
@@ -368,7 +376,7 @@ class DuckDBEngine {
       SELECT ${selectParts.join(', ')}
       FROM "${meta.sqlTableName}"
       WHERE ${whereParts.join(' AND ')}
-      GROUP BY TRIM(CAST(${sCode} AS VARCHAR))
+      GROUP BY TRIM(CAST(${sCode} AS VARCHAR))${department && meta.deptCol ? `, TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR))` : ''}
       HAVING val1 IS NOT NULL
     `;
 

@@ -263,7 +263,8 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
     if (activeTab === 'ranking' || activeTab === 'scene3d') {
       if (rankingRows.length === 0) return `目前篩選條件下無可比較學校資料`;
       if (subjectRow) {
-        return `${subjectName} ${formatMetricValue(subjectRow.value, selectedMetric)}｜${peerGroupLabel}第 ${subjectRank} 名（共 ${rankingRows.length} 校）`;
+        const perDept = rankingRows.some((r) => r.deptNames);
+        return `${subjectName}${subjectRow.deptNames ? subjectRow.deptNames : ''} ${formatMetricValue(subjectRow.value, selectedMetric)}｜${peerGroupLabel}第 ${subjectRank} 名（共 ${rankingRows.length} ${perDept ? '系' : '校'}）`;
       }
       return `${peerGroupLabel}共 ${rankingRows.length} 校比較（${subjectName}無此年度資料）`;
     }
@@ -506,7 +507,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                   {rankingRows.length > 22 && (
                     <button type="button" onClick={() => setShowAllRanks((v) => !v)}
                       className="rounded-md border border-[#e5e1d8] px-2 py-0.5 text-[#1f3350] hover:border-[#c9a54c]">
-                      {showAllRanks ? '只看前 20 名' : `顯示全部 ${rankingRows.length} 校`}
+                      {showAllRanks ? '只看前 20 名' : `顯示全部 ${rankingRows.length} ${rankingRows.some((r) => r.deptNames) ? '系' : '校'}`}
                     </button>
                   )}
                 </span>
@@ -518,7 +519,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                   const topPad = 14;
                   const bottomPad = 32;
                   // 標籤（含系名）較長時，左側留更多空間
-                  const maxLabel = Math.max(...displayRows.map((r) => shortSchoolName(r.schoolName).length + (r.deptNames ? Math.min(r.deptNames.length, 15) + 1 : 0) + 4));
+                  const maxLabel = Math.max(...displayRows.map((r) => shortSchoolName(r.schoolName).length + (r.deptNames ? Math.min(r.deptNames.length, 18) + 1 : 0) + 4));
                   const leftPad = Math.min(420, Math.max(150, maxLabel * 13 + 16));
                   const rightPad = 76;
                   const svgW = 860;
@@ -570,7 +571,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
 
                         return (
                           <g
-                            key={row.schoolCode}
+                            key={row.schoolCode + (row.deptNames || '')}
                             className="cursor-pointer"
                             onMouseEnter={() =>
                               setHoverRanking({ row, rank, x: valX, y: cy })
@@ -602,7 +603,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                                     : 'fill-[#334155]'
                               }`}
                             >
-                              {idx >= 20 && !showAllRanks ? `（第 ${rank} 名）` : `${rank}. `}{shortSchoolName(row.schoolName)}{row.deptNames ? `・${row.deptNames.length > 14 ? row.deptNames.slice(0, 14) + '…' : row.deptNames}` : ''}
+                              {idx >= 20 && !showAllRanks ? `（第 ${rank} 名）` : `${rank}. `}{shortSchoolName(row.schoolName)}{row.deptNames ? `・${row.deptNames}` : ''}
                             </text>
 
                             {rankingVisual.isClustered ? (
