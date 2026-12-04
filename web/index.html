@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5.3.1/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5.3.1/500.css">
 <title>校務公開資料｜跨校比較・AI 問答</title>
 <style>
 /* 版面與配色沿用「校庫agent」，日後兩套系統合併時可以直接共用 */
@@ -17,7 +19,7 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--blue)}
-.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100vh}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);height:100vh}
 
 /* 左側深藍欄 */
 .sb{background:var(--navy);color:var(--on-navy);display:flex;flex-direction:column;min-height:0;padding:18px 16px 14px;gap:14px}
@@ -185,17 +187,60 @@ dialog input[type=password],dialog input[type=text]{width:100%;padding:9px 12px;
 .tabs2 button{flex:1;padding:8px;border:1px solid var(--edge);background:#fff;border-radius:8px;cursor:pointer}
 .tabs2 button[aria-selected=true]{border-color:var(--blue);color:var(--blue);background:var(--soft);font-weight:600}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+/* ---- 側欄、上方導覽、背景：參考東海校務研究平台視覺（深藍＋灰綠＋金） ---- */
+:root{--ink-navy:#1f3350;--ink-navy2:#2a4166;--gold:#c9a54c;--sage:#7f9c8c;--paper:#f4f2ee;
+  --serif:"Noto Serif TC","Source Han Serif TC","Songti TC",serif}
+body{background:var(--paper)}
+.mainc{position:relative;background:
+  radial-gradient(1100px 380px at 92% -120px, rgba(127,156,140,.30), transparent 70%),
+  radial-gradient(700px 300px at 70% -160px, rgba(201,165,76,.20), transparent 70%),
+  var(--paper)}
+.mainc::before{content:"";position:absolute;inset:0 0 auto auto;width:62%;height:240px;pointer-events:none;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 240' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-width='1.2'%3E%3Cpath d='M0 200 C 220 60, 420 260, 800 40' stroke='%23c9a54c' stroke-opacity='.55'/%3E%3Cpath d='M60 240 C 300 90, 520 200, 800 110' stroke='%237f9c8c' stroke-opacity='.5'/%3E%3Cpath d='M200 0 C 380 120, 560 40, 800 180' stroke='%23ffffff' stroke-opacity='.9'/%3E%3C/g%3E%3C/svg%3E") no-repeat right top/100% 100%}
+.pane,.topnav{position:relative;z-index:1}
+.sb{background:linear-gradient(180deg,#22385a 0%,#1d2f4c 55%,#1a2a44 100%);position:relative;overflow:hidden;padding-top:22px}
+.sb::after{content:"";position:absolute;left:-40px;right:-40px;bottom:60px;height:220px;pointer-events:none;opacity:.35;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 220' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.35'%3E%3Cpath d='M0 120 C 90 40, 180 200, 300 60'/%3E%3Cpath d='M0 170 C 110 90, 200 220, 300 120'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/100% 100%}
+.sb>*{position:relative;z-index:1}
+.brand{justify-content:center;padding:4px 0 8px}
+.seal{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 4px #1f3350,inset 0 0 0 5px rgba(255,255,255,.55);
+  display:grid;place-items:center;font:700 17px/1 var(--serif);color:#fff;letter-spacing:.08em}
+.seal::before{content:"東海"}
+.cattabs button{border-color:rgba(255,255,255,.18);border-radius:6px}
+.cattabs button[aria-pressed=true]{background:rgba(255,255,255,.12);color:#fff;border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+#catSearch{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+#catList button,.conv .ct{border-radius:0 6px 6px 0}
+#catList button[aria-current=true],.conv.on{background:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 var(--gold)}
+.conv:hover,#catList button:hover{background:rgba(255,255,255,.07)}
+.sbbtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.sbbtn:hover{background:rgba(255,255,255,.14)}
+.keybox{background:rgba(255,255,255,.06)}
+.sbfoot{border-top-color:rgba(255,255,255,.15)}
+.keybox button,.mdl{white-space:nowrap}
+.keybox select{max-width:96px}
+.motto{font:13px var(--serif);letter-spacing:.06em;color:rgba(255,255,255,.7);text-align:center;margin-top:10px}
+.topnav{background:transparent;border-bottom:1px solid rgba(31,51,80,.12);align-items:center;gap:18px;padding:12px 28px 0}
+.topnav .title{display:flex;flex-direction:column;line-height:1.1;padding-bottom:12px}
+.topnav .title b{font:700 24px var(--serif);letter-spacing:.12em;color:var(--ink-navy)}
+.topnav .title small{font-size:10px;letter-spacing:.06em;color:var(--ink-navy)}
+.topnav .title2{display:flex;flex-direction:column;line-height:1.2;padding:0 0 12px 18px;margin-right:auto;border-left:1px solid rgba(31,51,80,.3);font:600 17px var(--serif);color:var(--ink-navy)}
+.topnav .title2 small{font:12px var(--serif);color:#5d6b7e}
+.topnav button{font-family:var(--serif);font-size:16px;color:#5d6b7e;padding:10px 8px 12px}
+.topnav button[aria-selected=true]{color:var(--ink-navy);border-bottom-color:var(--gold)}
+.ph h1{font-family:var(--serif);letter-spacing:.04em}
+.dethead h2{font-family:var(--serif);letter-spacing:.03em}
 @media (max-width:900px){.app{grid-template-columns:1fr;height:auto}.sb{display:none}.pane.qa{height:calc(100vh - 50px)}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="sb">
-    <div class="brand"><div class="logo">公</div><div><b>校務公開資料</b><small>教育部公開報表・跨校比較</small></div></div>
+    <div class="brand"><div class="seal" aria-hidden="true"></div></div>
 
     <div class="sbpane" id="sb-catalog">
       <div class="cattabs" id="catTabs"></div>
-      <input id="catSearch" placeholder="或直接搜尋：註冊率、生師比…">
+      <input id="catSearch" placeholder="搜尋指標">
       <div class="sbhint" id="catCount"></div>
       <div id="catList"></div>
     </div>
@@ -208,15 +253,15 @@ dialog input[type=password],dialog input[type=text]{width:100%;padding:9px 12px;
           <label class="mdl">模型 <select id="model" disabled><option>—</option></select></label></div>
       </div>
       <div class="sbh">對話紀錄</div>
-      <div class="sbhint">只存在這台電腦的瀏覽器，換電腦看不到。</div>
       <div id="convList"></div>
     </div>
 
-    <div class="sbfoot"><span id="meta">載入中…</span><br>資料來源：<a href="https://udb.moe.edu.tw/udata/ReportCategories" target="_blank" rel="noopener">大學校院校務資訊公開平台</a></div>
+    <div class="sbfoot"><a href="https://udb.moe.edu.tw/udata/ReportCategories" target="_blank" rel="noopener">教育部校務資訊公開平台</a>・<span id="meta">載入中…</span><div class="motto">Truth・Faith・Love</div></div>
   </aside>
 
   <div class="mainc">
     <nav class="topnav" role="tablist">
+      <div class="title"><b>東海大學</b><small>TUNGHAI UNIVERSITY</small></div><div class="title2">校務公開資料<small>Public Data Explorer</small></div>
       <button role="tab" aria-selected="true" data-tab="catalog">資料瀏覽</button>
       <button role="tab" aria-selected="false" data-tab="qa">AI 問答</button>
       <button role="tab" aria-selected="false" data-tab="about">說明</button>
@@ -227,13 +272,12 @@ dialog input[type=password],dialog input[type=text]{width:100%;padding:9px 12px;
     </section>
 
     <section class="pane qa" id="tab-qa" hidden>
-      <div class="ph"><h1>AI 問答</h1><p>用中文問，AI 會挑報表、查資料、畫圖，並附上原始數字與查詢方式。</p></div>
+      <div class="ph"><h1>AI 問答</h1></div>
       <div class="scroller" id="scroller">
         <div class="card welcome" id="welcome">
           <h3>可以這樣問</h3>
           <ul id="exampleList"></ul>
-          <div class="needkey" id="needKey" hidden>還沒設定學校 AI 金鑰，設定後才能提問。<button class="btn primary small" id="needKeyBtn">設定金鑰</button>
-            <span>不需要金鑰也可以到「資料瀏覽」直接看報表與圖表。</span></div>
+          <div class="needkey" id="needKey" hidden>需要學校 AI 金鑰才能提問 <button class="btn primary small" id="needKeyBtn">設定金鑰</button></div>
         </div>
         <div id="thread"></div>
       </div>
@@ -243,7 +287,7 @@ dialog input[type=password],dialog input[type=text]{width:100%;padding:9px 12px;
           <textarea id="q" placeholder="例：東海大學近五年日間學士班新生註冊率" rows="1"></textarea>
           <button class="btn primary" id="go">送出</button>
         </div>
-        <div class="fine">Enter 送出、Shift+Enter 換行。AI 可能選錯報表，重要數字請核對資料表。</div>
+        <div class="fine">AI 可能出錯，重要數字請核對資料表</div>
       </div>
     </section>
 
@@ -689,7 +733,7 @@ function recordTurn(turn){
 }
 function renderConvList(){
   const box = $('convList');
-  if (!convos.length){ box.innerHTML = '<div class="hint">提問後，對話會自動保存在這台電腦的瀏覽器裡。</div>'; return; }
+  if (!convos.length){ box.innerHTML = '<div class="hint">尚無紀錄</div>'; return; }
   const day = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()}`; };
   box.innerHTML = convos.map(c => `<div class="conv${cur && cur.id === c.id ? ' on' : ''}" data-id="${c.id}">
       <button class="ct" data-id="${c.id}"><span>${esc(c.title)}</span><small>${day(c.at)}・${c.turns.length} 問</small></button>
@@ -1045,7 +1089,7 @@ function renderCatList(){
   $('catTabs').querySelectorAll('button').forEach(b => b.onclick = () => { catCat = b.dataset.c; $('catSearch').value = ''; renderCatList(); });
   const match = g => kw ? (g.name.includes(kw) || g.ids.some(id => BYID[id].columns.some(c => c.name.includes(kw)))) : g.category === catCat;
   const list = GROUPS.filter(match);
-  $('catCount').textContent = kw ? `搜尋「${kw}」：${list.length} 個指標` : `${catCat}：${list.length} 個指標`;
+  $('catCount').textContent = kw ? `找到 ${list.length} 個` : '';
   const cur = groupOf(catSel);
   $('catList').innerHTML = list.map(g => `<button data-g="${esc(g.key)}" aria-current="${cur === g}">
       ${esc(g.name)}<small>${esc(latestText(g))}${g.ids.length > 1 ? `・${g.ids.length} 種層級` : ''}</small></button>`).join('')
@@ -1096,9 +1140,9 @@ async function showTable(id){
   catCat = t.category; renderCatList();
   box.innerHTML = `<div class="dethead"><h2>${esc(grp.name)}</h2>
     ${grp.ids.length > 1 ? `<div class="variants">統計層級<span class="seg" id="vSeg">${grp.ids.map(v => `<button data-v="${v}" aria-pressed="${v === id}">${esc(variantLabel(BYID[v]))}</button>`).join('')}</span></div>` : ''}
-    <div style="margin-top:6px">${yrs.length ? `<span class="datanote">資料至 ${yrs.at(-1)} ${esc(t.time_col)}</span>` : ''}<span class="tag">${esc(t.code)}</span><span class="tag">${esc(span)}</span>
-    ${t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener" style="font-size:14px">教育部平台原始報表</a>` : ''}</div>
-    <details class="colbox"><summary>欄位說明（共 ${t.columns.length} 欄，<span class="sw num"></span>藍色為數字欄）</summary>
+    <div style="margin-top:6px">${yrs.length ? `<span class="datanote">資料至 ${yrs.at(-1)} ${esc(t.time_col)}</span>` : ''}
+    ${t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener" style="font-size:13px">原始報表</a>` : ''}</div>
+    <details class="colbox"><summary>欄位（${t.columns.length}）</summary>
       <div class="colgroups">${colGroups(t.columns)}</div></details></div>
     <div class="filters">
       ${yrs.length ? `<label>${esc(t.time_col)}<select id="fYear"><option value="">全部年度</option>${[...yrs].reverse().map(y => `<option>${y}</option>`).join('')}</select></label>` : ''}
@@ -1112,12 +1156,12 @@ async function showTable(id){
         ${nums.length > 1 ? `<select id="fMeasure" class="msel" title="圖表要看哪個欄位">${nums.map(c => `<option value="${esc(c.name)}">${esc(prettyCol(c.name))}</option>`).join('')}</select>` : `<select id="fMeasure" hidden>${nums.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>`}
         <span class="seg" id="mSeg"><button data-m="rank">排名</button><button data-m="trend" ${yrs.length > 1 ? '' : 'disabled'}>趨勢</button><button data-m="dist">分布</button></span></div>
       <div class="chartbox"></div>
-      <div class="tools"><button class="btn ghost small" id="cPng">下載圖表 PNG</button></div>
+      <div class="tools"><button class="btn ghost small" id="cPng">下載圖片</button></div>
     </div>
     <div class="card" style="margin-top:14px"><div class="tblhead" style="margin:0">
       <div class="caption" id="fCap"></div>
-      <label class="tog"><input type="checkbox" id="fAll"> 顯示全部欄位（含代碼、設立別）</label>
-      <button class="btn ghost small" id="tblCsv">下載篩選結果 CSV</button>
+      <label class="tog"><input type="checkbox" id="fAll"> 全部欄位</label>
+      <button class="btn ghost small" id="tblCsv">下載 CSV</button>
       <button class="btn ghost small" id="tblAsk">用這張表問 AI</button>
     </div>
     <div class="tbl"><div class="empty">載入中…</div></div></div>`;
@@ -1165,8 +1209,8 @@ async function showTable(id){
              SELECT * FROM r WHERE rk <= 20 ${f.sc ? '' : `OR "名稱" LIKE '%${THU.name}%'`} ORDER BY rk LIMIT 40`);
       if (!res.rows.length){ box2.hidden = true; return; }
       const n = res.rows[0].n, thu = f.sc ? null : res.rows.find(r => isTHUName(r['名稱']));
-      head = thu ? `${thu['名稱']}${label} ${u(thu.v)}，在${range} ${n} ${unitName}中由高到低排第 ${thu.rk}` : `${label}：${range} ${n} ${unitName}排名`;
-      sub = `${yr ? yr + ' ' + t.time_col + '｜' : ''}列出前 20 名${rate ? '' : '｜同校各系所、學制加總'}`;
+      head = thu ? `東海 ${u(thu.v)}｜${range}第 ${thu.rk} 名（共 ${n}）` : `${range}前 20 名（共 ${n}）`;
+      sub = `${yr ? yr + ' ' + t.time_col : ''}`;
       const allThu = res.rows.every(r => isTHUName(r['名稱']));
       cfg = {kind: 'hbar', labels: res.rows.map(r => (r.rk > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + r['名稱']),
         series: [{name: label, data: res.rows.map(r => r.v), colors: res.rows.map(r => !allThu && isTHUName(r['名稱']) ? C.orange : C.blue)}]};
@@ -1187,9 +1231,9 @@ async function showTable(id){
       const mid = vals.length / 2, med = vals.length % 2 ? vals[Math.floor(mid)] : (vals[mid - 1] + vals[mid]) / 2;
       if (thuRows.length === 1){
         const tv = thuRows[0].v, pct = Math.round(vals.filter(v => v < tv).length / vals.length * 100);
-        head = `東海大學${label} ${u(tv)}，高於${range} ${pct}% 的${unitName.replace('所', '')}（中位數 ${u(med)}）`;
-      } else head = `${range} ${vals.length} ${unitName}的${label}分布，中位數 ${u(med)}`;
-      sub = `${yr ? yr + ' ' + t.time_col + '｜' : ''}每根長條是落在該區間的${unitName.replace(/^[所個筆]/, '')}數${thuRows.length === 1 ? '，橘色為東海所在區間' : ''}`;
+        head = `東海 ${u(tv)}｜高於${range} ${pct}%`;
+      } else head = `${range}中位數 ${u(med)}`;
+      sub = `${yr ? yr + ' ' + t.time_col + '｜' : ''}長條高度＝${unitName.replace(/^[所個筆]/, '')}數`;
       const fx = v => Number.isInteger(step) ? fmt(v) : fmt(Math.round(v * 100) / 100);
       cfg = {kind: 'bar', labels: bins.map(b => `${fx(b.a)}–${fx(b.b)}`), series: [{name: unitName.replace(/^[所個筆]/, '') + '數', data: bins.map(b => b.c), colors: bins.map(b => b.thu ? C.orange : C.blue)}]};
       cbox.style.height = '340px';
@@ -1206,8 +1250,8 @@ async function showTable(id){
         let k = 0;
         cfg = {kind: 'line', labels: ys, series: names.map(nm => ({name: nm, data: ys.map(y => res.rows.find(r => r.y === y && r['名稱'] === nm)?.v ?? null),
           color: isTHUName(nm) && names.some(x => !isTHUName(x)) ? C.orange : SERIES[k++ % SERIES.length], width: isTHUName(nm) ? 3 : 2}))};
-        head = `${range}的${label}歷年變化`;
-        sub = `${t.time_col} ${ys[0]}～${lastY}${names.length >= 8 ? '｜最新年度數值最高的 8 條' : ''}`;
+        head = `${range}歷年變化`;
+        sub = `${t.time_col} ${ys[0]}～${lastY}`;
       } else {
         const res = await runSQL(`WITH e AS (SELECT ${q(t.time_col)} AS y, ${entity} AS n, ${isThuSql} AS thu, ${agg} AS v FROM "${id}" ${W(f.w)} GROUP BY 1, 2 HAVING v IS NOT NULL)
                SELECT y, MEDIAN(v) FILTER (WHERE thu) AS a, MEDIAN(v) AS b FROM e GROUP BY 1 ORDER BY 1`);
@@ -1215,17 +1259,16 @@ async function showTable(id){
         const first = res.rows[0], last = res.rows.at(-1);
         const hasThu = res.rows.some(r => r.a != null);
         const chg = hasThu && first.a ? (last.a - first.a) / first.a * 100 : null;
-        head = hasThu ? `東海大學${label} ${u(last.a)}（${last.y}），${range}中位數 ${u(last.b)}` +
-          (chg != null && !rate ? `；東海較 ${first.y} ${chg >= 0 ? '增加' : '減少'} ${Math.abs(chg).toFixed(1)}%` : '')
-          : `${range}${label}中位數歷年變化`;
-        sub = `${t.time_col} ${first.y}～${last.y}｜中位數以每${unitName.replace(/^[所個筆]/, '')}為單位計算${parts.length > 1 && hasThu ? '；東海有多筆時取中位數' : ''}`;
+        head = hasThu ? `東海 ${u(last.a)}｜${range}中位數 ${u(last.b)}` + (chg != null && !rate ? `｜${first.y} 起${chg >= 0 ? '+' : '−'}${Math.abs(chg).toFixed(1)}%` : '')
+          : `${range}中位數 ${u(last.b)}`;
+        sub = `${t.time_col} ${first.y}～${last.y}`;
         cfg = {kind: 'line', labels: res.rows.map(r => r.y), series: [
           ...(hasThu ? [{name: THU.name, data: res.rows.map(r => r.a), color: C.orange, width: 3}] : []),
           {name: `${range}中位數`, data: res.rows.map(r => r.b), color: C.navy, dash: true}]};
       }
       cbox.style.height = '340px';
     }
-    $('cHead').textContent = head; $('cSub').textContent = sub + (unit ? '｜單位：%' : '');
+    $('cHead').textContent = head; $('cSub').textContent = [label, sub, unit ? '單位 %' : ''].filter(Boolean).join('｜');
     catChart = ecChart(cbox, cfg);
   }
 
@@ -1242,8 +1285,7 @@ async function showTable(id){
       const res = await runSQL(`SELECT * FROM "${id}" ${where} ${order ? 'ORDER BY ' + order : ''}`);
       if (catSel !== id) return;
       last = res;
-      $('fCap').textContent = `資料表：${desc.join('・') || '全部資料'}，共 ${n.toLocaleString()} 筆` +
-        (n > 100 ? `（列出前 100 筆${n > MAX_ROWS ? `；CSV 為前 ${MAX_ROWS} 筆` : ''}）` : '');
+      $('fCap').textContent = `${desc.filter(x => x !== '全部學校').join('・') || '全部資料'}・${n.toLocaleString()} 筆` + (n > 100 ? '（顯示前 100）' : '');
       // 精簡模式：藏代碼與分類欄、單一年度時藏年度欄、藏長文字說明欄；學校、系所名稱放最前面並固定
       let cols = res.cols;
       if (!$('fAll').checked){
@@ -1297,7 +1339,7 @@ $('needKeyBtn').onclick = () => $('keyBtn').click();
     CATALOG = cat; SCHOOLS = sch; ENC = enc;
     for (const t of cat.tables) BYID[t.id] = t;
     buildGroups();
-    $('meta').textContent = `${cat.tables.length} 張報表・${sch.length} 所學校・資料更新 ${cat.fetched_at.slice(0, 10)}`;
+    $('meta').textContent = `更新 ${cat.fetched_at.slice(0, 10)}`;
     renderCatList();
     if (!enc) setMode('key');
     loadConvos(); renderConvList();
