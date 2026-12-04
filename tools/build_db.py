@@ -33,6 +33,11 @@ TIME_COLS = ["學年度", "年度", "會計年度", "查核年度", "評鑑年�
 DIM_MAX = 60  # 文字欄不同值在此數量內，就把全部值列進目錄
 
 
+REGION = {"北部": "臺北市 新北市 基隆市 桃園市 新竹市 新竹縣 宜蘭縣", "中部": "苗栗縣 臺中市 彰化縣 南投縣 雲林縣",
+          "南部": "嘉義市 嘉義縣 臺南市 高雄市 屏東縣", "東部": "花蓮縣 臺東縣", "離島": "澎湖縣 金門縣 連江縣"}
+REGION_OF = {c: r for r, cs in REGION.items() for c in cs.split()}
+
+
 def read_csv(path):
     for enc in ("utf-8-sig", "cp950", "big5"):
         try:
@@ -45,6 +50,17 @@ def read_csv(path):
 def clean_name(c):
     c = str(c).replace("\n", "").replace("\r", "").strip()
     return c.replace("（", "(").replace("）", ")").replace("　", "")
+
+
+def short_name(c):
+    """把夾公式、代號的長欄名縮短，方便 AI 照抄。例：
+    當學年度新生註冊率(%)D=〔(C+E)/(A-B+E)〕＊100％ → 新生註冊率(%)
+    當學年度總量內核定新生招生名額(A) → 總量內核定新生招生名額"""
+    n = re.sub(r"[A-Z]?\s*=.*$", "", c)              # 去掉「D=…」公式
+    n = re.sub(r"\s*\([A-Z]\)\s*", "", n)            # 去掉 (A)(B) 代號
+    n = re.sub(r"^當學年度", "", n)
+    n = n.replace("％", "%").strip()
+    return n or c
 
 
 def to_number(s):
@@ -82,7 +98,7 @@ def main():
         manifest = json.load(f)
     os.makedirs(OUT, exist_ok=True)
 
-    catalog, schools, problems = [], {}, []
+    catalog, schools, problems, county = [], {}, [], {}
     for rep in manifest["reports"]:
         path = os.path.join(RAW, rep["id"] + ".csv")
         if not os.path.exists(path):
@@ -93,18 +109,26 @@ def main():
         except Exception as e:  # noqa: BLE001
             problems.append("%s 讀取失敗：%s" % (rep["code"], e))
             continue
-        df.columns = [clean_name(c) for c in df.columns]
+        orig = [clean_name(c) for c in df.columns]
+        short = [short_name(c) for c in orig]
+        if len(set(short)) != len(short):  # 縮短後撞名就維持原欄名
+            short = orig
+        df.columns = short
+        orig_of = dict(zip(short, orig))
         df = df.apply(lambda s: s.str.strip())
         df = df.mask(df.isin(MISSING))
         df = df.dropna(how="all")
-        if "學校名稱" in df.columns:  # 去掉表尾說明列
+        if "學校名稱" in df.columns:  # 去掉表尾說明列；「輔仁大學學校財團法人輔仁大學」這類全名改成簡稱
             df = df[df["學校名稱"].notna()]
+            df["學校名稱"] = df["學校名稱"].str.replace(r"^.+?學校財團法人", "", regex=True)
 
         cols = []
         for c in df.columns:
             s = df[c]
             nonnull = s.dropna()
             info = dict(name=c)
+            if orig_of[c] != c:
+                info["orig"] = orig_of[c]
             num = to_number(nonnull) if len(nonnull) else nonnull
             numeric_ok = len(nonnull) > 0 and num.notna().mean() >= 0.95
             if c in TIME_COLS and numeric_ok:
@@ -140,6 +164,12 @@ def main():
                 schools[r["學校統計處代碼"]] = dict(code=r["學校統計處代碼"], name=r["學校名稱"],
                                                設立別=r.get("設立別"), 學校類別=r.get("學校類別"))
 
+        if {"學校統計處代碼", "縣市別"} <= set(df.columns):  # 校7、校8、校9 有學校所在縣市
+            sub = df.sort_values(time_col) if time_col else df
+            for code, cty in zip(sub["學校統計處代碼"], sub["縣市別"]):
+                if isinstance(cty, str) and cty:
+                    county[code] = cty.replace("台", "臺")
+
         catalog.append(dict(id=rep["id"], code=rep["code"], title=rep["title"], category=rep["category"],
                             level=level_of(rep["title"]), time_col=time_col, years=years, rows=int(len(df)),
                             detail_url=rep.get("detail_url", ""), columns=cols))
@@ -155,6 +185,9 @@ def main():
     with open(os.path.join(ROOT, "data", "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(dict(source=manifest["source"], fetched_at=manifest["fetched_at"], tables=catalog),
                   f, ensure_ascii=False, indent=1)
+    for code, s in schools.items():
+        s["縣市"] = county.get(code)
+        s["區域"] = REGION_OF.get(county.get(code))
     with open(os.path.join(ROOT, "data", "schools.json"), "w", encoding="utf-8") as f:
         json.dump(sorted(schools.values(), key=lambda x: x["code"]), f, ensure_ascii=False, indent=1)
     size = sum(os.path.getsize(os.path.join(OUT, x)) for x in os.listdir(OUT)) / 1048576
