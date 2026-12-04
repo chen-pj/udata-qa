@@ -62,6 +62,16 @@ a{color:var(--blue)}
 #catList button[aria-current=true]{background:var(--blue)}
 #catList small{display:block;font-size:11.5px;color:var(--on-navy-muted)}
 #catList button[aria-current=true] small{color:#dbe8fb}
+.node{margin-bottom:2px}
+#catList .cathead{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#fff;padding:7px 10px;cursor:pointer;font-size:14.5px;font-weight:700;font-family:var(--serif);border-radius:6px}
+#catList .cathead:hover{background:rgba(255,255,255,.07)}
+.cathead .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.cathead .n{margin-left:auto;font:12px var(--font);color:var(--on-navy-muted)}
+.cathead .chev{width:12px;color:var(--on-navy-muted);font-size:12px}
+.leaves{border-left:1px solid rgba(255,255,255,.15);margin:0 0 6px 14px}
+#catList .leaf{padding:5px 10px 5px 12px;font-size:13.5px}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:6px;margin-bottom:2px}
+.crumb span:last-child{color:var(--ink-navy);font-weight:600}
 .cattabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .cattabs button{border:1px solid var(--navy3);background:transparent;color:#fff;border-radius:7px;padding:5px 0;cursor:pointer;font-size:13.5px}
 .cattabs button:hover{background:var(--navy2)}
@@ -74,6 +84,8 @@ a{color:var(--blue)}
 .variants{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:14px;color:var(--muted)}
 .chartbar{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .chartbar>div:first-child{flex:1;min-width:260px}
+.relbar[hidden]{display:none}
+.relbar{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:8px}
 .msel{padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;max-width:260px;background:#fff}
 .datanote{display:inline-block;font-size:13px;font-weight:600;color:#8a4b12;background:var(--warn-bg);border-radius:6px;padding:1px 8px;margin-right:6px}
 #catList .code{font-weight:700;margin-right:4px}
@@ -239,7 +251,6 @@ body{background:var(--paper)}
     <div class="brand"><div class="seal" aria-hidden="true"></div></div>
 
     <div class="sbpane" id="sb-catalog">
-      <div class="cattabs" id="catTabs"></div>
       <input id="catSearch" placeholder="搜尋指標">
       <div class="sbhint" id="catCount"></div>
       <div id="catList"></div>
@@ -964,7 +975,25 @@ function ecChart(el, {kind, labels, series, xName, yName}){
     tooltip: {trigger: kind === 'scatter' ? 'item' : 'axis', valueFormatter: v => fmt(v),
       formatter: kind === 'scatter' ? p => `${esc(p.data[2])}<br>${esc(xName)}：${fmt(p.data[0])}<br>${esc(yName)}：${fmt(p.data[1])}` : undefined},
   };
-  if (kind === 'scatter'){
+  if (kind === 'pie'){
+    const PIE = ['#2f80ed', '#7f9c8c', '#c9a54c', '#1f3350', '#9b6bd1', '#56b4e9', '#d64545', '#8c96a8', '#e07a2e', '#1b9e62'];
+    opt.tooltip = {trigger: 'item', formatter: p => `${esc(p.name)}<br>${fmt(p.value)}（${p.percent}%）`};
+    opt.legend = undefined;
+    opt.series = [{type: 'pie', radius: ['42%', '70%'], center: ['50%', '50%'], avoidLabelOverlap: true, itemStyle: {borderColor: '#fff', borderWidth: 2},
+      label: {formatter: p => `${p.name}\n${p.percent}%`, fontSize: 12, color: '#1b2540'},
+      data: series[0].data.map((v, i) => ({name: labels[i], value: v, itemStyle: {color: PIE[i % PIE.length]}}))}];
+    delete opt.grid;
+  } else if (kind === 'dot'){
+    // 數值都擠在一起（例如註冊率 95～100%）時，用點圖並從資料附近開始畫，差異才看得出來
+    const vals = series[0].data.filter(v => v != null), mn = Math.min(...vals), mx = Math.max(...vals);
+    const pad = (mx - mn) * 0.15 || 1;
+    opt.xAxis = {...valueAxis, min: Math.floor((mn - pad) * 10) / 10, max: Math.ceil((mx + pad / 3) * 10) / 10};
+    opt.yAxis = {...catAxis, inverse: true, splitLine: {show: true, lineStyle: {color: '#f1f2f5'}}};
+    opt.series = [{type: 'scatter', data: series[0].data, symbolSize: 11,
+      itemStyle: {color: series[0].colors ? p => series[0].colors[p.dataIndex] : C.blue},
+      label: {show: true, position: 'right', formatter: p => fmt(p.value), color: '#1b2540', fontSize: 12}}];
+  } else if (kind === 'scatter'){
+    opt.grid = {left: 16, right: 24, top: 34, bottom: 34, containLabel: true};
     opt.xAxis = {...valueAxis, name: xName, nameLocation: 'middle', nameGap: 28, scale: true};
     opt.yAxis = {...valueAxis, name: yName, scale: true};
     opt.series = series.map(s => ({type: 'scatter', name: s.name, data: s.data,
@@ -1082,19 +1111,30 @@ function latestText(g){
   return y ? `資料至 ${y} ${t.time_col}` : '無年度';
 }
 
+const CAT_COLOR = {'學生類': '#5aa9e6', '教職類': '#7fc8a9', '研究類': '#b39ddb', '校務類': '#e6c36a', '財務類': '#f0a07a', '校務評鑑': '#e8a0bf'};
+const openCats = new Set(['學生類']);
 function renderCatList(){
   const kw = $('catSearch').value.trim();
   const cats = [...new Set(CATALOG.tables.map(t => t.category))];
-  $('catTabs').innerHTML = cats.map(c => `<button data-c="${esc(c)}" aria-pressed="${!kw && c === catCat}">${esc(c.replace('類', ''))}</button>`).join('');
-  $('catTabs').querySelectorAll('button').forEach(b => b.onclick = () => { catCat = b.dataset.c; $('catSearch').value = ''; renderCatList(); });
-  const match = g => kw ? (g.name.includes(kw) || g.ids.some(id => BYID[id].columns.some(c => c.name.includes(kw)))) : g.category === catCat;
-  const list = GROUPS.filter(match);
-  $('catCount').textContent = kw ? `找到 ${list.length} 個` : '';
   const cur = groupOf(catSel);
-  $('catList').innerHTML = list.map(g => `<button data-g="${esc(g.key)}" aria-current="${cur === g}">
-      ${esc(g.name)}<small>${esc(latestText(g))}${g.ids.length > 1 ? `・${g.ids.length} 種層級` : ''}</small></button>`).join('')
-    || '<div class="sbhint" style="padding:6px 10px">沒有符合的指標，試試別的關鍵字</div>';
-  $('catList').querySelectorAll('button').forEach(b => b.onclick = () => showTable(GROUPS.find(g => g.key === b.dataset.g).ids[0]));
+  const match = g => !kw || g.name.includes(kw) || g.ids.some(id => BYID[id].columns.some(c => c.name.includes(kw)));
+  let total = 0;
+  $('catList').innerHTML = cats.map(c => {
+    const gs = GROUPS.filter(g => g.category === c && match(g));
+    total += gs.length;
+    if (kw && !gs.length) return '';
+    const open = kw || openCats.has(c);
+    return `<div class="node"><button class="cathead" data-c="${esc(c)}" aria-expanded="${!!open}">
+        <span class="dot" style="background:${CAT_COLOR[c] || '#aaa'}"></span>${esc(c.replace(/類$/, ''))}<span class="n">${gs.length}</span><span class="chev">${open ? '▾' : '▸'}</span></button>
+      ${open ? `<div class="leaves">${gs.map(g => `<button class="leaf" data-g="${esc(g.key)}" aria-current="${cur === g}">${esc(g.name)}<small>${esc(latestText(g))}</small></button>`).join('')}</div>` : ''}</div>`;
+  }).join('') || '<div class="sbhint" style="padding:6px 10px">沒有符合的指標</div>';
+  $('catCount').textContent = kw ? `找到 ${total} 個` : '';
+  $('catList').querySelectorAll('.cathead').forEach(b => b.onclick = () => {
+    const c = b.dataset.c; openCats.has(c) ? openCats.delete(c) : openCats.add(c); renderCatList();
+  });
+  $('catList').querySelectorAll('.leaf').forEach(b => b.onclick = () => showTable(GROUPS.find(g => g.key === b.dataset.g).ids[0]));
+  const on = $('catList').querySelector('.leaf[aria-current=true]');
+  if (on && !renderCatList.scrolled){ on.scrollIntoView({block: 'nearest'}); renderCatList.scrolled = true; }
 }
 $('catSearch').oninput = renderCatList;
 
@@ -1137,8 +1177,15 @@ async function showTable(id){
   const typeCol = t.columns.find(c => c.name === '學校類別' && c.values), ownCol = t.columns.find(c => c.name === '設立別' && c.values);
   const span = yrs.length ? `${t.time_col} ${yrs[0]}～${yrs.at(-1)}（共 ${yrs.length} 個${t.time_col}）` : '這張表沒有年度欄';
   const grp = groupOf(id);
-  catCat = t.category; renderCatList();
-  box.innerHTML = `<div class="dethead"><h2>${esc(grp.name)}</h2>
+  // 「組成」：同一前綴的數字欄（例：休學原因-傷病、-經濟困難…）或依學制、性別等拆分
+  const numGroups = {};
+  for (const c of t.columns) if (!c.type.startsWith('文字')){ const [g, leaf] = splitCol(c.name); if (g && !/小計|總計|合計/.test(leaf)) (numGroups[g] ||= []).push(c.name); }
+  const compGroups = Object.entries(numGroups).filter(([, v]) => v.length >= 3);
+  const compDim = ['學制班別', '日間/進修', '性別', '學期'].find(d => t.columns.some(c => c.name === d && c.values && c.values.length > 1));
+  const compOK = compGroups.length > 0 || !!compDim;
+  const relOK = t.columns.filter(c => !c.type.startsWith('文字') && c.name !== t.time_col).length >= 2 && t.columns.some(c => c.name === '學校名稱');
+  catCat = t.category; openCats.add(t.category); renderCatList();
+  box.innerHTML = `<div class="dethead"><div class="crumb"><span>${esc(t.category.replace(/類$/, ''))}</span>›<span>${esc(grp.name)}</span>${grp.ids.length > 1 ? `›<span>${esc(variantLabel(t))}</span>` : ''}</div><h2>${esc(grp.name)}</h2>
     ${grp.ids.length > 1 ? `<div class="variants">統計層級<span class="seg" id="vSeg">${grp.ids.map(v => `<button data-v="${v}" aria-pressed="${v === id}">${esc(variantLabel(BYID[v]))}</button>`).join('')}</span></div>` : ''}
     <div style="margin-top:6px">${yrs.length ? `<span class="datanote">資料至 ${yrs.at(-1)} ${esc(t.time_col)}</span>` : ''}
     ${t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener" style="font-size:13px">原始報表</a>` : ''}</div>
@@ -1153,8 +1200,9 @@ async function showTable(id){
     </div>
     <div class="card catchart" ${nums.length ? '' : 'hidden'}>
       <div class="chartbar"><div><div class="charthead" id="cHead"></div><div class="chartsub" id="cSub"></div></div>
-        ${nums.length > 1 ? `<select id="fMeasure" class="msel" title="圖表要看哪個欄位">${nums.map(c => `<option value="${esc(c.name)}">${esc(prettyCol(c.name))}</option>`).join('')}</select>` : `<select id="fMeasure" hidden>${nums.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>`}
-        <span class="seg" id="mSeg"><button data-m="rank">排名</button><button data-m="trend" ${yrs.length > 1 ? '' : 'disabled'}>趨勢</button><button data-m="dist">分布</button></span></div>
+        ${nums.length > 1 ? `<select id="fMeasure" class="msel" title="圖表要看哪個欄位">${nums.map(c => `<option value="${esc(c.name)}">${esc(prettyCol(c.name).split(' › ').slice(-2).join(' › '))}</option>`).join('')}</select>` : `<select id="fMeasure" hidden>${nums.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>`}
+        <span class="seg" id="mSeg"><button data-m="rank">排名</button><button data-m="trend" ${yrs.length > 1 ? '' : 'disabled'}>趨勢</button><button data-m="dist">分布</button><button data-m="comp" ${compOK ? '' : 'disabled'}>組成</button><button data-m="rel" ${relOK ? '' : 'disabled'}>關係</button></span></div>
+      <div class="relbar" id="relBar" hidden>橫軸<select id="fRelX" class="msel">${nums.map(c => `<option value="${esc(c.name)}">${esc(prettyCol(c.name))}</option>`).join('')}</select></div>
       <div class="chartbox"></div>
       <div class="tools"><button class="btn ghost small" id="cPng">下載圖片</button></div>
     </div>
@@ -1212,9 +1260,51 @@ async function showTable(id){
       head = thu ? `東海 ${u(thu.v)}｜${range}第 ${thu.rk} 名（共 ${n}）` : `${range}前 20 名（共 ${n}）`;
       sub = `${yr ? yr + ' ' + t.time_col : ''}`;
       const allThu = res.rows.every(r => isTHUName(r['名稱']));
-      cfg = {kind: 'hbar', labels: res.rows.map(r => (r.rk > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + r['名稱']),
+      const vv = res.rows.map(r => r.v), mn = Math.min(...vv), mx = Math.max(...vv);
+      const tight = mn > 0 && (mx - mn) < mx * 0.3;
+      if (tight) sub += '｜數值接近，橫軸不從 0 開始';
+      cfg = {kind: tight ? 'dot' : 'hbar', labels: res.rows.map(r => (r.rk > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + r['名稱']),
         series: [{name: label, data: res.rows.map(r => r.v), colors: res.rows.map(r => !allThu && isTHUName(r['名稱']) ? C.orange : C.blue)}]};
       cbox.style.height = Math.max(300, res.rows.length * 26 + 50) + 'px';
+
+    } else if (catMode === 'comp'){
+      // 組成：東海（或篩選範圍）的內容拆解成圓餅
+      const scopeW = f.sc || f.dp || !has('學校統計處代碼') ? f.w.filter(x => !f.pop.includes(x)).concat(f.sc || f.dp ? [] : f.pop) : [`"學校統計處代碼" = '${THU.code}'`];
+      const who = f.sc || f.dp ? range : (has('學校統計處代碼') ? THU.name : range);
+      const grpCols = (compGroups.find(([g]) => g === splitCol(mc.name)[0]) || compGroups[0] || [])[1];
+      let labels, data, what;
+      if (grpCols){
+        const res = await runSQL(`SELECT ${grpCols.map((c, i) => `SUM(${q(c)}) AS c${i}`).join(', ')} FROM "${id}" ${W([...scopeW, ...yw])}`);
+        labels = grpCols.map(c => splitCol(c)[1]); data = grpCols.map((c, i) => res.rows[0]['c' + i]); what = splitCol(splitCol(grpCols[0])[0]).pop();
+      } else {
+        const res = await runSQL(`SELECT ${q(compDim)} AS k, SUM(${m}) AS v FROM "${id}" ${W([...scopeW, ...yw])} GROUP BY 1 HAVING v > 0 ORDER BY v DESC`);
+        labels = res.rows.map(r => r.k); data = res.rows.map(r => r.v); what = `${label}（依${compDim}）`;
+      }
+      const pairs = labels.map((l, i) => [l, data[i] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      if (!pairs.length){ box2.hidden = true; return; }
+      const tot = pairs.reduce((a, x) => a + x[1], 0);
+      const shown = pairs.length > 8 ? [...pairs.slice(0, 7), ['其他', pairs.slice(7).reduce((a, x) => a + x[1], 0)]] : pairs;
+      head = `${who}：${pairs[0][0]}最多，占 ${(pairs[0][1] / tot * 100).toFixed(1)}%`;
+      sub = `${what}${yr ? '｜' + yr + ' ' + t.time_col : ''}｜合計 ${fmt(tot)}`;
+      cfg = {kind: 'pie', labels: shown.map(x => x[0]), series: [{name: what, data: shown.map(x => x[1])}]};
+      cbox.style.height = '360px';
+
+    } else if (catMode === 'rel'){
+      // 關係：每校兩個指標的散布圖
+      const xc = t.columns.find(c => c.name === $('fRelX').value && c.name !== mc.name) || nums.find(c => c.name !== mc.name);
+      const xrate = isRateCol(xc), xagg = xrate ? `MAX(${q(xc.name)})` : `SUM(${q(xc.name)})`;
+      const res = await runSQL(`SELECT "學校名稱" AS n, ${xagg} AS x, ${agg} AS v FROM "${id}" ${W([...f.w, ...yw])} GROUP BY 1 HAVING x IS NOT NULL AND v IS NOT NULL`);
+      if (res.rows.length < 3){ box2.hidden = true; return; }
+      const xs = res.rows.map(r => r.x), vs = res.rows.map(r => r.v), n = xs.length;
+      const mx = xs.reduce((a, b) => a + b) / n, mv = vs.reduce((a, b) => a + b) / n;
+      const cov = xs.reduce((a, x, i) => a + (x - mx) * (vs[i] - mv), 0);
+      const r = cov / Math.sqrt(xs.reduce((a, x) => a + (x - mx) ** 2, 0) * vs.reduce((a, v) => a + (v - mv) ** 2, 0));
+      const strength = Math.abs(r) >= .7 ? '高度' : Math.abs(r) >= .4 ? '中度' : Math.abs(r) >= .2 ? '低度' : '幾乎沒有';
+      head = `${prettyCol(xc.name)}與${label}：${strength}${Math.abs(r) >= .2 ? (r > 0 ? '正' : '負') : ''}相關（r = ${r.toFixed(2)}）`;
+      sub = `${range} ${n} 所學校${yr ? '｜' + yr + ' ' + t.time_col : ''}｜橘點為東海`;
+      $('fRelX').value = xc.name;
+      cfg = {kind: 'scatter', xName: prettyCol(xc.name), yName: label, series: [{name: label, data: res.rows.map(r => [r.x, r.v, r.n])}]};
+      cbox.style.height = '380px';
 
     } else if (catMode === 'dist'){
       // 分布：每個區間有幾所學校（或幾個學系），東海所在的區間標橘色
@@ -1301,8 +1391,9 @@ async function showTable(id){
   $('fGo').onclick = load;
   $('fAll').onchange = load;
   box.querySelectorAll('#vSeg button').forEach(b => b.onclick = () => showTable(b.dataset.v));
-  const setMode = m => { catMode = m; box.querySelectorAll('#mSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === catMode)); };
-  if (catMode === 'trend' && yrs.length < 2) catMode = 'rank';
+  const setMode = m => { catMode = m; box.querySelectorAll('#mSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === catMode)); $('relBar').hidden = m !== 'rel'; };
+  if ((catMode === 'trend' && yrs.length < 2) || (catMode === 'comp' && !compOK) || (catMode === 'rel' && !relOK)) catMode = 'rank';
+  $('fRelX').onchange = () => drawChart(filters());
   setMode(catMode);
   box.querySelectorAll('#mSeg button').forEach(b => b.onclick = () => { setMode(b.dataset.m); drawChart(filters()); });
   $('cPng') && ($('cPng').onclick = () => catChart && chartPNG(catChart, t.title));
