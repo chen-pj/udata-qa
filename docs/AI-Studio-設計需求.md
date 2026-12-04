@@ -8,11 +8,13 @@
 - 原則：字少、一頁一個重點、一眼看到「東海在哪裡」。
 
 ## 2. 資料（已存在，請直接讀取）
-網站根目錄有：
-- `data/catalog.json`：118 張報表的目錄。每張表有 `id`、`code`（如「學12-3」）、`title`、`category`（學生類／教職類／研究類／校務類／財務類／校務評鑑）、`level`（校／校(含學制班別)／系所）、`time_col`（學年度或年度）、`years`（有資料的年度）、`columns`（欄名、型別「整數／小數／文字」、單位、文字欄的可能值）。
-- `data/tables/<id>.arrow.gz`：每張表的資料，Apache Arrow IPC 格式再 gzip。用瀏覽器的 `DecompressionStream('gzip')` 解壓後，交給 DuckDB-WASM 的 `insertArrowFromIPCStream` 載入，即可用 SQL 查詢。
-- `data/schools.json`：學校清單，含學校代碼、名稱、設立別（公立／私立）、學校類別（一般大學／技專校院）、縣市、區域（北部／中部／南部／東部／離島）。
+資料放在公開網址，已開放跨網域讀取（Access-Control-Allow-Origin: *），請用完整網址 fetch，不要用相對路徑：
+- 資料根目錄：`https://chen-pj.github.io/udata-qa/data/`
+- `https://chen-pj.github.io/udata-qa/data/catalog.json`：118 張報表的目錄。每張表有 `id`、`code`（如「學12-3」）、`title`、`category`（學生類／教職類／研究類／校務類／財務類／校務評鑑）、`level`（校／校(含學制班別)／系所）、`time_col`（學年度或年度）、`years`（有資料的年度）、`columns`（欄名、型別「整數／小數／文字」、單位、文字欄的可能值）。
+- `https://chen-pj.github.io/udata-qa/data/tables/<id>.arrow.gz`：每張表的資料，Apache Arrow IPC 格式再 gzip。用瀏覽器的 `DecompressionStream('gzip')` 解壓後，交給 DuckDB-WASM 的 `insertArrowFromIPCStream` 載入，即可用 SQL 查詢。
+- `https://chen-pj.github.io/udata-qa/data/schools.json`：學校清單，含學校代碼、名稱、設立別（公立／私立）、學校類別（一般大學／技專校院）、縣市、區域（北部／中部／南部／東部／離島）。
 - 東海大學的學校代碼是 `1001`。
+- 第一次打開預設顯示「學12-3 新生(含境外生)註冊率」（`id` 為 `stat_university_registration_rate`），確認畫面有資料。
 
 ## 3. 畫面結構
 1. **左側欄（深藍）**：樹狀分類，可同時展開多類。類別 → 指標，指標下方小字寫「資料至 114 學年度」。上方有搜尋框，下方標示資料來源與更新日期。
