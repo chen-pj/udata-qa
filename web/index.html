@@ -58,6 +58,22 @@ a{color:var(--blue)}
 #catList button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 10px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;color:#fff}
 #catList button:hover{background:var(--navy2)}
 #catList button[aria-current=true]{background:var(--blue)}
+#catList small{display:block;font-size:11.5px;color:var(--on-navy-muted)}
+#catList button[aria-current=true] small{color:#dbe8fb}
+.cattabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cattabs button{border:1px solid var(--navy3);background:transparent;color:#fff;border-radius:7px;padding:5px 0;cursor:pointer;font-size:13.5px}
+.cattabs button:hover{background:var(--navy2)}
+.cattabs button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700;border-color:#fff}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:4px 14px;cursor:pointer;font-size:14px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:600}
+.seg button:disabled{opacity:.4;cursor:default}
+.variants{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:14px;color:var(--muted)}
+.chartbar{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.chartbar>div:first-child{flex:1;min-width:260px}
+.msel{padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;max-width:260px;background:#fff}
+.datanote{display:inline-block;font-size:13px;font-weight:600;color:#8a4b12;background:var(--warn-bg);border-radius:6px;padding:1px 8px;margin-right:6px}
 #catList .code{font-weight:700;margin-right:4px}
 .sbfoot{font-size:12px;color:var(--on-navy-muted);border-top:1px solid var(--navy3);padding-top:10px;line-height:1.5}
 .sbfoot a{color:#cfe0fb}
@@ -178,7 +194,8 @@ dialog input[type=password],dialog input[type=text]{width:100%;padding:9px 12px;
     <div class="brand"><div class="logo">公</div><div><b>校務公開資料</b><small>教育部公開報表・跨校比較</small></div></div>
 
     <div class="sbpane" id="sb-catalog">
-      <input id="catSearch" placeholder="搜尋報表：註冊率、生師比、休學…">
+      <div class="cattabs" id="catTabs"></div>
+      <input id="catSearch" placeholder="或直接搜尋：註冊率、生師比…">
       <div class="sbhint" id="catCount"></div>
       <div id="catList"></div>
     </div>
@@ -982,22 +999,61 @@ function draw(out, plan, res){
 }
 
 /* ---------------------------------------------------------------- 資料目錄 */
-let catSel = null;
+let catSel = null, catCat = '學生類', catMode = 'rank';
+const pick = fn => () => SCHOOLS.filter(fn).map(s => s.code);
+const PEERS = [
+  {name: '一般大學', codes: pick(s => s['學校類別'] === '一般大學')},
+  {name: '私立一般大學', codes: pick(s => s['學校類別'] === '一般大學' && s['設立別'] === '私立')},
+  {name: '中部一般大學', codes: pick(s => s['學校類別'] === '一般大學' && s['區域'] === '中部')},
+  {name: '中部私立一般大學', codes: pick(s => s['學校類別'] === '一般大學' && s['區域'] === '中部' && s['設立別'] === '私立')},
+  {name: '全部學校（含技專）', codes: null},
+];
+/* 同一指標的不同層級（系所／學制／全校）與年度分段，合併成一個項目 */
+const LEVEL_SHORT = {'系所': '系所', '校(含學制班別)': '學制', '校': '全校', '學院': '學院', '其他': '全部'};
+function baseName(title){
+  return title.replace(/^[^.]*\.\s*/, '').replace(/-?以「[^」]*」統計/, '').replace(/\((110學年度以前|111學年度起)\)/, '').replace(/-$/, '').trim();
+}
+function variantLabel(t){
+  const p = (t.title.match(/\((110學年度以前|111學年度起)\)/) || [])[1];
+  return LEVEL_SHORT[t.level] + (p ? (p.startsWith('110') ? '・110 以前' : '・111 起') : '');
+}
+let GROUPS = [];
+function buildGroups(){
+  const map = new Map();
+  for (const t of CATALOG.tables){
+    const k = t.category + '|' + baseName(t.title);
+    if (!map.has(k)) map.set(k, {key: k, name: baseName(t.title), category: t.category, ids: []});
+    map.get(k).ids.push(t.id);
+  }
+  const order = {'校': 0, '校(含學制班別)': 1, '系所': 2};
+  GROUPS = [...map.values()];
+  for (const g of GROUPS){
+    g.ids.sort((a, b) => (order[BYID[a].level] ?? 3) - (order[BYID[b].level] ?? 3) || (BYID[b].years.at(-1) || 0) - (BYID[a].years.at(-1) || 0));
+    g.code = BYID[g.ids[0]].code.replace(/-\d+$/, '');
+  }
+}
+const groupOf = id => GROUPS.find(g => g.ids.includes(id));
+function latestText(g){
+  const t = BYID[g.ids[0]], y = Math.max(...g.ids.map(i => BYID[i].years.at(-1) || 0));
+  return y ? `資料至 ${y} ${t.time_col}` : '無年度';
+}
+
 function renderCatList(){
   const kw = $('catSearch').value.trim();
-  const match = t => !kw || t.title.includes(kw) || t.columns.some(c => c.name.includes(kw));
-  const list = CATALOG.tables.filter(match);
-  $('catCount').textContent = `共 ${list.length} 張報表`;
   const cats = [...new Set(CATALOG.tables.map(t => t.category))];
-  $('catList').innerHTML = cats.map(c => {
-    const ts = list.filter(t => t.category === c);
-    if (!ts.length) return '';
-    return `<h3>${esc(c)}（${ts.length}）</h3>` + ts.map(t =>
-      `<button data-id="${t.id}" aria-current="${t.id === catSel}"><span class="code">${esc(t.code)}</span>${esc(t.title.replace(/^[^.]*\.\s*/, ''))}</button>`).join('');
-  }).join('') || '<div class="empty">沒有符合的報表</div>';
-  $('catList').querySelectorAll('button').forEach(b => b.onclick = () => showTable(b.dataset.id));
+  $('catTabs').innerHTML = cats.map(c => `<button data-c="${esc(c)}" aria-pressed="${!kw && c === catCat}">${esc(c.replace('類', ''))}</button>`).join('');
+  $('catTabs').querySelectorAll('button').forEach(b => b.onclick = () => { catCat = b.dataset.c; $('catSearch').value = ''; renderCatList(); });
+  const match = g => kw ? (g.name.includes(kw) || g.ids.some(id => BYID[id].columns.some(c => c.name.includes(kw)))) : g.category === catCat;
+  const list = GROUPS.filter(match);
+  $('catCount').textContent = kw ? `搜尋「${kw}」：${list.length} 個指標` : `${catCat}：${list.length} 個指標`;
+  const cur = groupOf(catSel);
+  $('catList').innerHTML = list.map(g => `<button data-g="${esc(g.key)}" aria-current="${cur === g}">
+      ${esc(g.name)}<small>${esc(latestText(g))}${g.ids.length > 1 ? `・${g.ids.length} 種層級` : ''}</small></button>`).join('')
+    || '<div class="sbhint" style="padding:6px 10px">沒有符合的指標，試試別的關鍵字</div>';
+  $('catList').querySelectorAll('button').forEach(b => b.onclick = () => showTable(GROUPS.find(g => g.key === b.dataset.g).ids[0]));
 }
 $('catSearch').oninput = renderCatList;
+
 function colGroups(columns){
   const chip = (c, label) => `<span class="${c.type.startsWith('文字') ? '' : 'num'}" title="${esc(c.name)}（${esc(c.type)}）">${esc(label)}${c.unit === '%' && !/[%％]/.test(c.name) ? '（%）' : ''}</span>`;
   const out = []; let loose = [];
@@ -1036,23 +1092,25 @@ async function showTable(id){
   const nums = t.columns.filter(c => !c.type.startsWith('文字') && c.name !== t.time_col);
   const typeCol = t.columns.find(c => c.name === '學校類別' && c.values), ownCol = t.columns.find(c => c.name === '設立別' && c.values);
   const span = yrs.length ? `${t.time_col} ${yrs[0]}～${yrs.at(-1)}（共 ${yrs.length} 個${t.time_col}）` : '這張表沒有年度欄';
-  box.innerHTML = `<div class="dethead"><h2>${esc(t.title)}</h2>
-    <div><span class="tag">${esc(t.category)}</span><span class="tag">層級：${esc(t.level)}</span>
-    <span class="tag">${esc(span)}</span><span class="tag">全部 ${t.rows.toLocaleString()} 筆</span>
+  const grp = groupOf(id);
+  catCat = t.category; renderCatList();
+  box.innerHTML = `<div class="dethead"><h2>${esc(grp.name)}</h2>
+    ${grp.ids.length > 1 ? `<div class="variants">統計層級<span class="seg" id="vSeg">${grp.ids.map(v => `<button data-v="${v}" aria-pressed="${v === id}">${esc(variantLabel(BYID[v]))}</button>`).join('')}</span></div>` : ''}
+    <div style="margin-top:6px">${yrs.length ? `<span class="datanote">資料至 ${yrs.at(-1)} ${esc(t.time_col)}</span>` : ''}<span class="tag">${esc(t.code)}</span><span class="tag">${esc(span)}</span>
     ${t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener" style="font-size:14px">教育部平台原始報表</a>` : ''}</div>
     <details class="colbox"><summary>欄位說明（共 ${t.columns.length} 欄，<span class="sw num"></span>藍色為數字欄）</summary>
       <div class="colgroups">${colGroups(t.columns)}</div></details></div>
     <div class="filters">
-      ${yrs.length ? `<label>${esc(t.time_col)}<select id="fYear"><option value="">全部（看趨勢）</option>${[...yrs].reverse().map(y => `<option>${y}</option>`).join('')}</select></label>` : ''}
-      ${typeCol ? `<label>學校類別<select id="fType"><option value="">全部</option>${typeCol.values.map(v => `<option>${esc(v)}</option>`).join('')}</select></label>` : ''}
-      ${ownCol ? `<label>公私立<select id="fOwn"><option value="">全部</option>${ownCol.values.map(v => `<option>${esc(v)}</option>`).join('')}</select></label>` : ''}
+      ${yrs.length ? `<label>${esc(t.time_col)}<select id="fYear"><option value="">全部年度</option>${[...yrs].reverse().map(y => `<option>${y}</option>`).join('')}</select></label>` : ''}
+      ${has('學校統計處代碼') ? `<label>比較對象<select id="fPeer">${PEERS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('')}</select></label>` : ''}
       ${has('學校名稱') ? `<label>學校<input id="fSchool" placeholder="例如：東海"></label>` : ''}
       ${has('系所名稱') ? `<label>系所<input id="fDept" placeholder="例如：社會工作"></label>` : ''}
-      ${nums.length ? `<label>圖表指標<select id="fMeasure">${nums.map(c => `<option value="${esc(c.name)}">${esc(prettyCol(c.name))}</option>`).join('')}</select></label>` : ''}
       <button class="btn primary small" id="fGo">套用</button>
     </div>
     <div class="card catchart" ${nums.length ? '' : 'hidden'}>
-      <div class="charthead" id="cHead"></div><div class="chartsub" id="cSub"></div>
+      <div class="chartbar"><div><div class="charthead" id="cHead"></div><div class="chartsub" id="cSub"></div></div>
+        ${nums.length > 1 ? `<select id="fMeasure" class="msel" title="圖表要看哪個欄位">${nums.map(c => `<option value="${esc(c.name)}">${esc(prettyCol(c.name))}</option>`).join('')}</select>` : `<select id="fMeasure" hidden>${nums.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>`}
+        <span class="seg" id="mSeg"><button data-m="rank">排名</button><button data-m="trend" ${yrs.length > 1 ? '' : 'disabled'}>趨勢</button><button data-m="dist">分布</button></span></div>
       <div class="chartbox"></div>
       <div class="tools"><button class="btn ghost small" id="cPng">下載圖表 PNG</button></div>
     </div>
@@ -1064,7 +1122,6 @@ async function showTable(id){
     </div>
     <div class="tbl"><div class="empty">載入中…</div></div></div>`;
   if ($('fYear')) $('fYear').value = yrs.length ? String(yrs.at(-1)) : '';
-  if ($('fType') && typeCol.values.includes('一般大學')) $('fType').value = '一般大學';   // 預設和東海同類的一般大學比
   if ($('fMeasure')) $('fMeasure').value = defaultMeasure(nums, t.title, t.level).name;
   const lit = v => `'${String(v).replace(/'/g, "''")}'`;
   const q = c => `"${c.replace(/"/g, '""')}"`;
@@ -1073,10 +1130,9 @@ async function showTable(id){
   function filters(){
     const w = [], desc = [];
     const y = $('fYear')?.value, sc = $('fSchool')?.value.trim(), dp = $('fDept')?.value.trim();
-    const ty = $('fType')?.value, ow = $('fOwn')?.value;
     const pop = [];
-    if (ty){ pop.push(`"學校類別" = ${lit(ty)}`); desc.push(ty); }
-    if (ow){ pop.push(`"設立別" = ${lit(ow)}`); desc.push(ow); }
+    const peer = PEERS[Number($('fPeer')?.value || 0)];
+    if ($('fPeer') && peer.codes){ pop.push(`"學校統計處代碼" IN (${peer.codes().map(c => `'${c}'`).join(',')})`); desc.push(peer.name); }
     w.push(...pop);
     if (sc){ w.push(`"學校名稱" LIKE ${lit('%' + sc + '%')}`); desc.push(`學校含「${sc}」`); } else if (has('學校名稱')) desc.push('全部學校');
     if (dp){ w.push(`"系所名稱" LIKE ${lit('%' + dp + '%')}`); desc.push(`系所含「${dp}」`); }
@@ -1087,60 +1143,89 @@ async function showTable(id){
     if (!nums.length || !window.echarts) return;
     const mc = t.columns.find(c => c.name === $('fMeasure').value);
     const m = q(mc.name), rate = isRateCol(mc), label = prettyCol(mc.name), unit = mc.unit === '%' ? '%' : '';
+    const u = v => fmt(v) + unit;
     const box2 = box.querySelector('.catchart'), cbox = box2.querySelector('.chartbox');
-    const w = [...f.w];
-    let head, sub, cfg;
     const dims = t.columns.filter(c => c.type === '文字' && c.values && !ID_COLS.includes(c.name) && c.name !== t.time_col).map(c => c.name);
     const parts = rate ? ['學校名稱', '系所名稱', ...dims].filter(has)
-      : (f.sc && has('系所名稱') ? ['學校名稱', '系所名稱'] : ['學校名稱']).filter(has);
+      : ((f.sc || f.dp) && has('系所名稱') ? ['學校名稱', '系所名稱'] : ['學校名稱']).filter(has);
     const entity = parts.length ? parts.map(c => `COALESCE(${q(c)}, '')`).join(` || ' ' || `) : `'全部'`;
-    const entityName = rate ? (parts.length > 1 ? '筆' : '所學校') : (parts.includes('系所名稱') ? '個學系' : '所學校');
-    const scoped = !!(f.sc || f.dp);
+    const unitName = rate ? (parts.length > 1 ? '筆' : '所學校') : (parts.includes('系所名稱') ? '個學系' : '所學校');
+    const agg = rate ? `MAX(${m})` : `SUM(${m})`;
     const range = f.desc.filter(x => x !== '全部學校').join('・') || '全部';
-    if (f.y || !yrs.length){
-      // 單一年度：排名前 20，東海不在前 20 時補在最後
-      if (f.y) w.push(`${q(t.time_col)} = ${Number(f.y)}`);
-      const agg = rate ? `MAX(${m})` : `SUM(${m})`;
-      const res = await runSQL(`WITH a AS (SELECT ${entity} AS "名稱", ${agg} AS v FROM "${id}" ${w.length ? 'WHERE ' + w.join(' AND ') : ''} GROUP BY 1 HAVING v IS NOT NULL),
+    const yr = f.y || (yrs.length ? String(yrs.at(-1)) : '');
+    const yw = yr ? [`${q(t.time_col)} = ${Number(yr)}`] : [];
+    const W = arr => arr.length ? 'WHERE ' + arr.join(' AND ') : '';
+    const isThuSql = has('學校統計處代碼') ? `BOOL_OR("學校統計處代碼" = '${THU.code}')` : 'FALSE';
+    let head = '', sub = '', cfg = null;
+    box2.hidden = false;
+
+    if (catMode === 'rank'){
+      const res = await runSQL(`WITH a AS (SELECT ${entity} AS "名稱", ${agg} AS v FROM "${id}" ${W([...f.w, ...yw])} GROUP BY 1 HAVING v IS NOT NULL),
              r AS (SELECT *, RANK() OVER (ORDER BY v DESC) AS rk, COUNT(*) OVER () AS n FROM a)
              SELECT * FROM r WHERE rk <= 20 ${f.sc ? '' : `OR "名稱" LIKE '%${THU.name}%'`} ORDER BY rk LIMIT 40`);
       if (!res.rows.length){ box2.hidden = true; return; }
-      box2.hidden = false;
       const n = res.rows[0].n, thu = f.sc ? null : res.rows.find(r => isTHUName(r['名稱']));
-      head = thu ? `${thu['名稱']}${label} ${fmt(thu.v)}${unit}，在${range} ${n} ${entityName}中由高到低排第 ${thu.rk}`
-                 : `${label}：${range} ${n} ${entityName}排名`;
-      sub = `${f.y ? f.y + ' ' + t.time_col + '｜' : ''}由高到低列出前 20 名${rate ? '' : '｜同校各系所、學制加總'}${unit ? '｜單位：%' : ''}`;
-      const rows = res.rows;
-      const allThu = rows.every(r => isTHUName(r['名稱']));
-      cfg = {kind: 'hbar', labels: rows.map(r => (r.rk > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + r['名稱']),
-        series: [{name: label, data: rows.map(r => r.v), colors: rows.map(r => !allThu && isTHUName(r['名稱']) ? C.orange : C.blue)}]};
-      cbox.style.height = Math.max(300, rows.length * 26 + 50) + 'px';
+      head = thu ? `${thu['名稱']}${label} ${u(thu.v)}，在${range} ${n} ${unitName}中由高到低排第 ${thu.rk}` : `${label}：${range} ${n} ${unitName}排名`;
+      sub = `${yr ? yr + ' ' + t.time_col + '｜' : ''}列出前 20 名${rate ? '' : '｜同校各系所、學制加總'}`;
+      const allThu = res.rows.every(r => isTHUName(r['名稱']));
+      cfg = {kind: 'hbar', labels: res.rows.map(r => (r.rk > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + r['名稱']),
+        series: [{name: label, data: res.rows.map(r => r.v), colors: res.rows.map(r => !allThu && isTHUName(r['名稱']) ? C.orange : C.blue)}]};
+      cbox.style.height = Math.max(300, res.rows.length * 26 + 50) + 'px';
+
+    } else if (catMode === 'dist'){
+      // 分布：每個區間有幾所學校（或幾個學系），東海所在的區間標橘色
+      const res = await runSQL(`SELECT ${entity} AS "名稱", ${agg} AS v, ${isThuSql} AS thu FROM "${id}" ${W([...f.w, ...yw])} GROUP BY 1 HAVING v IS NOT NULL`);
+      if (res.rows.length < 3){ box2.hidden = true; return; }
+      const vals = res.rows.map(r => r.v).sort((a, b) => a - b);
+      const lo = vals[0], hi = vals.at(-1), nb = Math.min(12, Math.max(5, Math.round(Math.sqrt(vals.length))));
+      const raw = (hi - lo) / nb || 1, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= raw);
+      const start = Math.floor(lo / step) * step;
+      const bins = []; for (let x = start; x < hi || !bins.length; x += step) bins.push({a: x, b: x + step, c: 0, thu: false});  // 最大值（例如 100%）歸在最後一格
+      for (const r of res.rows){ const i = Math.min(bins.length - 1, Math.floor((r.v - start) / step)); bins[i].c++; if (r.thu) bins[i].thu = true; }
+      const thuRows = res.rows.filter(r => r.thu);
+      const mid = vals.length / 2, med = vals.length % 2 ? vals[Math.floor(mid)] : (vals[mid - 1] + vals[mid]) / 2;
+      if (thuRows.length === 1){
+        const tv = thuRows[0].v, pct = Math.round(vals.filter(v => v < tv).length / vals.length * 100);
+        head = `東海大學${label} ${u(tv)}，高於${range} ${pct}% 的${unitName.replace('所', '')}（中位數 ${u(med)}）`;
+      } else head = `${range} ${vals.length} ${unitName}的${label}分布，中位數 ${u(med)}`;
+      sub = `${yr ? yr + ' ' + t.time_col + '｜' : ''}每根長條是落在該區間的${unitName.replace(/^[所個筆]/, '')}數${thuRows.length === 1 ? '，橘色為東海所在區間' : ''}`;
+      const fx = v => Number.isInteger(step) ? fmt(v) : fmt(Math.round(v * 100) / 100);
+      cfg = {kind: 'bar', labels: bins.map(b => `${fx(b.a)}–${fx(b.b)}`), series: [{name: unitName.replace(/^[所個筆]/, '') + '數', data: bins.map(b => b.c), colors: bins.map(b => b.thu ? C.orange : C.blue)}]};
+      cbox.style.height = '340px';
+
     } else {
-      // 全部年度：趨勢
-      const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
-      if (rate){
-        const scope = scoped ? range : THU.name;
-        const cond = scoped ? (w.join(' AND ') || 'TRUE') : `"學校統計處代碼" = '${THU.code}'`;
-        const res = await runSQL(`SELECT ${q(t.time_col)} AS y, MEDIAN(${m}) FILTER (WHERE ${cond}) AS a, MEDIAN(${m}) FILTER (WHERE ${f.pop.join(' AND ') || 'TRUE'}) AS b FROM "${id}" GROUP BY 1 ORDER BY 1`);
-        box2.hidden = !res.rows.length; if (!res.rows.length) return;
-        const last = res.rows.at(-1);
-        head = `${scope}${label} ${fmt(last.a)}${unit}（${last.y}），${range}中位數 ${fmt(last.b)}${unit}`;
-        sub = `${t.time_col} ${res.rows[0].y}～${last.y} 歷年變化${t.level === '校' && !scoped ? '' : '｜多筆時取中位數'}${unit ? '｜單位：%' : ''}`;
-        cfg = {kind: 'line', labels: res.rows.map(r => r.y), series: [
-          {name: scope, data: res.rows.map(r => r.a), color: C.orange, width: 3},
-          {name: `${range === '全部' ? '全部' : range}中位數`, data: res.rows.map(r => r.b), color: C.navy, dash: true}]};
+      // 趨勢：有篩選學校或系所時，每個對象一條線；否則畫東海與篩選範圍的中位數
+      if (f.sc || f.dp){
+        const res = await runSQL(`SELECT ${q(t.time_col)} AS y, ${entity} AS "名稱", ${agg} AS v FROM "${id}" ${W(f.w)} GROUP BY 1, 2 HAVING v IS NOT NULL ORDER BY 1`);
+        if (!res.rows.length){ box2.hidden = true; return; }
+        const ys = [...new Set(res.rows.map(r => r.y))];
+        const lastY = ys.at(-1);
+        const names = [...new Set(res.rows.map(r => r['名稱']))]
+          .sort((a, b) => (res.rows.find(r => r.y === lastY && r['名稱'] === b)?.v ?? -1e15) - (res.rows.find(r => r.y === lastY && r['名稱'] === a)?.v ?? -1e15)).slice(0, 8);
+        let k = 0;
+        cfg = {kind: 'line', labels: ys, series: names.map(nm => ({name: nm, data: ys.map(y => res.rows.find(r => r.y === y && r['名稱'] === nm)?.v ?? null),
+          color: isTHUName(nm) && names.some(x => !isTHUName(x)) ? C.orange : SERIES[k++ % SERIES.length], width: isTHUName(nm) ? 3 : 2}))};
+        head = `${range}的${label}歷年變化`;
+        sub = `${t.time_col} ${ys[0]}～${lastY}${names.length >= 8 ? '｜最新年度數值最高的 8 條' : ''}`;
       } else {
-        const res = await runSQL(`SELECT ${q(t.time_col)} AS y, SUM(${m}) AS v FROM "${id}" ${where} GROUP BY 1 ORDER BY 1`);
-        box2.hidden = !res.rows.length; if (!res.rows.length) return;
+        const res = await runSQL(`WITH e AS (SELECT ${q(t.time_col)} AS y, ${entity} AS n, ${isThuSql} AS thu, ${agg} AS v FROM "${id}" ${W(f.w)} GROUP BY 1, 2 HAVING v IS NOT NULL)
+               SELECT y, MEDIAN(v) FILTER (WHERE thu) AS a, MEDIAN(v) AS b FROM e GROUP BY 1 ORDER BY 1`);
+        if (!res.rows.length){ box2.hidden = true; return; }
         const first = res.rows[0], last = res.rows.at(-1);
-        const chg = first.v ? ((last.v - first.v) / first.v * 100) : null;
-        head = `${range === '全部' ? '全部學校' : range}${label} ${fmt(last.v)}（${last.y}）${chg != null ? `，較 ${first.y} ${chg >= 0 ? '增加' : '減少'} ${Math.abs(chg).toFixed(1)}%` : ''}`;
-        sub = `${t.time_col} ${first.y}～${last.y} 歷年變化｜${range === '全部' ? '全部學校' : range}加總`;
-        cfg = {kind: 'line', labels: res.rows.map(r => r.y), series: [{name: label, data: res.rows.map(r => r.v), color: C.blue, width: 3}]};
+        const hasThu = res.rows.some(r => r.a != null);
+        const chg = hasThu && first.a ? (last.a - first.a) / first.a * 100 : null;
+        head = hasThu ? `東海大學${label} ${u(last.a)}（${last.y}），${range}中位數 ${u(last.b)}` +
+          (chg != null && !rate ? `；東海較 ${first.y} ${chg >= 0 ? '增加' : '減少'} ${Math.abs(chg).toFixed(1)}%` : '')
+          : `${range}${label}中位數歷年變化`;
+        sub = `${t.time_col} ${first.y}～${last.y}｜中位數以每${unitName.replace(/^[所個筆]/, '')}為單位計算${parts.length > 1 && hasThu ? '；東海有多筆時取中位數' : ''}`;
+        cfg = {kind: 'line', labels: res.rows.map(r => r.y), series: [
+          ...(hasThu ? [{name: THU.name, data: res.rows.map(r => r.a), color: C.orange, width: 3}] : []),
+          {name: `${range}中位數`, data: res.rows.map(r => r.b), color: C.navy, dash: true}]};
       }
       cbox.style.height = '340px';
     }
-    $('cHead').textContent = head; $('cSub').textContent = sub;
+    $('cHead').textContent = head; $('cSub').textContent = sub + (unit ? '｜單位：%' : '');
     catChart = ecChart(cbox, cfg);
   }
 
@@ -1173,10 +1258,14 @@ async function showTable(id){
   }
   $('fGo').onclick = load;
   $('fAll').onchange = load;
+  box.querySelectorAll('#vSeg button').forEach(b => b.onclick = () => showTable(b.dataset.v));
+  const setMode = m => { catMode = m; box.querySelectorAll('#mSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === catMode)); };
+  if (catMode === 'trend' && yrs.length < 2) catMode = 'rank';
+  setMode(catMode);
+  box.querySelectorAll('#mSeg button').forEach(b => b.onclick = () => { setMode(b.dataset.m); drawChart(filters()); });
   $('cPng') && ($('cPng').onclick = () => catChart && chartPNG(catChart, t.title));
   $('fYear') && ($('fYear').onchange = load);
-  $('fType') && ($('fType').onchange = load);
-  $('fOwn') && ($('fOwn').onchange = load);
+  $('fPeer') && ($('fPeer').onchange = load);
   $('fMeasure') && ($('fMeasure').onchange = () => drawChart(filters()));
   box.querySelectorAll('.filters input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) load(); }));
   $('tblCsv').onclick = () => last && downloadCSV(last, t.title);
@@ -1207,6 +1296,7 @@ $('needKeyBtn').onclick = () => $('keyBtn').click();
     ]);
     CATALOG = cat; SCHOOLS = sch; ENC = enc;
     for (const t of cat.tables) BYID[t.id] = t;
+    buildGroups();
     $('meta').textContent = `${cat.tables.length} 張報表・${sch.length} 所學校・資料更新 ${cat.fetched_at.slice(0, 10)}`;
     renderCatList();
     if (!enc) setMode('key');
