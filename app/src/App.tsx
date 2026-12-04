@@ -40,6 +40,16 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // AI 問答：浮在右側的面板，不擠壓主畫面
   const [aiOpen, setAiOpen] = useState(false);
+  // 標題捲出畫面後，篩選列上方顯示精簡的指標名稱
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
+  const [titleHidden, setTitleHidden] = useState(false);
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setTitleHidden(!e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAiOpen(false); };
     window.addEventListener('keydown', onKey);
@@ -537,7 +547,7 @@ export default function App() {
             type="button"
             onClick={() => setAiOpen((v) => !v)}
             aria-expanded={aiOpen}
-            className={`ml-2 rounded-full border px-4 py-1.5 font-serif-tc text-[15px] font-semibold transition-colors whitespace-nowrap ${
+            className={`ml-2 rounded-full border px-4 py-1.5 font-serif-tc text-[16.5px] font-semibold transition-colors whitespace-nowrap ${
               aiOpen ? 'border-[#1f3350] bg-[#1f3350] text-white' : 'border-[#c9a54c] text-[#1f3350] hover:bg-[#faf6ec]'
             }`}
           >
@@ -625,26 +635,26 @@ export default function App() {
                   </h1>
                   <p className="mt-3 text-sm leading-relaxed text-[#475569]">
                     本前端會直接讀取網站根目錄的{' '}
-                    <code className="rounded bg-[#f4f2ee] px-1.5 py-0.5 text-[13px] text-[#1f3350]">
+                    <code className="rounded bg-[#f4f2ee] px-1.5 py-0.5 text-[14.5px] text-[#1f3350]">
                       data/catalog.json
                     </code>
                     、
-                    <code className="rounded bg-[#f4f2ee] px-1.5 py-0.5 text-[13px] text-[#1f3350]">
+                    <code className="rounded bg-[#f4f2ee] px-1.5 py-0.5 text-[14.5px] text-[#1f3350]">
                       data/schools.json
                     </code>{' '}
                     與{' '}
-                    <code className="rounded bg-[#f4f2ee] px-1.5 py-0.5 text-[13px] text-[#1f3350]">
+                    <code className="rounded bg-[#f4f2ee] px-1.5 py-0.5 text-[14.5px] text-[#1f3350]">
                       data/tables/&lt;id&gt;.arrow.gz
                     </code>
                     ，不顯示任何虛構或示意數字。
                   </p>
                   {dataError && (
-                    <div className="mt-3 rounded-lg border border-[#e07a2e]/40 bg-[#e07a2e]/10 px-3 py-2 text-[13px] text-[#9a4a12]">
+                    <div className="mt-3 rounded-lg border border-[#e07a2e]/40 bg-[#e07a2e]/10 px-3 py-2 text-[14.5px] text-[#9a4a12]">
                       {dataError}
                     </div>
                   )}
                   <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#1f3350] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#17283f]">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#1f3350] px-4 py-2.5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#17283f]">
                       <FolderOpen className="h-4 w-4" />
                       直接選擇本機 data 資料夾載入
                       <input
@@ -662,7 +672,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={loadMetadataFromHttp}
-                      className="rounded-lg border border-[#e5e1d8] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1f3350] hover:bg-[#f4f2ee]"
+                      className="rounded-lg border border-[#e5e1d8] bg-white px-4 py-2.5 text-[14.5px] font-medium text-[#1f3350] hover:bg-[#f4f2ee]"
                     >
                       重新偵測根目錄 data/
                     </button>
@@ -682,7 +692,7 @@ export default function App() {
                 {/* Breadcrumb + Indicator Title + Level Switcher */}
                 <header className="space-y-3">
                   {selectedGroup && selectedTable && (
-                    <div className="flex items-center gap-1.5 text-[13px] text-[#64748b]">
+                    <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
                       <span>{selectedGroup.category}</span>
                       <ChevronRight className="h-3.5 w-3.5 text-[#94a3b8]" />
                       <span className="truncate max-w-[320px]">{selectedGroup.cleanTitle}</span>
@@ -694,7 +704,7 @@ export default function App() {
                   )}
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <h1 className="font-serif-tc text-2xl sm:text-3xl font-bold text-[#1f3350] tracking-tight">
+                    <h1 ref={titleRef} className="font-serif-tc text-[24px] sm:text-[30px] font-bold text-[#1f3350] tracking-tight">
                       {selectedGroup?.cleanTitle || '請選擇公開報表指標'}
                     </h1>
 
@@ -708,7 +718,7 @@ export default function App() {
                               key={lvl.id}
                               type="button"
                               onClick={() => setSelectedLevelId(lvl.id)}
-                              className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                              className={`rounded-lg px-3.5 py-1.5 text-[14.5px] font-medium transition-colors whitespace-nowrap ${
                                 active
                                   ? 'bg-[#1f3350] text-white'
                                   : 'text-[#475569] hover:bg-[#f4f2ee] hover:text-[#1f3350]'
@@ -724,13 +734,19 @@ export default function App() {
                 </header>
 
                 {/* Filter Bar: Strictly 學年度、比較對象、學校、系所 (only at 系所 level) */}
-                <section className="rounded-2xl border border-[#e5e1d8] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(31,51,80,0.03)]">
+                <section className="sticky top-[64px] z-20 rounded-2xl border border-[#e5e1d8] bg-white/95 backdrop-blur px-4 py-3.5 shadow-[0_2px_10px_rgba(31,51,80,0.06)]">
+                  {titleHidden && selectedGroup && (
+                    <div className="mb-2 flex items-center gap-2 border-b border-[#f0ede6] pb-2 font-serif-tc text-[17.5px] font-bold text-[#1f3350]">
+                      {selectedGroup.cleanTitle}
+                      <span className="rounded-md bg-[#f4f2ee] px-2 py-0.5 font-sans text-[13.5px] font-medium text-[#475569]">{selectedTable?.levelLabel}</span>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:gap-5">
                     {/* 1. 學年度 */}
                     <div className="flex items-center gap-2">
                       <label
                         htmlFor="filter-year"
-                        className="text-[13px] font-medium text-[#64748b] whitespace-nowrap"
+                        className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap"
                       >
                         {selectedTable?.time_col || '學年度'}
                       </label>
@@ -738,7 +754,7 @@ export default function App() {
                         id="filter-year"
                         value={String(selectedYear)}
                         onChange={(e) => setSelectedYear(e.target.value)}
-                        className="w-full lg:w-auto min-w-[110px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[13px] font-medium text-[#1f3350] tabular-nums focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                        className="w-full lg:w-auto min-w-[110px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] tabular-nums focus:border-[#c9a54c] focus:bg-white focus:outline-none"
                       >
                         {availableYears.map((y) => (
                           <option key={String(y)} value={String(y)}>
@@ -752,7 +768,7 @@ export default function App() {
                     <div className="flex items-center gap-2">
                       <label
                         htmlFor="filter-peer"
-                        className="text-[13px] font-medium text-[#64748b] whitespace-nowrap"
+                        className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap"
                       >
                         比較對象
                       </label>
@@ -760,7 +776,7 @@ export default function App() {
                         id="filter-peer"
                         value={peerGroup}
                         onChange={(e) => setPeerGroup(e.target.value as PeerGroupKey)}
-                        className="w-full lg:w-auto min-w-[160px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[13px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                        className="w-full lg:w-auto min-w-[160px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
                       >
                         {PEER_GROUP_OPTIONS.map((opt) => (
                           <option key={opt.key} value={opt.key}>
@@ -774,7 +790,7 @@ export default function App() {
                     <div className="flex items-center gap-2">
                       <label
                         htmlFor="filter-school"
-                        className="text-[13px] font-medium text-[#64748b] whitespace-nowrap"
+                        className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap"
                       >
                         學校
                       </label>
@@ -782,7 +798,7 @@ export default function App() {
                         id="filter-school"
                         value={focusSchoolCode}
                         onChange={(e) => setFocusSchoolCode(e.target.value)}
-                        className="w-full lg:w-auto min-w-[180px] max-w-[240px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[13px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                        className="w-full lg:w-auto min-w-[180px] max-w-[240px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
                       >
                         {schoolOptions.map((s) => (
                           <option key={s.code} value={s.code}>
@@ -796,13 +812,13 @@ export default function App() {
                     {/* 學制、日間/進修（學制與系所層級） */}
                     {progCols.map((c) => (
                       <div key={c.name} className="flex items-center gap-2">
-                        <label className="text-[13px] font-medium text-[#64748b] whitespace-nowrap">
+                        <label className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap">
                           {c.name === '學制班別' ? '學制' : c.name}
                         </label>
                         <select
                           value={progFilters[c.name] || ''}
                           onChange={(e) => setProgFilters((p) => ({ ...p, [c.name]: e.target.value }))}
-                          className="w-full lg:w-auto min-w-[130px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[13px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                          className="w-full lg:w-auto min-w-[130px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
                         >
                           <option value="">全部</option>
                           {(c.values || []).map((v) => (
@@ -817,7 +833,7 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <label
                           htmlFor="filter-dept"
-                          className="text-[13px] font-medium text-[#64748b] whitespace-nowrap"
+                          className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap"
                         >
                           系所
                         </label>
@@ -825,7 +841,7 @@ export default function App() {
                           id="filter-dept"
                           value={selectedDept}
                           onChange={(e) => setSelectedDept(e.target.value)}
-                          className="w-full lg:w-auto min-w-[180px] max-w-[260px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[13px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                          className="w-full lg:w-auto min-w-[180px] max-w-[260px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
                         >
                           <option value="">本校各系（不跨校）</option>
                           {departments.map((d) => (
@@ -840,7 +856,7 @@ export default function App() {
                 </section>
 
                 {queryError && (
-                  <div className="rounded-xl border border-[#e07a2e]/40 bg-[#e07a2e]/10 px-4 py-3 text-[13px] text-[#9a4a12]">
+                  <div className="rounded-xl border border-[#e07a2e]/40 bg-[#e07a2e]/10 px-4 py-3 text-[14.5px] text-[#9a4a12]">
                     {queryError}
                   </div>
                 )}

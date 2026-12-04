@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[276px] shrink-0 flex-col bg-[#1f3350] text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[276px] shrink-0 flex-col bg-[#1f3350] text-white transition-transform duration-200 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -104,7 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="搜尋指標名稱…"
-              className="w-full rounded-lg border border-white/15 bg-white/10 py-2 pr-8 pl-9 text-[13px] text-white placeholder:text-white/50 focus:border-[#c9a54c] focus:bg-white/15 focus:outline-none"
+              className="w-full rounded-lg border border-white/15 bg-white/10 py-2 pr-8 pl-9 text-[14.5px] text-white placeholder:text-white/50 focus:border-[#c9a54c] focus:bg-white/15 focus:outline-none"
             />
             {search && (
               <button
@@ -122,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Multi-expandable Category Tree */}
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-3 space-y-1.5">
           {categorized.length === 0 ? (
-            <div className="px-3 py-8 text-center text-[13px] text-white/55">
+            <div className="px-3 py-8 text-center text-[14.5px] text-white/55">
               {groups.length === 0 ? '尚未載入報表目錄' : '找不到符合關鍵字的指標'}
             </div>
           ) : (
@@ -133,7 +133,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleCategory(category)}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/10"
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[14.5px] font-semibold text-white/90 transition-colors hover:bg-white/10"
                   >
                     <span className="flex items-center gap-2">
                       {isExpanded ? (
@@ -143,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       )}
                       <span>{category}</span>
                     </span>
-                    <span className="tabular-nums text-[12.5px] font-normal text-white/50">
+                    <span className="tabular-nums text-[14px] font-normal text-white/50">
                       {items.length}
                     </span>
                   </button>
@@ -169,11 +169,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 : 'text-white/75 hover:bg-white/8 hover:text-white'
                             }`}
                           >
-                            <div className="text-[13px] font-medium leading-snug">
+                            <div className="text-[14.5px] font-medium leading-snug">
                               {item.cleanTitle}
                             </div>
                             <div
-                              className={`mt-0.5 text-[12.5px] tabular-nums ${
+                              className={`mt-0.5 text-[14px] tabular-nums ${
                                 isSelected ? 'text-[#e5ca7e]' : 'text-white/50'
                               }`}
                             >
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Bottom Source & Update Info */}
-        <div className="border-t border-white/10 px-4 py-3 text-[12.5px] leading-relaxed text-white/60">
+        <div className="border-t border-white/10 px-4 py-3 text-[14px] leading-relaxed text-white/60">
           <div>資料來源：教育部大專校院校務資訊公開平台</div>
           <div className="mt-0.5 tabular-nums">
             更新日期：{updatedAt || '依網站 data 目錄資料為準'}

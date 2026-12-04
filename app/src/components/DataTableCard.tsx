@@ -104,13 +104,13 @@ export const DataTableCard: React.FC<DataTableCardProps> = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="font-serif-tc text-lg font-bold text-[#1f3350]">原始明細資料表</h3>
-          <p className="mt-0.5 text-[13px] text-[#64748b] tabular-nums">
+          <p className="mt-0.5 text-[14.5px] text-[#64748b] tabular-nums">
             目前顯示 {sortedRows.length.toLocaleString('zh-TW')} 筆資料（點擊欄位標題可排序）
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-lg bg-[#f4f2ee] p-0.5 text-[13px]">
+          <div className="flex items-center rounded-lg bg-[#f4f2ee] p-0.5 text-[14.5px]">
             <button
               type="button"
               onClick={() => onToggleOnlyFocusSchool(false)}
@@ -139,7 +139,7 @@ export const DataTableCard: React.FC<DataTableCardProps> = ({
             type="button"
             disabled={sortedRows.length === 0}
             onClick={handleDownloadCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1f3350] bg-[#1f3350] px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#17283f] disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1f3350] bg-[#1f3350] px-3.5 py-1.5 text-[14.5px] font-medium text-white transition-colors hover:bg-[#17283f] disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0"
           >
             <Download className="h-3.5 w-3.5" />
             下載 CSV
@@ -149,14 +149,14 @@ export const DataTableCard: React.FC<DataTableCardProps> = ({
 
       <div className="mt-4">
         {loading ? (
-          <div className="py-12 text-center text-[13px] text-[#64748b]">正在讀取資料表…</div>
+          <div className="py-12 text-center text-[14.5px] text-[#64748b]">正在讀取資料表…</div>
         ) : sortedRows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#e5e1d8] bg-[#faf9f6] py-10 text-center text-[13px] text-[#64748b]">
+          <div className="rounded-xl border border-dashed border-[#e5e1d8] bg-[#faf9f6] py-10 text-center text-[14.5px] text-[#64748b]">
             目前篩選條件下無原始資料列
           </div>
         ) : (
           <div className="table-scroll max-h-[400px] overflow-auto rounded-xl border border-[#ece8df]">
-            <table className="w-full border-collapse text-left text-[13px]">
+            <table className="w-full border-collapse text-left text-[14.5px]">
               <thead className="sticky top-0 z-10 bg-[#f7f5f0] text-[#1f3350]">
                 <tr>
                   {data.columns.map((col) => (

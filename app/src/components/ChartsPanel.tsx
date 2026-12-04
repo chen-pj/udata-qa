@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
+// 3D 視覺（three.js）只在點到「3D 空間」時才下載，首頁不會變慢
+const ThreeSceneView = lazy(() => import('./ThreeSceneView').then((m) => ({ default: m.ThreeSceneView })));
 import type {
   CatalogColumn,
   ChartTabKey,
@@ -42,6 +44,7 @@ const CHART_TABS: { key: ChartTabKey; label: string }[] = [
   { key: 'distribution', label: '分布' },
   { key: 'composition', label: '組成' },
   { key: 'relationship', label: '關係' },
+  { key: 'scene3d', label: '3D 空間' },
 ];
 
 const DONUT_PALETTE = [
@@ -136,6 +139,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
     pointerEvents: 'none',
   };
   const [showAllRanks, setShowAllRanks] = useState(false);
+  const [is3DFullscreen, setIs3DFullscreen] = useState(false);
 
   const tunghaiIndex = useMemo(
     () => rankingRows.findIndex((r) => r.schoolCode === TUNGHAI_CODE),
@@ -369,7 +373,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
       {/* Top Row: Conclusion Title + Chart Type Tabs */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-[#7f9c8c]">
+          <p className="text-[14.5px] font-medium text-[#7f9c8c]">
             {year} {timeColLabel} · {deptMode ? `${focusSchoolName}各系` : peerGroupLabel}{scopeNote ? ` · ${scopeNote}` : ''}
             {selectedMetric ? ` · ${selectedMetric.name}` : ''}
           </p>
@@ -390,7 +394,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                 disabled={!state.enabled}
                 title={state.enabled ? tab.label : state.reason}
                 onClick={() => state.enabled && onSelectTab(tab.key)}
-                className={`rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-1.5 text-[14.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   !state.enabled
                     ? 'cursor-not-allowed text-[#94a3b8]/65'
                     : isActive
@@ -407,7 +411,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
 
       {/* Inline Metric Column Selector (when multiple numeric columns exist) */}
       {metricCols.length > 1 && (
-        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0ede6] pt-3 text-[13px]">
+        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0ede6] pt-3 text-[14.5px]">
           <div className="flex items-center gap-2">
             <label htmlFor="metric-select" className="font-medium text-[#64748b] whitespace-nowrap">
               {activeTab === 'relationship' ? '縱軸指標 (Y)：' : '顯示欄位：'}
@@ -416,7 +420,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               id="metric-select"
               value={selectedMetric?.name || ''}
               onChange={(e) => onChangeMetric(e.target.value)}
-              className="rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2.5 py-1.5 text-[13px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:outline-none"
+              className="rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2.5 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:outline-none"
             >
               {metricCols.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -439,7 +443,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                 id="secondary-metric-select"
                 value={secondaryMetric?.name || ''}
                 onChange={(e) => onChangeSecondaryMetric(e.target.value)}
-                className="rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2.5 py-1.5 text-[13px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:outline-none"
+                className="rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2.5 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:outline-none"
               >
                 {metricCols.map((c) => (
                   <option key={c.name} value={c.name}>
@@ -462,12 +466,25 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               正在從報表查詢資料…
             </div>
           </div>
+        ) : activeTab === 'scene3d' ? (
+          <Suspense fallback={<div className="flex h-[360px] items-center justify-center text-[14.5px] text-[#64748b]">載入 3D 視覺中…</div>}>
+            <ThreeSceneView
+              rows={rankingRows}
+              metricCol={selectedMetric}
+              secondaryCol={secondaryMetric}
+              year={year}
+              peerGroupLabel={peerGroupLabel}
+              focusSchoolCode={focusSchoolCode}
+              isFullscreen={is3DFullscreen}
+              onToggleFullscreen={() => setIs3DFullscreen((v) => !v)}
+            />
+          </Suspense>
         ) : activeTab === 'ranking' ? (
           rankingRows.length === 0 || !rankingVisual ? (
             <EmptyChart message="此篩選條件下查無學校數值資料" />
           ) : (
             <div className="relative">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#64748b]">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14.5px] text-[#64748b]">
                 <div className="flex items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#e07a2e]" />
@@ -531,7 +548,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                               x={x}
                               y={svgH - bottomPad + 16}
                               textAnchor="middle"
-                              className="fill-[#64748b] text-[11.5px] tabular-nums"
+                              className="fill-[#64748b] text-[13px] tabular-nums"
                             >
                               {formatMetricValue(t, selectedMetric ?? undefined)}
                             </text>
@@ -575,7 +592,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                               x={leftPad - 10}
                               y={cy + 4}
                               textAnchor="end"
-                              className={`text-[12.5px] ${
+                              className={`text-[14px] ${
                                 isThu
                                   ? 'fill-[#e07a2e] font-bold'
                                   : isFocusOnly
@@ -620,7 +637,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             <text
                               x={Math.min(valX + 8, svgW - rightPad + 6)}
                               y={cy + 4}
-                              className={`text-[12px] tabular-nums ${
+                              className={`text-[13.5px] tabular-nums ${
                                 isThu ? 'fill-[#e07a2e] font-bold' : 'fill-[#475569]'
                               }`}
                             >
@@ -635,7 +652,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               </div>
 
               {hoverRanking && (
-                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[13px] text-[#1f2937] shadow-lg flex flex-col gap-1">
+                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg flex flex-col gap-1">
                   <span className="font-semibold text-[#1f3350]">
                     第 {hoverRanking.rank} 名 · {hoverRanking.row.schoolName}（
                     {hoverRanking.row.ownership} · {hoverRanking.row.city || hoverRanking.row.region}）
@@ -657,7 +674,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
             <EmptyChart message="需要至少兩個年度的資料才能繪製趨勢圖" />
           ) : (
             <div>
-              <div className="mb-3 flex flex-wrap items-center gap-5 text-[13px] text-[#64748b]">
+              <div className="mb-3 flex flex-wrap items-center gap-5 text-[14.5px] text-[#64748b]">
                 <span className="inline-flex items-center gap-2">
                   <span className="inline-block h-0.5 w-5 bg-[#e07a2e]" />
                   {focusSchoolName}
@@ -731,7 +748,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={padL - 10}
                             y={y + 4}
                             textAnchor="end"
-                            className="fill-[#64748b] text-[12px] tabular-nums"
+                            className="fill-[#64748b] text-[13.5px] tabular-nums"
                           >
                             {formatMetricValue(t, selectedMetric ?? undefined)}
                           </text>
@@ -777,7 +794,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={x}
                             y={svgH - 14}
                             textAnchor="middle"
-                            className="fill-[#475569] text-[12.5px] tabular-nums"
+                            className="fill-[#475569] text-[14px] tabular-nums"
                           >
                             {p.year}
                           </text>
@@ -805,7 +822,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                                 x={x}
                                 y={yFor(p.focusValue) - 11}
                                 textAnchor="middle"
-                                className="fill-[#e07a2e] text-[12px] font-bold tabular-nums"
+                                className="fill-[#e07a2e] text-[13.5px] font-bold tabular-nums"
                               >
                                 {formatMetricValue(p.focusValue, selectedMetric ?? undefined)}
                               </text>
@@ -819,7 +836,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               })()}
 
               {hoverTrend && (
-                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[13px] text-[#1f2937] shadow-lg flex flex-col gap-1 tabular-nums">
+                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg flex flex-col gap-1 tabular-nums">
                   <span className="font-semibold text-[#1f3350]">
                     {hoverTrend.year} {timeColLabel}（比較學校 {hoverTrend.peerCount} 校）
                   </span>
@@ -840,7 +857,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
             <EmptyChart message="此篩選條件下無分布資料" />
           ) : (
             <div>
-              <div className="mb-3 flex flex-wrap items-center gap-4 text-[13px] text-[#64748b]">
+              <div className="mb-3 flex flex-wrap items-center gap-4 text-[14.5px] text-[#64748b]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#e07a2e]" />
                   東海大學所在區間
@@ -882,7 +899,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={padL - 8}
                             y={y + 4}
                             textAnchor="end"
-                            className="fill-[#64748b] text-[12px] tabular-nums"
+                            className="fill-[#64748b] text-[13.5px] tabular-nums"
                           >
                             {Math.round(t)} 校
                           </text>
@@ -917,7 +934,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                               x={x + w / 2}
                               y={y - 6}
                               textAnchor="middle"
-                              className={`text-[12.5px] tabular-nums ${
+                              className={`text-[14px] tabular-nums ${
                                 b.hasThu ? 'fill-[#e07a2e] font-bold' : 'fill-[#475569]'
                               }`}
                             >
@@ -928,7 +945,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={x + w / 2}
                             y={svgH - 22}
                             textAnchor="middle"
-                            className="fill-[#64748b] text-[9.5px] tabular-nums"
+                            className="fill-[#64748b] text-[11px] tabular-nums"
                           >
                             {formatMetricValue(b.start, selectedMetric ?? undefined)}
                           </text>
@@ -936,7 +953,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={x + w / 2}
                             y={svgH - 9}
                             textAnchor="middle"
-                            className="fill-[#94a3b8] text-[9px] tabular-nums"
+                            className="fill-[#94a3b8] text-[10.5px] tabular-nums"
                           >
                             ～{formatMetricValue(b.end, selectedMetric ?? undefined)}
                           </text>
@@ -948,7 +965,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               })()}
 
               {hoverBin && (
-                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[13px] text-[#1f2937] shadow-lg">
+                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg">
                   <span className="font-semibold text-[#1f3350] tabular-nums">
                     區間 {formatMetricValue(hoverBin.start, selectedMetric ?? undefined)}～
                     {formatMetricValue(hoverBin.end, selectedMetric ?? undefined)}（{hoverBin.count} 校）：
@@ -1036,7 +1053,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                         x={cx}
                         y={cy - 6}
                         textAnchor="middle"
-                        className="fill-[#64748b] text-[12.5px]"
+                        className="fill-[#64748b] text-[14px]"
                       >
                         {hoverSlice ? hoverSlice.label.slice(0, 10) : '總計'}
                       </text>
@@ -1044,7 +1061,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                         x={cx}
                         y={cy + 16}
                         textAnchor="middle"
-                        className="fill-[#1f3350] text-[15px] font-bold tabular-nums"
+                        className="fill-[#1f3350] text-[16.5px] font-bold tabular-nums"
                       >
                         {hoverSlice
                           ? `${hoverSlice.percentage.toFixed(1)}%`
@@ -1061,7 +1078,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                     key={s.label}
                     onMouseEnter={() => setHoverSlice(s)}
                     onMouseLeave={() => setHoverSlice(null)}
-                    className={`flex items-center justify-between rounded-lg border px-3 py-2 text-[13px] transition-colors cursor-pointer ${
+                    className={`flex items-center justify-between rounded-lg border px-3 py-2 text-[14.5px] transition-colors cursor-pointer ${
                       hoverSlice?.label === s.label
                         ? 'border-[#c9a54c] bg-[#faf8f2]'
                         : 'border-[#f0ede6] bg-[#fcfbf9]'
@@ -1092,7 +1109,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
             <EmptyChart message="需要至少兩個數值欄位且具備 3 校以上資料，才能繪製關係散布圖" />
           ) : (
             <div>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#64748b]">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[14.5px] text-[#64748b]">
                 <div className="flex items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#e07a2e]" />
@@ -1159,7 +1176,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={padL - 8}
                             y={y + 4}
                             textAnchor="end"
-                            className="fill-[#64748b] text-[11.5px] tabular-nums"
+                            className="fill-[#64748b] text-[13px] tabular-nums"
                           >
                             {formatMetricValue(t, selectedMetric)}
                           </text>
@@ -1184,7 +1201,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             x={x}
                             y={svgH - padB + 16}
                             textAnchor="middle"
-                            className="fill-[#64748b] text-[11.5px] tabular-nums"
+                            className="fill-[#64748b] text-[13px] tabular-nums"
                           >
                             {formatMetricValue(t, secondaryMetric)}
                           </text>
@@ -1197,7 +1214,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                       x={padL + plotW / 2}
                       y={svgH - 6}
                       textAnchor="middle"
-                      className="fill-[#475569] text-[12.5px] font-medium"
+                      className="fill-[#475569] text-[14px] font-medium"
                     >
                       {secondaryMetric.name}
                     </text>
@@ -1266,7 +1283,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             <text
                               x={px + 10}
                               y={py + 4}
-                              className="fill-[#e07a2e] text-[12.5px] font-bold"
+                              className="fill-[#e07a2e] text-[14px] font-bold"
                             >
                               東海
                             </text>
@@ -1278,7 +1295,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               })()}
 
               {hoverScatter && (
-                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[13px] text-[#1f2937] shadow-lg flex flex-col gap-1 tabular-nums">
+                <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg flex flex-col gap-1 tabular-nums">
                   <span className="font-semibold text-[#1f3350]">
                     {hoverScatter.row.schoolName}
                   </span>

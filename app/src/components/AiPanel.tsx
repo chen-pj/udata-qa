@@ -93,7 +93,7 @@ function Md({ text }: { text: string }) {
     if (l) blocks.push(<p key={blocks.length} className="mb-1.5">{bold(l)}</p>);
   }
   flush();
-  return <div className="text-[15px] leading-relaxed text-[#1f2937]">{blocks}</div>;
+  return <div className="text-[16.5px] leading-relaxed text-[#1f2937]">{blocks}</div>;
 }
 
 /* ------------------------------------------------------------ 圖表 */
@@ -189,24 +189,24 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
   const srcs = turn.plan.tables.map((id) => tables.find((t) => t.id === id)).filter(Boolean) as CatalogTable[];
   return (
     <div className="rounded-xl border border-[#e5e1d8] bg-white p-4 shadow-[0_2px_10px_rgba(31,51,80,0.04)]">
-      <div className="mb-2 flex items-center gap-2 text-[12px] text-[#7f9c8c]">
+      <div className="mb-2 flex items-center gap-2 text-[13.5px] text-[#7f9c8c]">
         <span className="font-semibold text-[#1f3350]">AI 回答</span>
         <span>{turn.at}</span>
         <button type="button" className="ml-auto rounded-md border border-[#e5e1d8] px-2 py-0.5 text-[#475569] hover:border-[#c9a54c]"
           onClick={() => navigator.clipboard?.writeText(turn.text + (turn.plan?.notes ? `\n口徑：${turn.plan.notes}` : ''))}>複製</button>
       </div>
       <Md text={turn.text} />
-      {turn.plan.notes && <div className="mt-2 rounded-r-md border-l-[3px] border-[#c9a54c] bg-[#faf6ec] px-3 py-1.5 text-[13px] text-[#64748b]">口徑：{turn.plan.notes}</div>}
+      {turn.plan.notes && <div className="mt-2 rounded-r-md border-l-[3px] border-[#c9a54c] bg-[#faf6ec] px-3 py-1.5 text-[14.5px] text-[#64748b]">口徑：{turn.plan.notes}</div>}
       {ch && (
         <div className="mt-3 border-t border-[#f0ede6] pt-3">
-          {turn.plan.title && <div className="font-serif-tc text-[16px] font-bold text-[#1f3350]">{turn.plan.title}</div>}
+          {turn.plan.title && <div className="font-serif-tc text-[17.5px] font-bold text-[#1f3350]">{turn.plan.title}</div>}
           <EChart option={ch.option} height={ch.height} />
         </div>
       )}
       <details className="mt-2">
-        <summary className="cursor-pointer text-[13.5px] font-semibold text-[#1f3350]">查看資料表（{res.rows.length}{res.truncated ? '+' : ''} 筆）</summary>
+        <summary className="cursor-pointer text-[15px] font-semibold text-[#1f3350]">查看資料表（{res.rows.length}{res.truncated ? '+' : ''} 筆）</summary>
         <div className="table-scroll mt-2 max-h-[300px] overflow-auto rounded-lg border border-[#e5e1d8]">
-          <table className="min-w-full text-[13px]">
+          <table className="min-w-full text-[14.5px]">
             <thead className="sticky top-0 bg-[#f4f2ee]"><tr>{res.cols.map((c) => <th key={c} className="whitespace-nowrap px-2.5 py-1.5 text-left font-semibold text-[#1f3350]">{c}</th>)}</tr></thead>
             <tbody>
               {res.rows.slice(0, 200).map((r, i) => (
@@ -218,17 +218,17 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
           </table>
         </div>
       </details>
-      <div className="mt-2 text-[12px] text-[#94a3b8]">
+      <div className="mt-2 text-[13.5px] text-[#94a3b8]">
         資料來源：{srcs.map((t, i) => <React.Fragment key={t.id}>{i ? '；' : ''}{t.detail_url ? <a className="underline" href={t.detail_url} target="_blank" rel="noopener">{t.title}</a> : t.title}</React.Fragment>)}
       </div>
       <details className="mt-1">
-        <summary className="cursor-pointer text-[12.5px] text-[#64748b]">查看／修改查詢語法</summary>
+        <summary className="cursor-pointer text-[14px] text-[#64748b]">查看／修改查詢語法</summary>
         <textarea value={sql} onChange={(e) => setSql(e.target.value)} spellCheck={false}
-          className="mt-1 h-28 w-full rounded-lg border border-[#e5e1d8] bg-[#faf9f6] p-2 font-mono text-[12px]" />
+          className="mt-1 h-28 w-full rounded-lg border border-[#e5e1d8] bg-[#faf9f6] p-2 font-mono text-[13.5px]" />
         <div className="flex items-center gap-2">
-          <button type="button" className="rounded-md border border-[#e5e1d8] px-2.5 py-1 text-[12.5px] hover:border-[#c9a54c]"
+          <button type="button" className="rounded-md border border-[#e5e1d8] px-2.5 py-1 text-[14px] hover:border-[#c9a54c]"
             onClick={async () => { setErr(''); try { await onRerun(sql); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } }}>重新執行</button>
-          <span className="text-[12px] text-[#b42318]">{err}</span>
+          <span className="text-[13.5px] text-[#b42318]">{err}</span>
         </div>
       </details>
     </div>
@@ -257,6 +257,21 @@ export const AiPanel: React.FC<{
   const [pending, setPending] = useState<{ q: string; steps: string[] } | null>(null);
   const [q, setQ] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
+  // 面板寬度可拖曳左邊緣調整，記在瀏覽器
+  const [width, setWidth] = useState<number>(() => Number(localStorage.getItem('udataAiWidth')) || 480);
+  const startDrag = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const move = (ev: PointerEvent) => setWidth(Math.min(Math.max(window.innerWidth - ev.clientX, 360), Math.min(1100, window.innerWidth - 120)));
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.style.userSelect = '';
+      setWidth((w) => { localStorage.setItem('udataAiWidth', String(w)); return w; });
+    };
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
 
   const cur = convos.find((c) => c.id === curId) || null;
 
@@ -382,25 +397,30 @@ export const AiPanel: React.FC<{
 
   if (!open) return null;
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 flex w-[min(480px,94vw)] flex-col border-l border-[#e5e1d8] bg-[#faf9f6] shadow-[-12px_0_32px_rgba(31,51,80,0.18)]" aria-label="AI 問答">
+    <aside style={{ width: Math.min(width, window.innerWidth * 0.94) }} className="fixed inset-y-0 right-0 z-40 flex flex-col border-l border-[#e5e1d8] bg-[#faf9f6] shadow-[-12px_0_32px_rgba(31,51,80,0.18)]" aria-label="AI 問答">
+      <div onPointerDown={startDrag} title="拖曳調整寬度" onDoubleClick={() => { setWidth(480); localStorage.setItem('udataAiWidth', '480'); }}
+        className="group absolute inset-y-0 -left-1.5 z-10 w-3 cursor-col-resize">
+        <div className="mx-auto h-full w-[3px] bg-transparent transition-colors group-hover:bg-[#c9a54c]" />
+        <div className="absolute top-1/2 left-0.5 h-10 w-2 -translate-y-1/2 rounded-full bg-[#c9c3b5] group-hover:bg-[#c9a54c]" />
+      </div>
       <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-white px-4 py-3">
-        <span className="font-serif-tc text-[17px] font-bold text-[#1f3350] whitespace-nowrap">✦ AI 問答</span>
+        <span className="font-serif-tc text-[18.5px] font-bold text-[#1f3350] whitespace-nowrap">✦ AI 問答</span>
         <select value={curId || ''} onChange={(e) => setCurId(e.target.value || null)} title="對話紀錄"
-          className="min-w-0 flex-1 rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2 py-1 text-[13px] text-[#1f3350]">
+          className="min-w-0 flex-1 rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2 py-1 text-[14.5px] text-[#1f3350]">
           <option value="">{cur ? '回到新對話' : '新對話'}</option>
           {convos.map((c) => <option key={c.id} value={c.id}>{new Date(c.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}　{c.title}</option>)}
         </select>
         <button type="button" title="開新對話" onClick={() => setCurId(null)} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><Plus size={16} /></button>
         <button type="button" title="收合（Esc）" onClick={onClose} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><ChevronRight size={16} /></button>
       </div>
-      <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-[#f4f2ee] px-4 py-1.5 text-[13px] text-[#64748b]">
+      <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-[#f4f2ee] px-4 py-1.5 text-[14.5px] text-[#64748b]">
         <span className={`h-2 w-2 rounded-full ${apiKey ? 'bg-[#1b9e62]' : 'bg-[#d64545]'}`} />
         {apiKey ? '學校 AI 已連線' : '尚未設定金鑰'}
         <button type="button" className="text-[#1f6bd1] hover:underline" onClick={() => setKeyOpen((v) => !v)}>{apiKey ? '變更' : '設定'}</button>
         {models.length > 0 && (
           <label className="ml-auto flex items-center gap-1">模型
             <select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem(MODEL_KEY, e.target.value); }}
-              className="max-w-[120px] rounded-md border border-[#e5e1d8] bg-white px-1 py-0.5 text-[12.5px]">
+              className="max-w-[120px] rounded-md border border-[#e5e1d8] bg-white px-1 py-0.5 text-[14px]">
               {models.map((m) => <option key={m}>{m}</option>)}
             </select>
           </label>
@@ -408,7 +428,7 @@ export const AiPanel: React.FC<{
       </div>
 
       {keyOpen && (
-        <div className="border-b border-[#e5e1d8] bg-white px-4 py-3 text-[14px]">
+        <div className="border-b border-[#e5e1d8] bg-white px-4 py-3 text-[15.5px]">
           <div className="mb-2 flex gap-1.5">
             {(['pw', 'key'] as const).map((m) => (
               <button key={m} type="button" onClick={() => setKeyMode(m)} disabled={m === 'pw' && !enc}
@@ -423,25 +443,25 @@ export const AiPanel: React.FC<{
               className="min-w-0 flex-1 rounded-lg border border-[#e5e1d8] px-3 py-1.5" />
             <button type="button" onClick={submitKey} className="inline-flex items-center gap-1 rounded-lg bg-[#1f3350] px-3 py-1.5 font-semibold text-white"><KeyRound size={14} />確定</button>
           </div>
-          <label className="mt-2 flex items-center gap-2 text-[13px] text-[#64748b]">
+          <label className="mt-2 flex items-center gap-2 text-[14.5px] text-[#64748b]">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> 在這台電腦記住（公用電腦請勿勾選）
           </label>
-          {apiKey && <button type="button" className="mt-1 text-[12.5px] text-[#b42318] hover:underline" onClick={() => { keyStore.clear(); setApiKey(null); setModels([]); }}>清除金鑰</button>}
-          {keyErr && <div className="mt-1 text-[13px] text-[#b42318]">{keyErr}</div>}
-          <div className="mt-1 text-[12px] text-[#94a3b8]">金鑰只存在你的瀏覽器；向圖資處申請學校 LLM API 金鑰，或向校務研究組索取團隊密碼。</div>
+          {apiKey && <button type="button" className="mt-1 text-[14px] text-[#b42318] hover:underline" onClick={() => { keyStore.clear(); setApiKey(null); setModels([]); }}>清除金鑰</button>}
+          {keyErr && <div className="mt-1 text-[14.5px] text-[#b42318]">{keyErr}</div>}
+          <div className="mt-1 text-[13.5px] text-[#94a3b8]">金鑰只存在你的瀏覽器；向圖資處申請學校 LLM API 金鑰，或向校務研究組索取團隊密碼。</div>
         </div>
       )}
 
       <div ref={scroller} className="table-scroll flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {!cur && !pending && (
           <div className="rounded-xl border border-[#e5e1d8] bg-white p-4">
-            {view && <p className="mb-2 text-[13.5px] text-[#64748b]">目前畫面：<b className="text-[#1f3350]">{view.name}</b>（{view.level}・{view.year}・{view.peer}），直接問「那私立的呢？」也可以。</p>}
-            <p className="mb-1.5 font-serif-tc text-[15px] font-bold text-[#1f3350]">可以這樣問</p>
-            <ul className="space-y-1.5 text-[14.5px]">
+            {view && <p className="mb-2 text-[15px] text-[#64748b]">目前畫面：<b className="text-[#1f3350]">{view.name}</b>（{view.level}・{view.year}・{view.peer}），直接問「那私立的呢？」也可以。</p>}
+            <p className="mb-1.5 font-serif-tc text-[16.5px] font-bold text-[#1f3350]">可以這樣問</p>
+            <ul className="space-y-1.5 text-[16px]">
               {suggestions.map((s) => <li key={s}><button type="button" onClick={() => ask(s)} className="text-left text-[#1f3350] hover:text-[#1f6bd1] hover:underline">・{s}</button></li>)}
             </ul>
             {!apiKey && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-[#fff6ee] px-3 py-2 text-[13.5px] text-[#8a4b12]">
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-[#fff6ee] px-3 py-2 text-[15px] text-[#8a4b12]">
                 需要學校 AI 金鑰才能提問
                 <button type="button" onClick={() => setKeyOpen(true)} className="rounded-md bg-[#1f3350] px-2.5 py-1 font-semibold text-white">設定金鑰</button>
               </div>
@@ -450,14 +470,14 @@ export const AiPanel: React.FC<{
         )}
         {cur?.turns.map((t, i) => (
           <div key={i} className="space-y-2">
-            <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[14.5px] font-medium text-white">{t.q}</div></div>
+            <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[16px] font-medium text-white">{t.q}</div></div>
             <ResultCard turn={t} tables={tables} onRerun={(sql) => rerun(i, sql)} />
           </div>
         ))}
         {pending && (
           <div className="space-y-2">
-            <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[14.5px] font-medium text-white">{pending.q}</div></div>
-            <div className="rounded-xl border border-[#e5e1d8] bg-white p-3 text-[13.5px] text-[#64748b]">
+            <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[16px] font-medium text-white">{pending.q}</div></div>
+            <div className="rounded-xl border border-[#e5e1d8] bg-white p-3 text-[15px] text-[#64748b]">
               {pending.steps.map((s, i) => <div key={i}>{i === pending.steps.length - 1 ? '○' : '●'} {s}</div>)}
             </div>
           </div>
@@ -468,10 +488,10 @@ export const AiPanel: React.FC<{
         <div className="flex items-end gap-2 rounded-xl border-2 border-[#d9d4c7] bg-white p-1.5 focus-within:border-[#1f3350]">
           <textarea value={q} rows={1} onChange={(e) => setQ(e.target.value)} placeholder="問目前這個指標，或任何問題"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(q); } }}
-            className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none" />
-          <button type="button" onClick={() => ask(q)} disabled={!!pending} className="inline-flex items-center gap-1 rounded-lg bg-[#1f3350] px-3.5 py-2 text-[14px] font-semibold text-white disabled:opacity-50"><Send size={14} />送出</button>
+            className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[16.5px] outline-none" />
+          <button type="button" onClick={() => ask(q)} disabled={!!pending} className="inline-flex items-center gap-1 rounded-lg bg-[#1f3350] px-3.5 py-2 text-[15.5px] font-semibold text-white disabled:opacity-50"><Send size={14} />送出</button>
         </div>
-        <div className="mt-1 text-[12px] text-[#94a3b8]">AI 可能出錯，重要數字請核對資料表</div>
+        <div className="mt-1 text-[13.5px] text-[#94a3b8]">AI 可能出錯，重要數字請核對資料表</div>
       </div>
     </aside>
   );

@@ -29,7 +29,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-[#f0ede6] bg-[#faf9f6] p-4">
             <h3 className="font-serif-tc text-sm font-bold text-[#1f3350]">色彩標示規範</h3>
-            <ul className="mt-2.5 space-y-2 text-[13px] text-[#475569]">
+            <ul className="mt-2.5 space-y-2 text-[14.5px] text-[#475569]">
               <li className="flex items-center gap-2">
                 <span className="inline-block h-3 w-3 rounded-sm bg-[#e07a2e]" />
                 <span>橘色固定代表「東海大學（代碼 1001）」</span>
@@ -47,7 +47,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
 
           <div className="rounded-xl border border-[#f0ede6] bg-[#faf9f6] p-4">
             <h3 className="font-serif-tc text-sm font-bold text-[#1f3350]">統計彙整原則</h3>
-            <ul className="mt-2.5 space-y-2 text-[13px] text-[#475569] leading-relaxed">
+            <ul className="mt-2.5 space-y-2 text-[14.5px] text-[#475569] leading-relaxed">
               <li>人數、經費等計數欄位，同校跨系所或學制會自動加總。</li>
               <li>比率、百分比或平均數欄位，不會直接加總，維持比率意義。</li>
               <li>若指標有全校／學制／系所不同層級，可由標題下方按鈕切換。</li>
@@ -59,7 +59,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
       <section className="rounded-2xl border border-[#e5e1d8] bg-white p-6 shadow-[0_2px_12px_rgba(31,51,80,0.04)]">
         <h3 className="font-serif-tc text-lg font-bold text-[#1f3350]">五種圖表與 3D 空間視圖</h3>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[13px]">
+          <table className="w-full border-collapse text-left text-[14.5px]">
             <thead>
               <tr className="border-b border-[#e5e1d8] text-[#1f3350]">
                 <th className="py-2.5 pr-4 font-semibold whitespace-nowrap">圖表分頁</th>
@@ -105,7 +105,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
 
       <section className="rounded-2xl border border-[#e5e1d8] bg-white p-6 shadow-[0_2px_12px_rgba(31,51,80,0.04)]">
         <h3 className="font-serif-tc text-lg font-bold text-[#1f3350]">比較對象定義與資料掛載</h3>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 text-[13px] text-[#475569]">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 text-[14.5px] text-[#475569]">
           {PEER_GROUP_OPTIONS.map((opt) => (
             <div
               key={opt.key}
@@ -118,7 +118,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
         </div>
 
         <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[#e5e1d8] bg-[#faf9f6] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-[13px] text-[#475569] tabular-nums">
+          <div className="text-[14.5px] text-[#475569] tabular-nums">
             <div className="font-semibold text-[#1f3350]">
               資料讀取狀態：
               {dataStatus === 'ready'
@@ -129,7 +129,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
               資料來源網址：https://chen-pj.github.io/udata-qa/data/（支援瀏覽器即時解壓 .arrow.gz 與 DuckDB SQL 查詢）
             </div>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1f3350] bg-[#1f3350] px-3.5 py-2 text-[13px] font-medium text-white hover:bg-[#17283f] whitespace-nowrap shrink-0">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1f3350] bg-[#1f3350] px-3.5 py-2 text-[14.5px] font-medium text-white hover:bg-[#17283f] whitespace-nowrap shrink-0">
             <FolderOpen className="h-3.5 w-3.5" />
             選擇本機 data 資料夾
             <input

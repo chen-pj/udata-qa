@@ -60,3 +60,6 @@
 .table-scroll::-webkit-scrollbar-thumb:hover {
   background: #bcb4a4;
 }
+
+/* 全站字級放大一號（rem 為單位的字也跟著放大） */
+html { font-size: 17px; }
