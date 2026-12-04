@@ -1267,6 +1267,9 @@ async function showTable(id){
   const typeCol = t.columns.find(c => c.name === '學校類別' && c.values), ownCol = t.columns.find(c => c.name === '設立別' && c.values);
   const span = yrs.length ? `${t.time_col} ${yrs[0]}～${yrs.at(-1)}（共 ${yrs.length} 個${t.time_col}）` : '這張表沒有年度欄';
   const grp = groupOf(id);
+  // 學制層級與系所層級的表，一列是「某校某學制」，要先選學制，否則會混在一起比
+  const progCols = t.level === '校' ? [] : t.columns.filter(c => (c.name === '學制班別' || c.name === '日間/進修') && c.values && c.values.length > 1);
+  const progDefault = c => c.name === '日間/進修' ? (c.values.find(v => v === '日間') || '') : (c.values.find(v => /^學士班\(日間\)$/.test(v)) || c.values.find(v => /學士/.test(v)) || '');
   if (!FOCUS){ const s0 = SCHOOLS.find(x => x.code === THU.code) || {code: THU.code, name: THU.name}; FOCUS = {...s0, short: shortName(s0.name).replace(/大學$/, '')}; }
   document.documentElement.style.setProperty('--accent', CAT_ACCENT[t.category] || '#2f80ed');
   // 「組成」：同一前綴的數字欄（例：休學原因-傷病、-經濟困難…）或依學制、性別等拆分
@@ -1286,8 +1289,9 @@ async function showTable(id){
     <div class="filters">
       ${yrs.length ? `<label>${esc(t.time_col)}<select id="fYear"><option value="">全部年度</option>${[...yrs].reverse().map(y => `<option>${y}</option>`).join('')}</select></label>` : ''}
       ${has('學校統計處代碼') ? `<label>比較對象<select id="fPeer">${PEERS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('')}</select></label>` : ''}
+      ${progCols.map((c, i) => `<label>${esc(c.name === '學制班別' ? '學制' : c.name)}<select class="fProg" data-col="${esc(c.name)}"><option value="">全部${c.name === '學制班別' ? '學制' : ''}</option>${c.values.map(v => `<option ${v === progDefault(c) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}
       ${has('學校統計處代碼') ? `<label>焦點學校<select id="fFocus">${focusOptions()}</select></label>` : ''}
-      ${has('系所名稱') ? `<label>系所<input id="fDept" placeholder="例如：社會工作"></label>` : ''}
+      ${has('系所名稱') ? `<label>系所<input id="fDept" placeholder="填系名可跨校比較"></label>` : ''}
       <button class="btn primary small" id="fGo">套用</button>
     </div>
     <div class="card catchart" ${nums.length ? '' : 'hidden'}>
@@ -1315,6 +1319,7 @@ async function showTable(id){
     const w = [], desc = [];
     const y = $('fYear')?.value, sc = '', dp = $('fDept')?.value.trim();
     const pop = [];
+    box.querySelectorAll('.fProg').forEach(sel => { if (sel.value){ w.push(`${q(sel.dataset.col)} = ${lit(sel.value)}`); desc.push(sel.value); } });
     const peer = PEERS[Number($('fPeer')?.value || 0)];
     if ($('fPeer') && peer.codes){ pop.push(`"學校統計處代碼" IN (${peer.codes().map(c => `'${c}'`).join(',')})`); desc.push(peer.name); }
     w.push(...pop);
@@ -1329,7 +1334,8 @@ async function showTable(id){
     const m = q(mc.name), rate = isRateCol(mc), label = prettyCol(mc.name), unit = mc.unit === '%' ? '%' : '';
     const u = v => fmt(v) + unit;
     const box2 = box.querySelector('.catchart'), cbox = box2.querySelector('.chartbox');
-    const dims = t.columns.filter(c => c.type === '文字' && c.values && !ID_COLS.includes(c.name) && c.name !== t.time_col).map(c => c.name);
+    const fixed = [...box.querySelectorAll('.fProg')].filter(x => x.value).map(x => x.dataset.col);
+    const dims = t.columns.filter(c => c.type === '文字' && c.values && !ID_COLS.includes(c.name) && c.name !== t.time_col && !fixed.includes(c.name)).map(c => c.name);
     const parts = rate ? ['學校名稱', '系所名稱', ...dims].filter(has)
       : ((f.sc || f.dp) && has('系所名稱') ? ['學校名稱', '系所名稱'] : ['學校名稱']).filter(has);
     const entity = parts.length ? parts.map(c => `COALESCE(${q(c)}, '')`).join(` || ' ' || `) : `'全部'`;
@@ -1345,33 +1351,51 @@ async function showTable(id){
     box2.hidden = false;
 
     if (catMode === 'rank'){
-      const res = await runSQL(`WITH a AS (SELECT ${entity} AS "名稱", ${agg} AS v FROM "${id}" ${W([...f.w, ...yw])} GROUP BY 1 HAVING v IS NOT NULL),
-             r AS (SELECT *, RANK() OVER (ORDER BY v DESC) AS rk, COUNT(*) OVER () AS n FROM a)
-             SELECT * FROM r WHERE rk <= 20 ${f.sc ? '' : `OR "名稱" LIKE '%${FOCUS.name}%'`} ORDER BY rk LIMIT 40`);
+      // 系所層級沒指定系所時：看焦點學校自己各系的排名；指定系所時：同一學系跨校比較
+      const inSchool = t.level === '系所' && !f.dp && has('學校統計處代碼');
+      const rw = inSchool ? [...f.w.filter(x => !f.pop.includes(x)), `"學校統計處代碼" = '${FOCUS.code}'`] : f.w;
+      const ent = inSchool ? ['系所名稱', ...dims.filter(d => d !== '學校名稱')].filter(has).map(c => `COALESCE(${q(c)}, '')`).join(` || ' ' || `) : entity;
+      const res = await runSQL(`WITH a AS (SELECT ${ent} AS "名稱", ${agg} AS v FROM "${id}" ${W([...rw, ...yw])} GROUP BY 1 HAVING v IS NOT NULL),
+             r AS (SELECT *, RANK() OVER (ORDER BY v DESC) AS rk, ROW_NUMBER() OVER (ORDER BY v DESC, "名稱") AS rn, COUNT(*) OVER () AS n FROM a)
+             SELECT * FROM r WHERE rn <= ${inSchool ? 30 : 20} ${inSchool ? '' : `OR "名稱" LIKE '%${FOCUS.name}%'`} ORDER BY rn LIMIT 40`);
       if (!res.rows.length){ box2.hidden = true; return; }
-      const n = res.rows[0].n, thu = f.sc ? null : res.rows.find(r => isFocusName(r['名稱']));
-      head = thu ? `${FOCUS.short} ${u(thu.v)}｜${range}第 ${thu.rk} 名（共 ${n}）` : `${range}前 20 名（共 ${n}）`;
-      sub = `${yr ? yr + ' ' + t.time_col : ''}`;
-      const allThu = res.rows.every(r => isFocusName(r['名稱']));
+      const n = res.rows[0].n;
+      if (inSchool){
+        const top = res.rows[0], bottom = res.rows.at(-1);
+        head = `${FOCUS.short}各系：最高 ${top['名稱']} ${u(top.v)}`;
+        sub = `${yr ? yr + ' ' + t.time_col + '｜' : ''}${n} 個學系${n > 30 ? '，列出前 30' : ''}`;
+        cfg = {kind: 'hbar', labels: res.rows.map(r => `${r.rk}. ${r['名稱']}`), series: [{name: label, data: res.rows.map(r => r.v), color: ACC}]};
+      } else {
+        const thu = res.rows.find(r => isFocusName(r['名稱']));
+        head = thu ? `${FOCUS.short} ${u(thu.v)}｜${range}第 ${thu.rk} 名（共 ${n}）` : `${range}前 20 名（共 ${n}）`;
+        sub = `${yr ? yr + ' ' + t.time_col : ''}`;
+        const allThu = res.rows.every(r => isFocusName(r['名稱']));
+        cfg = {kind: 'hbar', labels: res.rows.map(r => (r.rn > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + shortName(r['名稱'])),
+          series: [{name: label, data: res.rows.map(r => r.v), colors: res.rows.map(r => !allThu && isFocusName(r['名稱']) ? C.orange : ACC)}]};
+      }
       const vv = res.rows.map(r => r.v), mn = Math.min(...vv), mx = Math.max(...vv);
-      const tight = mn > 0 && (mx - mn) < mx * 0.3;
-      if (tight) sub += '｜數值接近，橫軸不從 0 開始';
-      cfg = {kind: tight ? 'dot' : 'hbar', labels: res.rows.map(r => (r.rk > 20 ? `（第 ${r.rk} 名）` : `${r.rk}. `) + shortName(r['名稱'])),
-        series: [{name: label, data: res.rows.map(r => r.v), colors: res.rows.map(r => !allThu && isFocusName(r['名稱']) ? C.orange : ACC)}]};
+      if (mn > 0 && (mx - mn) < mx * 0.3){ cfg.kind = 'dot'; sub += '｜橫軸不從 0 開始'; }
       cbox.style.height = Math.max(300, res.rows.length * 26 + 50) + 'px';
 
     } else if (catMode === 'comp'){
       // 組成：東海（或篩選範圍）的內容拆解成圓餅
-      const scopeW = f.sc || f.dp || !has('學校統計處代碼') ? f.w.filter(x => !f.pop.includes(x)).concat(f.sc || f.dp ? [] : f.pop) : [`"學校統計處代碼" = '${FOCUS.code}'`];
+      const baseW = f.w.filter(x => !f.pop.includes(x));
+      const scopeW = f.dp || !has('學校統計處代碼') ? f.w : [...baseW, `"學校統計處代碼" = '${FOCUS.code}'`];
       const who = f.sc || f.dp ? range : (has('學校統計處代碼') ? FOCUS.name : range);
       const grpCols = (compGroups.find(([g]) => g === splitCol(mc.name)[0]) || compGroups[0] || [])[1];
+      const cDim = ['學制班別', '日間/進修', '性別', '學期'].find(d => t.columns.some(c => c.name === d && c.values && c.values.length > 1) && !fixed.includes(d));
+      if (!grpCols && (rate || !cDim)){
+        $('cHead').textContent = rate ? '比率不能拆成組成' : '目前條件沒有可拆分的項目';
+        $('cSub').textContent = rate ? '請在右上角改選人數欄位，或把「學制」改成全部' : '請把「學制」或「日間/進修」改成全部';
+        if (catChart){ LIVE.delete(catChart); catChart.dispose(); catChart = null; } cbox.style.height = '0px'; return;
+      }
       let labels, data, what;
       if (grpCols){
         const res = await runSQL(`SELECT ${grpCols.map((c, i) => `SUM(${q(c)}) AS c${i}`).join(', ')} FROM "${id}" ${W([...scopeW, ...yw])}`);
         labels = grpCols.map(c => splitCol(c)[1]); data = grpCols.map((c, i) => res.rows[0]['c' + i]); what = splitCol(splitCol(grpCols[0])[0]).pop();
       } else {
-        const res = await runSQL(`SELECT ${q(compDim)} AS k, SUM(${m}) AS v FROM "${id}" ${W([...scopeW, ...yw])} GROUP BY 1 HAVING v > 0 ORDER BY v DESC`);
-        labels = res.rows.map(r => r.k); data = res.rows.map(r => r.v); what = `${label}（依${compDim}）`;
+        const res = await runSQL(`SELECT ${q(cDim)} AS k, SUM(${m}) AS v FROM "${id}" ${W([...scopeW, ...yw])} GROUP BY 1 HAVING v > 0 ORDER BY v DESC`);
+        labels = res.rows.map(r => r.k); data = res.rows.map(r => r.v); what = `${label}（依${cDim}）`;
       }
       const pairs = labels.map((l, i) => [l, data[i] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
       if (!pairs.length){ box2.hidden = true; return; }
@@ -1494,6 +1518,7 @@ async function showTable(id){
   $('cPng') && ($('cPng').onclick = () => catChart && chartPNG(catChart, t.title));
   $('fYear') && ($('fYear').onchange = load);
   $('fPeer') && ($('fPeer').onchange = load);
+  box.querySelectorAll('.fProg').forEach(x => x.onchange = load);
   $('fFocus') && ($('fFocus').onchange = () => {
     const s0 = SCHOOLS.find(x => x.code === $('fFocus').value);
     FOCUS = {...s0, short: shortName(s0.name).replace(/大學$/, '')}; load();
