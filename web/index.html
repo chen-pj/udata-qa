@@ -244,9 +244,10 @@ body{background:var(--paper)}
 .dethead h2{font-family:var(--serif);letter-spacing:.03em}
 
 /* ---- 右側 AI 抽屜 ---- */
-.app{grid-template-columns:240px minmax(0,1fr) 0}
-.app.aiopen{grid-template-columns:240px minmax(0,1fr) 460px}
-.ai{display:flex;flex-direction:column;min-height:0;background:#fff;border-left:1px solid var(--edge);box-shadow:-6px 0 24px rgba(31,51,80,.06)}
+.app,.app.aiopen{grid-template-columns:240px minmax(0,1fr)}
+/* 浮在畫面右側，不擠壓主畫面的圖表 */
+.ai{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);z-index:40;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--edge);box-shadow:-12px 0 32px rgba(31,51,80,.18);animation:aiIn .18s ease-out}
+@keyframes aiIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
 .ai[hidden]{display:none}
 .aihead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--edge)}
 .aihead b{font:700 16px var(--serif);color:var(--ink-navy);white-space:nowrap}
@@ -433,11 +434,11 @@ document.querySelectorAll('.topnav button[data-tab]').forEach(b => b.onclick = (
 function openAI(open){
   $('ai').hidden = !open; $('aiToggle').setAttribute('aria-expanded', open);
   document.querySelector('.app').classList.toggle('aiopen', open);
-  setTimeout(() => LIVE.forEach(c => c.resize()), 50);
   if (open){ updateCtx(); $('q').focus(); }
 }
 $('aiToggle').onclick = () => openAI($('ai').hidden);
 $('aiClose').onclick = () => openAI(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ai').hidden && !document.querySelector('dialog[open]')) openAI(false); });
 /* 目前畫面的指標（給 AI 當上下文） */
 let VIEW = null;
 function updateCtx(){
