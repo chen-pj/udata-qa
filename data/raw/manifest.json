@@ -1,6 +1,6 @@
 {
  "source": "https://udb.moe.edu.tw/udata/ReportCategories",
- "fetched_at": "2026-12-04T04:09:53",
+ "fetched_at": "2026-12-04T06:25:14",
  "reports": [
   {
    "category": "學生類",
@@ -13,7 +13,7 @@
    "id": "stat_student",
    "sha256": "5c7821a09de792d5ca37a873ee159aeb9468ab67160a4109bcd01730f6486e52",
    "bytes": 9934131,
-   "downloaded_at": "2026-12-04T03:55:29"
+   "downloaded_at": "2026-12-04T06:19:56"
   },
   {
    "category": "學生類",
@@ -26,7 +26,7 @@
    "id": "stat_university_student",
    "sha256": "bea5c3113ca052976d3f48854c8a5fdbeadcd8a2459fb4449726f5bfb4109b76",
    "bytes": 540476,
-   "downloaded_at": "2026-12-04T03:55:31"
+   "downloaded_at": "2026-12-04T06:19:59"
   },
   {
    "category": "學生類",
@@ -39,7 +39,7 @@
    "id": "stat_graduate_student",
    "sha256": "86ec7231cb6c43ed9f2722cecf198d13abd618f7a786c3e01717a6fb36143962",
    "bytes": 9761031,
-   "downloaded_at": "2026-12-04T03:55:34"
+   "downloaded_at": "2026-12-04T06:20:13"
   },
   {
    "category": "學生類",
@@ -50,9 +50,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B82-2.%E7%95%A2%E6%A5%AD%E7%94%9F%E6%95%B8%E5%8F%8A%E5%85%B6%E5%8F%96%E5%BE%97%E8%BC%94%E7%B3%BB%E3%80%81%E9%9B%99%E4%B8%BB%E4%BF%AE%E8%B3%87%E6%A0%BC%E4%BA%BA%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%28%E5%90%AB%E5%AD%B8%E5%88%B6%E7%8F%AD%E5%88%A5%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatUniversityGraduateStudent/Index",
    "id": "stat_university_graduate_student",
-   "sha256": "2a1a99ed2b7c82aa060c198060cd8896bc6c341feab0e15b221c02981c17ef4b",
-   "bytes": 606027,
-   "downloaded_at": "2026-12-04T03:55:37"
+   "sha256": "e349b11282bc43f7247d5c15c87df89285a1d6698894686a3877b5e35dfe7f2a",
+   "bytes": 604677,
+   "downloaded_at": "2026-12-04T06:20:16"
   },
   {
    "category": "學生類",
@@ -65,7 +65,7 @@
    "id": "sird_college_grand_people",
    "sha256": "9be9bb2d8bfdeb33cfa14df79917d90e48c94db994dfff41fbc4d22ddb2ea0ad",
    "bytes": 11262702,
-   "downloaded_at": "2026-12-04T03:55:42"
+   "downloaded_at": "2026-12-04T06:20:30"
   },
   {
    "category": "學生類",
@@ -78,7 +78,7 @@
    "id": "sird_graudated_master_and_doctorate_thesis",
    "sha256": "b35ed96f70eae603bbcddf706c81406ca6c0065eaeaa90ad8f956095497364a4",
    "bytes": 4477724,
-   "downloaded_at": "2026-12-04T03:55:44"
+   "downloaded_at": "2026-12-04T06:20:42"
   },
   {
    "category": "學生類",
@@ -91,7 +91,7 @@
    "id": "sird_university_graudated_master_and_doctorate_thesis",
    "sha256": "9db1b43edd0ee20829fd10862785822681d362e8f3bb13c1aac8d45a8b10b35d",
    "bytes": 223802,
-   "downloaded_at": "2026-12-04T03:55:47"
+   "downloaded_at": "2026-12-04T06:20:44"
   },
   {
    "category": "學生類",
@@ -104,7 +104,7 @@
    "id": "stat_outland_student",
    "sha256": "fb88a5b6ac1230c2294cdbf62beef26e8b02520812ca2fddecd8384628fc245f",
    "bytes": 6441782,
-   "downloaded_at": "2026-12-04T03:55:57"
+   "downloaded_at": "2026-12-04T06:20:59"
   },
   {
    "category": "學生類",
@@ -117,7 +117,7 @@
    "id": "stat_foreign_student",
    "sha256": "2a97f49192afef5be03debeefcce5411058dd09a173df89c9fb5b7916689e689",
    "bytes": 3715266,
-   "downloaded_at": "2026-12-04T03:56:04"
+   "downloaded_at": "2026-12-04T06:21:02"
   },
   {
    "category": "學生類",
@@ -130,7 +130,7 @@
    "id": "stat_student_overseas_hk",
    "sha256": "d795d424c2c7b2b2383ade4689716c92f70f9ca9a93904ea102bbb4cf0af918a",
    "bytes": 3479436,
-   "downloaded_at": "2026-12-04T03:56:06"
+   "downloaded_at": "2026-12-04T06:21:05"
   },
   {
    "category": "學生類",
@@ -143,7 +143,7 @@
    "id": "stat_student_china",
    "sha256": "9aeeead65f76bc08dbf95d536d8edd541e9b15a6f29c293b03976e869401e366",
    "bytes": 1440613,
-   "downloaded_at": "2026-12-04T03:56:10"
+   "downloaded_at": "2026-12-04T06:21:07"
   },
   {
    "category": "學生類",
@@ -156,7 +156,7 @@
    "id": "stat_foreign_graduate_student108",
    "sha256": "b14ac24850076d3ec4ae5e83a944a88ee4eadb4dc4917dab25c6296c11cc99b3",
    "bytes": 7818163,
-   "downloaded_at": "2026-12-04T03:56:17"
+   "downloaded_at": "2026-12-04T06:21:19"
   },
   {
    "category": "學生類",
@@ -169,7 +169,7 @@
    "id": "stat_university_foreign_graduate_student108",
    "sha256": "28041c43e50aaebfa096e9049a027c968b4b7db0fe7e22f19f9cfb79b27b58f0",
    "bytes": 2012321,
-   "downloaded_at": "2026-12-04T03:56:19"
+   "downloaded_at": "2026-12-04T06:21:21"
   },
   {
    "category": "學生類",
@@ -182,7 +182,7 @@
    "id": "stat_foreign_student_group_by_identity",
    "sha256": "7b05dfa6ac5ec03a5e506c7c4c0c0e7ade1c19cd508924f8a07c0dffcee668a6",
    "bytes": 4021901,
-   "downloaded_at": "2026-12-04T03:56:22"
+   "downloaded_at": "2026-12-04T06:21:25"
   },
   {
    "category": "學生類",
@@ -195,7 +195,7 @@
    "id": "sird_prolonged_study_student",
    "sha256": "fd5c8166af9bf3bb04d741fa2f88257042f9002904dfac93b94e1abb53ca1eab",
    "bytes": 5722292,
-   "downloaded_at": "2026-12-04T03:56:24"
+   "downloaded_at": "2026-12-04T06:21:28"
   },
   {
    "category": "學生類",
@@ -208,7 +208,7 @@
    "id": "sird_continuing_education_and_exchange_student108",
    "sha256": "ea707b8d73edfa844017024bbe4ef25830c0b1490c97d942bb2d2ebc2a39ba86",
    "bytes": 6469191,
-   "downloaded_at": "2026-12-04T03:56:26"
+   "downloaded_at": "2026-12-04T06:21:32"
   },
   {
    "category": "學生類",
@@ -221,7 +221,7 @@
    "id": "sird_study_situation_interscholastic",
    "sha256": "e9b10a6802a4739b19b2b072674d530e6317d0e02fc0ed4b8c5e0e158d81a402",
    "bytes": 3426841,
-   "downloaded_at": "2026-12-04T03:56:32"
+   "downloaded_at": "2026-12-04T06:21:34"
   },
   {
    "category": "學生類",
@@ -234,7 +234,7 @@
    "id": "sird_study_situation_minor",
    "sha256": "b7a1f7ab04be7fcad81af8cf93d1db8cabeba1d4966d9f6ea411fc9c2da8e580",
    "bytes": 3323006,
-   "downloaded_at": "2026-12-04T03:56:35"
+   "downloaded_at": "2026-12-04T06:21:37"
   },
   {
    "category": "學生類",
@@ -247,7 +247,7 @@
    "id": "sird_study_situation_double_major",
    "sha256": "63ca92fcd3a132caf07883b9dc34922b4860ae72185fa869a440127837be8a25",
    "bytes": 2716245,
-   "downloaded_at": "2026-12-04T03:56:38"
+   "downloaded_at": "2026-12-04T06:21:40"
   },
   {
    "category": "學生類",
@@ -260,7 +260,7 @@
    "id": "sird_joint_dual_degree_case108",
    "sha256": "d9e5a11e28f9a1029dac9cc424ed9916eaf0b9ce9cdfca7603488e81d4aa0d1a",
    "bytes": 3040169,
-   "downloaded_at": "2026-12-04T03:56:41"
+   "downloaded_at": "2026-12-04T06:21:44"
   },
   {
    "category": "學生類",
@@ -273,7 +273,7 @@
    "id": "sird_joint_dual_degree_student108",
    "sha256": "3e30a26e1cbc0cf505e461e88b1d969912d2a97124f76e3fb963b54813d32181",
    "bytes": 959979,
-   "downloaded_at": "2026-12-04T03:56:44"
+   "downloaded_at": "2026-12-04T06:21:46"
   },
   {
    "category": "學生類",
@@ -286,7 +286,7 @@
    "id": "sird_joint_dual_transnational_degree108",
    "sha256": "c6b80b629e7eff73b8be1222457b28bc40d187c4645c0a9b4900d0d74fd3b681",
    "bytes": 1519764,
-   "downloaded_at": "2026-12-04T03:56:46"
+   "downloaded_at": "2026-12-04T06:21:50"
   },
   {
    "category": "學生類",
@@ -299,7 +299,7 @@
    "id": "stat_department_registration_rate",
    "sha256": "ac8607d47029ef3045d7d2d77f3925cb1e963718757cc3ef121a50fae0d34705",
    "bytes": 69360322,
-   "downloaded_at": "2026-12-04T03:57:03"
+   "downloaded_at": "2026-12-04T06:21:57"
   },
   {
    "category": "學生類",
@@ -312,7 +312,7 @@
    "id": "stat_system_registration_rate",
    "sha256": "07d79dd9abc11b9259eeba9e44a445cc1c48258d36066a1f614fb1bab463ca72",
    "bytes": 5752726,
-   "downloaded_at": "2026-12-04T03:57:09"
+   "downloaded_at": "2026-12-04T06:21:59"
   },
   {
    "category": "學生類",
@@ -323,9 +323,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B812-3.%E6%96%B0%E7%94%9F%28%E5%90%AB%E5%A2%83%E5%A4%96%E7%94%9F%29%E8%A8%BB%E5%86%8A%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatUniversityRegistrationRate/Index",
    "id": "stat_university_registration_rate",
-   "sha256": "27c84d49dea341623444a70b4e47bdf6d0df63c9d81c9cc2dc3ed4a05e4a0f12",
-   "bytes": 1429394,
-   "downloaded_at": "2026-12-04T03:57:11"
+   "sha256": "2a95093468433a6b87c2af8439e75640ef8a21b53334edf54c2666c0609bff86",
+   "bytes": 1429664,
+   "downloaded_at": "2026-12-04T06:22:02"
   },
   {
    "category": "學生類",
@@ -338,7 +338,7 @@
    "id": "stat_suspend_student",
    "sha256": "8f73b15b980dca743d2dcc1d74312d926551d718a64578a896f0c58fd0ba61d1",
    "bytes": 15911815,
-   "downloaded_at": "2026-12-04T03:57:25"
+   "downloaded_at": "2026-12-04T06:22:06"
   },
   {
    "category": "學生類",
@@ -349,9 +349,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B813-1.%E6%96%BC%E5%AD%B8%E5%B9%B4%E5%BA%95%E8%99%95%E6%96%BC%E4%BC%91%E5%AD%B8%E7%8B%80%E6%85%8B%E4%B9%8B%E4%BA%BA%E6%95%B8-%E4%BB%A5%E3%80%8C%E7%B3%BB%28%E6%89%80%29%E3%80%8D%E7%B5%B1%E8%A8%88%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%29.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatSuspendStudent_New/Index",
    "id": "stat_suspend_student_new",
-   "sha256": "2ae9108f39c5c0e7d11c27c83b542d9cad6554540176319fe1f494490f026b56",
-   "bytes": 8448793,
-   "downloaded_at": "2026-12-04T03:57:27"
+   "sha256": "840cd14f9dd651340634c3ec971a5b756671d5430450834ada602b3041fd1ae6",
+   "bytes": 8477773,
+   "downloaded_at": "2026-12-04T06:22:11"
   },
   {
    "category": "學生類",
@@ -364,7 +364,7 @@
    "id": "stat_university_suspend_student",
    "sha256": "8ee4b1b15a3a0c771f338f402cfc17a5ad98c8765be4b456ca1618897c7022af",
    "bytes": 976351,
-   "downloaded_at": "2026-12-04T03:57:30"
+   "downloaded_at": "2026-12-04T06:22:13"
   },
   {
    "category": "學生類",
@@ -377,7 +377,7 @@
    "id": "stat_university_suspend_student_new",
    "sha256": "1e1f2767bfe2dccdcc22508ce16af9a274e1589cfab9c9d2d8ee9144bf04f70e",
    "bytes": 498192,
-   "downloaded_at": "2026-12-04T03:57:32"
+   "downloaded_at": "2026-12-04T06:22:16"
   },
   {
    "category": "學生類",
@@ -390,7 +390,7 @@
    "id": "stat_drop_out_student",
    "sha256": "3e5fd88feee0d4cd8d57fa9ce6840be9731ffc7d06e84dfee33190834efdcc5e",
    "bytes": 29664990,
-   "downloaded_at": "2026-12-04T03:57:36"
+   "downloaded_at": "2026-12-04T06:22:22"
   },
   {
    "category": "學生類",
@@ -403,7 +403,7 @@
    "id": "stat_drop_out_student_new",
    "sha256": "1dc4fabe9178c00f1d52b7e338333bcc8fcae37a791cb8aab7fc1309e373a91f",
    "bytes": 16705765,
-   "downloaded_at": "2026-12-04T03:57:38"
+   "downloaded_at": "2026-12-04T06:22:27"
   },
   {
    "category": "學生類",
@@ -416,7 +416,7 @@
    "id": "stat_university_drop_out_student",
    "sha256": "333f398f6c733278fe9b918e741a0866218073651dc7a51c90ddc5a1f4deca19",
    "bytes": 1783524,
-   "downloaded_at": "2026-12-04T03:57:42"
+   "downloaded_at": "2026-12-04T06:22:30"
   },
   {
    "category": "學生類",
@@ -429,7 +429,7 @@
    "id": "stat_university_drop_out_student_new",
    "sha256": "16244eb4c4f6d9056236dce13e9c394ba17d0ef24a9189fe7afe0bfa8eb76f2a",
    "bytes": 941116,
-   "downloaded_at": "2026-12-04T03:57:44"
+   "downloaded_at": "2026-12-04T06:22:32"
   },
   {
    "category": "學生類",
@@ -442,7 +442,7 @@
    "id": "sird_university_participation",
    "sha256": "442f3f013af6b497222e97fc81137477e0ac768edcaa6447728005896443a2ce",
    "bytes": 330589,
-   "downloaded_at": "2026-12-04T03:57:46"
+   "downloaded_at": "2026-12-04T06:22:35"
   },
   {
    "category": "學生類",
@@ -453,9 +453,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B816.%E5%AD%B8%E5%A3%AB%E7%8F%AD%E4%BB%A5%E4%B8%8B%E5%B0%B1%E5%AD%B8%E7%A9%A9%E5%AE%9A%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%28%E5%90%AB%E5%AD%B8%E5%88%B6%E7%8F%AD%E5%88%A5%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StudbUniversityStudentSchoolAttendanceRate/Index",
    "id": "studb_university_student_school_attendance_rate",
-   "sha256": "01fe92d6fabe90f94f463b176135f4a9ce3b85b3c3a82c983309646b75a2bb05",
-   "bytes": 215916,
-   "downloaded_at": "2026-12-04T03:57:49"
+   "sha256": "77ef280c4ff78078e2f03ad260ed2ed987d37cf7e4aeca83b6ecf0ca2a243750",
+   "bytes": 215466,
+   "downloaded_at": "2026-12-04T06:22:37"
   },
   {
    "category": "學生類",
@@ -466,9 +466,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B817.%E7%8D%8E%E5%8A%A9%E7%94%9F%E5%8F%8A%E5%8B%9E%E5%83%B1%E5%9E%8B%E5%AD%B8%E7%94%9F%E5%85%BC%E4%BB%BB%E5%8A%A9%E7%90%86%E4%BA%BA%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/SirdUniversityAdjunctAssistant/Index",
    "id": "sird_university_adjunct_assistant",
-   "sha256": "888a79a3c516140828bd317d4e64c3b04755af9bab331dbe8857819b4fbeac62",
-   "bytes": 50335,
-   "downloaded_at": "2026-12-04T03:57:50"
+   "sha256": "a6f53303ae946ba8fd88177227ad58fdf30f9827fed22f71ffac30d6062d2f0e",
+   "bytes": 50485,
+   "downloaded_at": "2026-12-04T06:22:38"
   },
   {
    "category": "學生類",
@@ -481,7 +481,7 @@
    "id": "sird_university_part_time_stipend_situation",
    "sha256": "41b9b7a2e1ed7db835510047acfd81c9ba71e467d02d8420026b733a800fae25",
    "bytes": 95483,
-   "downloaded_at": "2026-12-04T03:57:52"
+   "downloaded_at": "2026-12-04T06:22:40"
   },
   {
    "category": "學生類",
@@ -492,9 +492,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B819.%E5%85%BC%E4%BB%BB%E5%8A%A9%E7%90%86%E5%B9%B3%E5%9D%87%E6%AF%8F%E6%9C%88%E6%94%AF%E7%B5%A6%E9%87%91%E9%A1%8D%E4%BA%BA%E6%95%B8%E7%B5%B1%E8%A8%88%E8%A1%A8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/SirdUniversityAdjunctAssistantPaymentAmount/Index",
    "id": "sird_university_adjunct_assistant_payment_amount",
-   "sha256": "f05297d7f140b6e9c5909dab6bb58b04cf3d282ba1208d516f210f01956b67da",
-   "bytes": 1021457,
-   "downloaded_at": "2026-12-04T03:57:54"
+   "sha256": "3be0f0938e281f447c76c032e28a2ad06987b48c2394429280aed3b8c2b16388",
+   "bytes": 1019657,
+   "downloaded_at": "2026-12-04T06:22:42"
   },
   {
    "category": "學生類",
@@ -507,7 +507,7 @@
    "id": "sird_internship_situation",
    "sha256": "88ae7162e6927fe95e4e69b34ff4d52733723320f69a7efabbdf4f2bc3319dfa",
    "bytes": 1839306,
-   "downloaded_at": "2026-12-04T03:57:56"
+   "downloaded_at": "2026-12-04T06:22:45"
   },
   {
    "category": "學生類",
@@ -518,9 +518,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E5%AD%B821.%E5%AD%B8%E7%94%9F%E5%AF%A6%E7%BF%92%E6%A9%9F%E6%A7%8B%E5%8F%8A%E6%AC%8A%E7%9B%8A%E4%BF%9D%E9%9A%9C-%E4%BB%A5%E3%80%8C%E7%B3%BB%28%E6%89%80%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/SirdInternshipRightsProtection/Index",
    "id": "sird_internship_rights_protection",
-   "sha256": "433b19bd3d693776e501335f83f8b51a5e7b948b02110843a6711e0a41eeabfa",
-   "bytes": 4062069,
-   "downloaded_at": "2026-12-04T03:57:58"
+   "sha256": "b7a08fbbae5be349cbd686080329c20f6e8869732a29839543b002e44fab0658",
+   "bytes": 4078659,
+   "downloaded_at": "2026-12-04T06:22:48"
   },
   {
    "category": "教職類",
@@ -533,7 +533,7 @@
    "id": "stat_regular_teacher",
    "sha256": "b51612fdfc2c3275cf327ee32aaded24a4296d6e4ca5b9b7c1e9b71bee847b7c",
    "bytes": 4574935,
-   "downloaded_at": "2026-12-04T03:58:00"
+   "downloaded_at": "2026-12-04T06:22:51"
   },
   {
    "category": "教職類",
@@ -546,7 +546,7 @@
    "id": "stat_university_regular_teacher",
    "sha256": "964c753c6c209841a4f5b1dde87227a6f2fdc7c9efd6fc06d0300f870d7cf6e4",
    "bytes": 163218,
-   "downloaded_at": "2026-12-04T03:58:02"
+   "downloaded_at": "2026-12-04T06:22:53"
   },
   {
    "category": "教職類",
@@ -559,7 +559,7 @@
    "id": "stat_university_regular_teacher_prepared_by_total",
    "sha256": "98121bf1f25a3f6c685f6af4b8821799dab02aed31add2bfe52db6f8349d74ce",
    "bytes": 146742,
-   "downloaded_at": "2026-12-04T03:58:04"
+   "downloaded_at": "2026-12-04T06:22:55"
   },
   {
    "category": "教職類",
@@ -570,9 +570,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%991-4.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%28%E7%B7%A8%E5%88%B6%E5%85%A7%E5%A4%96%E3%80%81%E5%B9%B4%E9%BD%A1%E7%B5%84%E5%88%A5%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/StatUniversityRegularTeacherPreparedByAge/Index",
    "id": "stat_university_regular_teacher_prepared_by_age",
-   "sha256": "a7ba665b4f3192df4e1863c959c3db6c7a9beffdde6a293d52578a387caf1e73",
-   "bytes": 1147837,
-   "downloaded_at": "2026-12-04T03:58:06"
+   "sha256": "e31f6b294010a5daa0ec442c1b09f83d59fcbbc06ce59ed92fa036f7ad4a4dc8",
+   "bytes": 1150357,
+   "downloaded_at": "2026-12-04T06:23:00"
   },
   {
    "category": "教職類",
@@ -585,7 +585,7 @@
    "id": "stat_university_regular_teacher_prepared_by_degree",
    "sha256": "b10ed028e259d073faf35358935138f388eaedf8a12f8bc4a1591e9c5589727a",
    "bytes": 441595,
-   "downloaded_at": "2026-12-04T03:58:07"
+   "downloaded_at": "2026-12-04T06:23:02"
   },
   {
    "category": "教職類",
@@ -598,7 +598,7 @@
    "id": "stat_part_time_teacher",
    "sha256": "2a0192a59a2b1fb9d9b2e76330fcbe503fc38d9700c6a8661192d2540948b058",
    "bytes": 3837408,
-   "downloaded_at": "2026-12-04T03:58:13"
+   "downloaded_at": "2026-12-04T06:23:05"
   },
   {
    "category": "教職類",
@@ -609,9 +609,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%992-2.%E5%85%BC%E4%BB%BB%E6%95%99%E5%B8%AB%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/StatUniversityPartTimeTeacher/Index",
    "id": "stat_university_part_time_teacher",
-   "sha256": "c76d3b069b165b8b243e690ab7159412bb1fd7f2613fafd284c255d03f903132",
-   "bytes": 159244,
-   "downloaded_at": "2026-12-04T03:58:38"
+   "sha256": "e3460b197ec4cd7539055547d7356d1e719ee4368f73f8a976b2b792aac0e3e6",
+   "bytes": 158974,
+   "downloaded_at": "2026-12-04T06:23:07"
   },
   {
    "category": "教職類",
@@ -622,9 +622,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%993-1.%E5%A4%96%E7%B1%8D%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E6%95%B8-%E4%BB%A5%E3%80%8C%E7%B3%BB%28%E6%89%80%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/StatForeignTeacher/Index",
    "id": "stat_foreign_teacher",
-   "sha256": "47ec7fbe0f9ed1b2eb3b7e1b8451bf7a8909c24b9f8eaba5ee3bf683d3534382",
-   "bytes": 648949,
-   "downloaded_at": "2026-12-04T03:59:05"
+   "sha256": "0c96fa2a7d9d3a541fd427b20eb13eca6cec3d978fa7bf0178250c4ba2aba903",
+   "bytes": 644149,
+   "downloaded_at": "2026-12-04T06:23:09"
   },
   {
    "category": "教職類",
@@ -637,7 +637,7 @@
    "id": "stat_foreign_teacher_university",
    "sha256": "cc7fa443baa7dba0c8e9f9727b513621a6eb44425344f7eea55414dc5ffa8bff",
    "bytes": 90051,
-   "downloaded_at": "2026-12-04T03:59:10"
+   "downloaded_at": "2026-12-04T06:23:11"
   },
   {
    "category": "教職類",
@@ -650,7 +650,7 @@
    "id": "sird_regular_teacher_class_hour",
    "sha256": "cec7c53588064fa1ace23637b1dcae71796f75c5a380a32f2050c3809634de83",
    "bytes": 4038835,
-   "downloaded_at": "2026-12-04T03:59:14"
+   "downloaded_at": "2026-12-04T06:23:15"
   },
   {
    "category": "教職類",
@@ -661,9 +661,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%994-2.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E6%AF%8F%E9%80%B1%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdUniversityRegularTeacherClassHour/Index",
    "id": "sird_university_regular_teacher_class_hour",
-   "sha256": "b89676b7e5e8bab35b07f0862692743bfb4b3cd5ce567375f4f7a4852891120f",
-   "bytes": 120218,
-   "downloaded_at": "2026-12-04T03:59:16"
+   "sha256": "dd41387d86a9ed5176f55eb3ffa2b2923a1ba12a7734c7a7161a58210a963f5f",
+   "bytes": 119948,
+   "downloaded_at": "2026-12-04T06:23:17"
   },
   {
    "category": "教職類",
@@ -674,9 +674,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%995.%E6%97%A5%E9%96%93%E5%AD%B8%E5%88%B6%E7%94%9F%E5%B8%AB%E6%AF%94-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/StatUniversityTeacherStudentRatio/Index",
    "id": "stat_university_teacher_student_ratio",
-   "sha256": "42703badf461478dbec403ae3caba0f569ba3721b6957e7e69d106e4048926ad",
-   "bytes": 102110,
-   "downloaded_at": "2026-12-04T03:59:17"
+   "sha256": "e1ba2be0f0bdd2222eb73b1adb2e111568f982700e9c7c3557c7512292fa8007",
+   "bytes": 91185,
+   "downloaded_at": "2026-12-04T06:23:18"
   },
   {
    "category": "教職類",
@@ -689,7 +689,7 @@
    "id": "stat_university_regular_teacher_year_ratio",
    "sha256": "457921645a89f54445bc9ceee00e19481031b2bb96ba303ac59669ff714c9af9",
    "bytes": 13614,
-   "downloaded_at": "2026-12-04T03:59:18"
+   "downloaded_at": "2026-12-04T06:23:19"
   },
   {
    "category": "教職類",
@@ -700,9 +700,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%997.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E5%8D%87%E7%AD%89%E9%80%9A%E9%81%8E%E4%BA%BA%E6%95%B8%E5%8F%8A%E5%85%B6%E9%80%9A%E9%81%8E%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdUniversityFullTeacherLvUpAndRate/Index",
    "id": "sird_university_full_teacher_lv_up_and_rate",
-   "sha256": "5168cf6b3b9efc36a063af073c3c9d3a998bc6b8baf466cbb7d4524acb14c07a",
-   "bytes": 238558,
-   "downloaded_at": "2026-12-04T03:59:20"
+   "sha256": "b1a76c87a3bb2ff322a75445ac58497765592b75e02e95b430ded4852e437434",
+   "bytes": 271770,
+   "downloaded_at": "2026-12-04T06:23:21"
   },
   {
    "category": "教職類",
@@ -713,9 +713,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%998.%E5%B0%88%E3%80%81%E5%85%BC%E4%BB%BB%E8%BC%94%E5%B0%8E%E4%BA%BA%E5%93%A1%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdEmplotmentCounselor/Index",
    "id": "sird_emplotment_counselor",
-   "sha256": "70fd0c5e6c07d03aebbd7e43c5942856d22b5b01c789c1497c648bf5c7ea2f7f",
-   "bytes": 174852,
-   "downloaded_at": "2026-12-04T03:59:45"
+   "sha256": "3dbc580ee9a6645f67a0d2fdf440218dbf195bb783917754ffdf73680f83df57",
+   "bytes": 174342,
+   "downloaded_at": "2026-12-04T06:23:23"
   },
   {
    "category": "教職類",
@@ -728,7 +728,7 @@
    "id": "moe_private_university_inside_regular_teacher_pay_and_rate",
    "sha256": "a20b39a968ea70d942f0cd738fa6f7d05118d8aad64e0ed1681bf9605f17fd9f",
    "bytes": 100186,
-   "downloaded_at": "2026-12-04T04:00:11"
+   "downloaded_at": "2026-12-04T06:23:25"
   },
   {
    "category": "教職類",
@@ -739,9 +739,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9910.%20%E7%B7%A8%E5%88%B6%E5%A4%96%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E5%B9%B3%E5%9D%87%E6%94%AF%E7%B5%A6%E6%95%B8%E9%A1%8D%E8%88%87%E5%85%AC%E7%AB%8B%E5%AD%B8%E6%A0%A1%E6%94%AF%E7%B5%A6%E6%95%B8%E9%A1%8D%E6%AF%94%E8%BC%83%E8%A1%A8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/MoeUniversityOutsideRegularTeacherPayAndRate/Index",
    "id": "moe_university_outside_regular_teacher_pay_and_rate",
-   "sha256": "8ac6de4656e7021d36cb70279c49d78bc8e930354fd64e8ed99554bbc4c579bf",
-   "bytes": 294797,
-   "downloaded_at": "2026-12-04T04:00:13"
+   "sha256": "1d0f514f1c61e22ef8d27b04e9bc486d7c4e7ef69527619138c5161a893d2da3",
+   "bytes": 294317,
+   "downloaded_at": "2026-12-04T06:23:27"
   },
   {
    "category": "教職類",
@@ -754,7 +754,7 @@
    "id": "sird_university_outside_teacher_and_rate",
    "sha256": "ff1763ab72df18aa590cf014db43143c44ecaf29a1c41cd2ad33a9bdc0f21699",
    "bytes": 62591,
-   "downloaded_at": "2026-12-04T04:00:14"
+   "downloaded_at": "2026-12-04T06:23:28"
   },
   {
    "category": "教職類",
@@ -767,7 +767,7 @@
    "id": "sird_university_outside_teacher_and_rate_new",
    "sha256": "f57d55e8a9237bb79e6cb6ef9385147a05b6eb01b8c305f3f32454a3351cb9ee",
    "bytes": 50846,
-   "downloaded_at": "2026-12-04T04:00:40"
+   "downloaded_at": "2026-12-04T06:23:30"
   },
   {
    "category": "教職類",
@@ -780,7 +780,7 @@
    "id": "sird_university_unqualified_acad_director",
    "sha256": "3f930b34ac3d22326dfda1a5e5221d90e0bcb9d2c2635bc1c8ef8bf5276ee031",
    "bytes": 87778,
-   "downloaded_at": "2026-12-04T04:01:06"
+   "downloaded_at": "2026-12-04T06:23:31"
   },
   {
    "category": "教職類",
@@ -791,9 +791,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9913.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E5%85%BC%E4%BB%BB%E6%95%99%E5%B8%AB%E9%90%98%E9%BB%9E%E8%B2%BB-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/StatUniversityPartTimeTeacherHourlyFee/Index",
    "id": "stat_university_part_time_teacher_hourly_fee",
-   "sha256": "602b2532010d6fd00b254f552d970aa799e7f7e3857d9fccef0e0f1a75a8aa6d",
-   "bytes": 104586,
-   "downloaded_at": "2026-12-04T04:01:08"
+   "sha256": "20186c4551ac481d7fafaae5092d12a9dafe18ee87d6b19cd60f27c950bf97db",
+   "bytes": 104286,
+   "downloaded_at": "2026-12-04T06:23:33"
   },
   {
    "category": "教職類",
@@ -806,7 +806,7 @@
    "id": "sird_university_retire_private_school",
    "sha256": "8dbc2b5c3415936b0756fb6cc14fda879403aeee5e489f143a180c260ababa4d",
    "bytes": 29005,
-   "downloaded_at": "2026-12-04T04:01:10"
+   "downloaded_at": "2026-12-04T06:23:34"
   },
   {
    "category": "教職類",
@@ -819,7 +819,7 @@
    "id": "sird_university_part_time_teacher_employment_situation",
    "sha256": "fd4023668a8e10a503c32e9d8e84e5b19b650a3815d8bd3f9a49e52a78f1fd9c",
    "bytes": 58232,
-   "downloaded_at": "2026-12-04T04:01:12"
+   "downloaded_at": "2026-12-04T06:23:36"
   },
   {
    "category": "教職類",
@@ -830,9 +830,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9916.%E5%85%BC%E4%BB%BB%E6%95%99%E5%B8%AB%E4%B8%8D%E4%BA%88%E5%86%8D%E8%81%98%E7%90%86%E7%94%B1-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdUniversityPartTimeTeacherNotRehireReasons/Index",
    "id": "sird_university_part_time_teacher_not_rehire_reasons",
-   "sha256": "43a6611f59328b558b010197a9c9612857e65a64cb687c40d4f2542b77181fcd",
-   "bytes": 60871,
-   "downloaded_at": "2026-12-04T04:01:14"
+   "sha256": "175a7e6c6a1808a84fdf36baa86fce25badf0f543462817548520fe89dd0990c",
+   "bytes": 60751,
+   "downloaded_at": "2026-12-04T06:23:37"
   },
   {
    "category": "教職類",
@@ -843,9 +843,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9917.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E8%AA%BF%E6%95%B4%E5%AD%B8%E8%A1%93%E7%A0%94%E7%A9%B6%E5%8A%A0%E7%B5%A6%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdUniversityPaymentOfAcademic/Index",
    "id": "sird_university_payment_of_academic",
-   "sha256": "2ede9844d497182551905a42ea27214e8813174e9994ded0e9e1ca79a4a49a0b",
-   "bytes": 62596,
-   "downloaded_at": "2026-12-04T04:01:16"
+   "sha256": "fcd555f1d4828741c15a9bdb05a2f4b1e1b10e38f2f6c9052e76e1e60501a985",
+   "bytes": 62356,
+   "downloaded_at": "2026-12-04T06:23:39"
   },
   {
    "category": "教職類",
@@ -856,9 +856,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9918.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E7%A9%8D%E6%AC%A0%E6%95%99%E5%B8%AB%E8%96%AA%E8%B3%87%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdPrivateUniversityBackPay/Index",
    "id": "sird_private_university_back_pay",
-   "sha256": "48bce77ff0b8a5de6a583cfc8f0d1c12e15125705587231e1b7937cf67098ce3",
-   "bytes": 30905,
-   "downloaded_at": "2026-12-04T04:01:43"
+   "sha256": "7fd2f3c8b49f3abf02f786561f8456cff4e58bc96d14b4065a7551770d4f588d",
+   "bytes": 30785,
+   "downloaded_at": "2026-12-04T06:23:40"
   },
   {
    "category": "教職類",
@@ -869,9 +869,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9919.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E5%9F%BA%E6%9C%AC%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdUniversityBasicTeachHours/Index",
    "id": "sird_university_basic_teach_hours",
-   "sha256": "a3b750db58c4f45b7d72a88e30849c37ab01c0870f556ab753fc6af331c0aed1",
-   "bytes": 87135,
-   "downloaded_at": "2026-12-04T04:02:09"
+   "sha256": "5b74686ec515053a94b1dac5e38bcc1c9bf5d213df7f9442f0f276dba0b4cc3f",
+   "bytes": 86925,
+   "downloaded_at": "2026-12-04T06:23:42"
   },
   {
    "category": "教職類",
@@ -882,9 +882,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9920-1.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E5%AF%A6%E9%9A%9B%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8%E5%A4%A7%E6%96%BC%E8%A6%8F%E5%AE%9A%E8%81%B7%E7%B4%9A%E4%B9%8B%E5%9F%BA%E6%9C%AC%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E7%B3%BB%28%E6%89%80%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdActualTeachingMoreThanBasicTeachHours/Index",
    "id": "sird_actual_teaching_more_than_basic_teach_hours",
-   "sha256": "60d6be7065c7fbcadae78b7154d8ec7beaa2277631e24b3e5eeca00266cdab60",
-   "bytes": 5307105,
-   "downloaded_at": "2026-12-04T04:02:20"
+   "sha256": "476ce7bebb7f7fd74f65ac8d3bc4831f886e315a8be6e11d46da178fefc354b8",
+   "bytes": 5341215,
+   "downloaded_at": "2026-12-04T06:23:45"
   },
   {
    "category": "教職類",
@@ -897,7 +897,7 @@
    "id": "sird_university_actual_teaching_more_than_basic_teach_hours",
    "sha256": "bd30c596bf6064c6c95025e00085e10dc8c41cca8e6e1433f9775d9aec871516",
    "bytes": 293499,
-   "downloaded_at": "2026-12-04T04:02:23"
+   "downloaded_at": "2026-12-04T06:23:47"
   },
   {
    "category": "教職類",
@@ -908,9 +908,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9921-1.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E5%AF%A6%E9%9A%9B%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8%E4%BD%8E%E6%96%BC%E8%A6%8F%E5%AE%9A%E8%81%B7%E7%B4%9A%E4%B9%8B%E5%9F%BA%E6%9C%AC%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E7%B3%BB%28%E6%89%80%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdReduceTeachingHours/Index",
    "id": "sird_reduce_teaching_hours",
-   "sha256": "e91a6c373faf1421275c70d1d4010f00e242091e82a893787fea0902cea6e40b",
-   "bytes": 5784301,
-   "downloaded_at": "2026-12-04T04:02:25"
+   "sha256": "fa55b6d06ab01a112625fc42e5c6802cf066cee8ea7df58131d85a39c7b0dc63",
+   "bytes": 5798281,
+   "downloaded_at": "2026-12-04T06:23:50"
   },
   {
    "category": "教職類",
@@ -921,9 +921,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%95%9921-2.%E5%B0%88%E4%BB%BB%E6%95%99%E5%B8%AB%E5%AF%A6%E9%9A%9B%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8%E4%BD%8E%E6%96%BC%E8%A6%8F%E5%AE%9A%E8%81%B7%E7%B4%9A%E4%B9%8B%E5%9F%BA%E6%9C%AC%E6%8E%88%E8%AA%B2%E6%99%82%E6%95%B8%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%95%99%E8%81%B7%E9%A1%9E/SirdUniversityReduceTeachingHours/Index",
    "id": "sird_university_reduce_teaching_hours",
-   "sha256": "a9ca5a390cdadddf9fdc27f6bbcf16fb5828c42e22b7fc1998e611e3eddda577",
-   "bytes": 432460,
-   "downloaded_at": "2026-12-04T04:02:52"
+   "sha256": "5f5042416e41487afd6e5c37e3b340c080c0583f427ce2a9839830d71a28d313",
+   "bytes": 431620,
+   "downloaded_at": "2026-12-04T06:23:52"
   },
   {
    "category": "研究類",
@@ -936,7 +936,7 @@
    "id": "sird_industry_cooperative_research_project_ratio",
    "sha256": "29a1dc6870d26855f309871a60d41b3d94279bcaf9aac4004968cab4db4e4b4b",
    "bytes": 185524,
-   "downloaded_at": "2026-12-04T04:02:54"
+   "downloaded_at": "2026-12-04T06:23:56"
   },
   {
    "category": "研究類",
@@ -949,7 +949,7 @@
    "id": "sird_industry_cooperative_research_project",
    "sha256": "10efce0d93312eb05190e3fa22de05adabcdb43ec83944eaf5786f92feec9ee1",
    "bytes": 150505,
-   "downloaded_at": "2026-12-04T04:03:20"
+   "downloaded_at": "2026-12-04T06:23:58"
   },
   {
    "category": "研究類",
@@ -962,7 +962,7 @@
    "id": "sird_patent_and_authorized_count_ratio",
    "sha256": "d880a59fe5ce0f3bf6f46b4164235046119512965e452d03df1c4a856cb7047f",
    "bytes": 74302,
-   "downloaded_at": "2026-12-04T04:03:22"
+   "downloaded_at": "2026-12-04T06:24:00"
   },
   {
    "category": "研究類",
@@ -973,9 +973,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E7%A0%944.%E5%AD%B8%E6%A0%A1%E5%90%84%E7%A8%AE%E6%99%BA%E6%85%A7%E8%B2%A1%E7%94%A2%E6%AC%8A%E8%A1%8D%E7%94%9F%E9%81%8B%E7%94%A8%E7%B8%BD%E9%87%91%E9%A1%8D-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E7%A0%94%E7%A9%B6%E9%A1%9E/SirdIntellectualPropertyUse/Index",
    "id": "sird_intellectual_property_use",
-   "sha256": "1ab340326c485fe92562dd088b0411bf63777733aa75bfa2d2b9c39b38600e62",
-   "bytes": 64989,
-   "downloaded_at": "2026-12-04T04:03:24"
+   "sha256": "2440b94add421c54f25178a847838da8f9c76040d1b534fadfd4739bf7bd7714",
+   "bytes": 72817,
+   "downloaded_at": "2026-12-04T06:24:01"
   },
   {
    "category": "研究類",
@@ -988,7 +988,7 @@
    "id": "sird_regular_teacher_survey_project_funds",
    "sha256": "f5af557b4436ff5a8ec33b23387e293b6df530bbb3fc2ea5783c7af1fc969818",
    "bytes": 126496,
-   "downloaded_at": "2026-12-04T04:03:26"
+   "downloaded_at": "2026-12-04T06:24:03"
   },
   {
    "category": "研究類",
@@ -1001,7 +1001,7 @@
    "id": "sird_derivatives",
    "sha256": "14fc7e60e527500b60617b5c49cb67291ec2327c80c8ee64447313ee70582a58",
    "bytes": 47306,
-   "downloaded_at": "2026-12-04T04:03:52"
+   "downloaded_at": "2026-12-04T06:24:04"
   },
   {
    "category": "研究類",
@@ -1014,7 +1014,7 @@
    "id": "sird_spin_out_and_cooperative_employees",
    "sha256": "79e7f3f4febe6da0c0ecb83020cf312f3799d99a1e2ca755af4f0ec8ba36484c",
    "bytes": 44340,
-   "downloaded_at": "2026-12-04T04:04:17"
+   "downloaded_at": "2026-12-04T06:24:05"
   },
   {
    "category": "校務類",
@@ -1027,7 +1027,7 @@
    "id": "sird_school_fees_charges_standards",
    "sha256": "4e0abb1436c78998e783f811792d658baa60ca5c21d385c8cde70baad848fccb",
    "bytes": 3079589,
-   "downloaded_at": "2026-12-04T04:04:21"
+   "downloaded_at": "2026-12-04T06:24:08"
   },
   {
    "category": "校務類",
@@ -1040,7 +1040,7 @@
    "id": "sird_tuition_toll_college",
    "sha256": "d6c0cd7ef24d11f0a84d76ba1c84491001c44e6493f54da3cfae9066d151e6e4",
    "bytes": 83237,
-   "downloaded_at": "2026-12-04T04:04:23"
+   "downloaded_at": "2026-12-04T06:24:09"
   },
   {
    "category": "校務類",
@@ -1051,9 +1051,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A11-2.%E6%97%A5%E9%96%93%E5%AD%B8%E5%A3%AB%E7%8F%AD%E4%BB%A5%E4%B8%8B%E5%AD%B8%E8%B2%BB%E3%80%81%E9%9B%9C%E8%B2%BB%E6%94%B6%E8%B2%BB%E5%9F%BA%E6%BA%96-%E4%BB%A5%E3%80%8C%E5%AD%B8%E9%99%A2%E3%80%8D%E7%B5%B1%E8%A8%88%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%29.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdTuitionTollCollege_New/Index",
    "id": "sird_tuition_toll_college_new",
-   "sha256": "5bb9e58ec0c967f5d925f9aeeebd219a5c85e252f0fc5a1aaab9e464b6dc5baa",
-   "bytes": 68921,
-   "downloaded_at": "2026-12-04T04:04:25"
+   "sha256": "57287ce40472c472907020a480b81de0d0d1726bd7f411b7da108ee04356b101",
+   "bytes": 51904,
+   "downloaded_at": "2026-12-04T06:24:11"
   },
   {
    "category": "校務類",
@@ -1066,7 +1066,7 @@
    "id": "sird_required_elective_subject_earn",
    "sha256": "e88308db4e626f89130f32fc2228095118889f2fd760304cc0f788a27f62630d",
    "bytes": 6670432,
-   "downloaded_at": "2026-12-04T04:04:28"
+   "downloaded_at": "2026-12-04T06:24:14"
   },
   {
    "category": "校務類",
@@ -1077,9 +1077,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A13.%E6%97%A5%E9%96%93%E5%AD%B8%E5%A3%AB%E7%8F%AD%E4%BB%A5%E4%B8%8B%E7%95%A2%E6%A5%AD%E5%AD%B8%E5%88%86%E7%B5%90%E6%A7%8B-%E4%BB%A5%E3%80%8C%E7%B3%BB%28%E6%89%80%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdGraduateEarn/Index",
    "id": "sird_graduate_earn",
-   "sha256": "cbba670fb0673f9cc1226d183eae574029a02e466440577f9b61f6d00f2c9fcf",
+   "sha256": "249a7e05b527beac91ac5c46d5a78503ad65e46c86951b72be48f9a2318e0922",
    "bytes": 3645124,
-   "downloaded_at": "2026-12-04T04:04:30"
+   "downloaded_at": "2026-12-04T06:24:18"
   },
   {
    "category": "校務類",
@@ -1090,9 +1090,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A14.%E6%97%A5%E9%96%93%E5%AD%B8%E5%A3%AB%E7%8F%AD%E4%BB%A5%E4%B8%8B%E5%AD%B8%E6%A0%A1%E8%AA%B2%E7%A8%8B%E6%8E%88%E8%AA%B2%E4%BA%BA%E6%95%B8%E5%8F%8A%E5%85%B6%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%28%E5%90%AB%E5%AD%B8%E5%88%B6%E7%8F%AD%E5%88%A5%29%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdCoursesAndRatio/Index",
    "id": "sird_courses_and_ratio",
-   "sha256": "c5c4abb3c9a1419eb9e53b99a0a9fc0d5006b57c2c81bd9a4159e3ef98b019a0",
-   "bytes": 1251160,
-   "downloaded_at": "2026-12-04T04:04:33"
+   "sha256": "58e0f4d3994c4ac89c2ea462f9169518188b534420105eea94fa9e89efe93608",
+   "bytes": 1091647,
+   "downloaded_at": "2026-12-04T06:24:21"
   },
   {
    "category": "校務類",
@@ -1103,9 +1103,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A15.%E5%9C%96%E6%9B%B8%E9%A4%A8%E7%B5%B1%E8%A8%88-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/StatLibary/Index",
    "id": "stat_libary",
-   "sha256": "56e75075b74830c33e36d090ea6ef29537b3563890ed20424b1e5a6bbcd82b20",
-   "bytes": 248944,
-   "downloaded_at": "2026-12-04T04:04:35"
+   "sha256": "f5f4b48ccf57e474910a2dec2cbdbc3e99c62462310a40715666a201ef8361ef",
+   "bytes": 222771,
+   "downloaded_at": "2026-12-04T06:24:22"
   },
   {
    "category": "校務類",
@@ -1116,9 +1116,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A16.%E8%BF%913%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AD%B8%E6%A0%A1%E8%B3%BC%E8%B2%B7%E5%9C%96%E6%9B%B8%E8%B3%87%E6%96%99%E8%B2%BB%E5%8F%8A%E5%85%B6%E6%AF%8F%E7%94%9F%E5%B9%B3%E5%9D%87%E7%B6%93%E8%B2%BB-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/StatLibaryBookInforMationFunding/Index",
    "id": "stat_libary_book_infor_mation_funding",
-   "sha256": "8106884283ede0f4bc2569c1bb7fa5f8ad9d7b70f0a8d2c27d64be9871d674d1",
-   "bytes": 19691,
-   "downloaded_at": "2026-12-04T04:04:36"
+   "sha256": "bf1e8aa61e8c53dd2ad6bc51211b8bdcb2e01f0835e6e07a122b824ea63c0dd3",
+   "bytes": 17735,
+   "downloaded_at": "2026-12-04T06:24:24"
   },
   {
    "category": "校務類",
@@ -1131,7 +1131,7 @@
    "id": "stat_school_buildings_and_area",
    "sha256": "0b3de5c107ebe521e4516f859194ac6fce634f2e558a18bf5245afad76e29ec0",
    "bytes": 248692,
-   "downloaded_at": "2026-12-04T04:04:37"
+   "downloaded_at": "2026-12-04T06:24:26"
   },
   {
    "category": "校務類",
@@ -1144,7 +1144,7 @@
    "id": "stat_student_dormitory",
    "sha256": "ba5eb2ce23b1b5c4c718191f0e3e2895a822b8e1b010765ea0171a382c410043",
    "bytes": 174741,
-   "downloaded_at": "2026-12-04T04:05:03"
+   "downloaded_at": "2026-12-04T06:24:28"
   },
   {
    "category": "校務類",
@@ -1155,9 +1155,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A19.%E6%8F%90%E4%BE%9B%E4%B8%80%E5%B9%B4%E7%B4%9A%E5%AD%B8%E7%94%9F%E4%BD%8F%E5%AE%BF%E4%BA%BA%E6%95%B8%E5%8F%8A%E5%85%B6%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/StatAccommodationStatus/Index",
    "id": "stat_accommodation_status",
-   "sha256": "7f6b6bfcb31de5e01f80687c628443e26574f96ace40892b46080ac8ae2eaeb2",
-   "bytes": 161808,
-   "downloaded_at": "2026-12-04T04:05:30"
+   "sha256": "943c22e345250171bfcc9c7c52815cc6018d89fae2be837e63e5e70cb161c594",
+   "bytes": 161538,
+   "downloaded_at": "2026-12-04T06:24:29"
   },
   {
    "category": "校務類",
@@ -1168,9 +1168,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A110.%E7%8D%B2%E5%BC%B1%E5%8B%A2%E5%AD%B8%E7%94%9F%E5%8A%A9%E5%AD%B8%E8%A8%88%E7%95%AB%E8%A3%9C%E5%8A%A9%E4%B9%8B%E5%8F%97%E6%83%A0%E5%AD%B8%E7%94%9F%E4%BA%BA%E6%95%B8%E5%8F%8A%E5%85%B6%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdAssistancesForStudent/Index",
    "id": "sird_assistances_for_student",
-   "sha256": "4ac74a92c105e1f6c86a185c099da362feed3034008703b7b3d26851e73aa0b3",
-   "bytes": 129335,
-   "downloaded_at": "2026-12-04T04:05:33"
+   "sha256": "f3633b0a60562e722a13ce89a2dd3fba8a65f4bb079205615a1c5d30ee5f8519",
+   "bytes": 117860,
+   "downloaded_at": "2026-12-04T06:24:31"
   },
   {
    "category": "校務類",
@@ -1181,9 +1181,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A111.%E5%AD%B8%E6%A0%A1%E4%BB%A5%E3%80%8C%E8%87%AA%E7%B1%8C%E7%B6%93%E8%B2%BB%E3%80%8D%E6%8F%90%E4%BE%9B%E5%AD%B8%E7%94%9F%E4%B9%8B%E5%8A%A9%E5%AD%B8%E9%87%91%E9%A1%8D-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdAssistancesForStudentResource/Index",
    "id": "sird_assistances_for_student_resource",
-   "sha256": "51b930b2d6b195c1b6ff347d67fbe82c0ddbc6ec80a720cded4678b448d128ea",
-   "bytes": 140820,
-   "downloaded_at": "2026-12-04T04:05:36"
+   "sha256": "76b5e344589001ad3e2b2d04da7ef3268ceb52ccb96414cebf27b4dcbaef35cf",
+   "bytes": 141090,
+   "downloaded_at": "2026-12-04T06:24:33"
   },
   {
    "category": "校務類",
@@ -1194,9 +1194,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A112.%E5%AD%B8%E9%9B%9C%E8%B2%BB%E6%B8%9B%E5%85%8D%E4%BA%BA%E6%95%B8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/MoeTuitionsFeesWavier/Index",
    "id": "moe_tuitions_fees_wavier",
-   "sha256": "e8c044b3e10c6ee908aab4208af672c2015c68568ad5b9c70d87cb1b9da7daee",
-   "bytes": 212497,
-   "downloaded_at": "2026-12-04T04:05:38"
+   "sha256": "15d7bf61277bbe260217b8c312d704b7b18e0b17a842df1a33a3d5e3bf8ab2eb",
+   "bytes": 237463,
+   "downloaded_at": "2026-12-04T06:24:35"
   },
   {
    "category": "校務類",
@@ -1207,9 +1207,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A113.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E6%B3%95%E4%BA%BA%E8%91%A3%E4%BA%8B%E3%80%81%E7%9B%A3%E5%AF%9F%E4%BA%BA%E5%90%8D%E5%96%AE%E5%8F%8A%E5%85%B6%E4%BB%BB%E6%9C%9F%E8%B3%87%E8%A8%8A-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdDirectorAndSupervisorList/Index",
    "id": "sird_director_and_supervisor_list",
-   "sha256": "5dbe4e4fb95a4c75645ff651002e9b51554418e09ade3fac2261a3a5067f17d1",
-   "bytes": 1451389,
-   "downloaded_at": "2026-12-04T04:05:41"
+   "sha256": "68e990404e8d7a6eea1f4f9b738e18c2bf8343ea2dd19c86cd9f0b801985cd73",
+   "bytes": 1350206,
+   "downloaded_at": "2026-12-04T06:24:37"
   },
   {
    "category": "校務類",
@@ -1220,9 +1220,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A114.%E5%AD%B8%E6%A0%A1%E8%AA%B2%E7%A8%8B%E3%80%81%E6%8E%A1%E8%B3%BC%E5%8F%8A%E6%A0%A1%E5%8B%99%E8%B3%87%E8%A8%8A%E5%85%AC%E9%96%8B%E7%B6%B2%E5%9D%80-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdIRWebsiteList/Index",
    "id": "sird_irwebsite_list",
-   "sha256": "647167bc75bebb3628ece07f563368f2883afe66b3c55203478c058aa2ecfa21",
-   "bytes": 29581,
-   "downloaded_at": "2026-12-04T04:05:43"
+   "sha256": "d66e7060dfda76b65212a82d9e31296e20d7d398cfc7c20d41718bb27a152c51",
+   "bytes": 29983,
+   "downloaded_at": "2026-12-04T06:24:38"
   },
   {
    "category": "校務類",
@@ -1235,7 +1235,7 @@
    "id": "sird_school_establish_foreighn_language_teaching",
    "sha256": "23b541343d9ae0b652016116346e1e2c2a77f59432f189e076479bedb98aa1a6",
    "bytes": 339758,
-   "downloaded_at": "2026-12-04T04:05:45"
+   "downloaded_at": "2026-12-04T06:24:40"
   },
   {
    "category": "校務類",
@@ -1248,7 +1248,7 @@
    "id": "sird_member_of_the_board_relatives_by_blood",
    "sha256": "bd64ab00af3959e88372be2e7b379f43fec75e5ceff060b41114ae4ba8c0b960",
    "bytes": 16307,
-   "downloaded_at": "2026-12-04T04:05:47"
+   "downloaded_at": "2026-12-04T06:24:41"
   },
   {
    "category": "校務類",
@@ -1259,9 +1259,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E6%A0%A117.%E5%AD%B8%E6%A0%A1%E8%AA%B2%E7%A8%8B%E6%95%B8%E7%94%B1%E5%B0%88%E5%85%BC%E4%BB%BB%E6%95%99%E5%B8%AB%E6%8E%88%E8%AA%B2%E6%95%B8%E5%8F%8A%E5%85%B6%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E9%A1%9E/SirdRegularAdjunctTeacherRatio/Index",
    "id": "sird_regular_adjunct_teacher_ratio",
-   "sha256": "8659bae4ffd07c911f464ca20f79671eb639b0baa531f9ea92cfe18045aabd65",
-   "bytes": 65084,
-   "downloaded_at": "2026-12-04T04:05:48"
+   "sha256": "dec042f061a58987afb6a31aeae4976519bd1fbb58f9767c2bb49e669b78b686",
+   "bytes": 64832,
+   "downloaded_at": "2026-12-04T06:24:43"
   },
   {
    "category": "財務類",
@@ -1274,7 +1274,7 @@
    "id": "accounting_private_cash_flows_statement",
    "sha256": "33d39240f0fd45b920b06bf9c3a5d2a4b049db02dfd02a985c32c1c138254620",
    "bytes": 94186,
-   "downloaded_at": "2026-12-04T04:06:14"
+   "downloaded_at": "2026-12-04T06:24:44"
   },
   {
    "category": "財務類",
@@ -1285,9 +1285,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-2.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E5%AD%B8%E9%9B%9C%E8%B2%BB%E6%94%B6%E5%85%A5%E5%8D%A0%E7%B8%BD%E6%94%B6%E5%85%A5%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateTuitionsFeesIncome/Index",
    "id": "accounting_private_tuitions_fees_income",
-   "sha256": "4053bba854bad491a9f4b410e31a64a60ed2c0ebf988e0afdb9156f5f05107d5",
-   "bytes": 83025,
-   "downloaded_at": "2026-12-04T04:06:16"
+   "sha256": "7fc63f4e42ee6369b7084b30f4a665fb4eb43fd6bb866a2365b1b3c5e34a475e",
+   "bytes": 115524,
+   "downloaded_at": "2026-12-04T06:24:46"
   },
   {
    "category": "財務類",
@@ -1298,9 +1298,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-3.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E8%B2%A0%E5%82%B5%E5%8D%A0%E7%B8%BD%E8%B3%87%E7%94%A2%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateBalanceSheet/Index",
    "id": "accounting_private_balance_sheet",
-   "sha256": "18506011ee537619bd37aa855c1d35eb7c3e921a281919267c4c50604f17ed11",
-   "bytes": 82602,
-   "downloaded_at": "2026-12-04T04:06:41"
+   "sha256": "be89bc05c4cf7219019a6c82c13994af88e455f3e10bd28e1c3b109901c7af1f",
+   "bytes": 115255,
+   "downloaded_at": "2026-12-04T06:24:48"
   },
   {
    "category": "財務類",
@@ -1311,9 +1311,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-4.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E5%85%AC%E5%91%8A%E7%B6%B2%E5%9D%80.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateFinanceUrl/Index",
    "id": "accounting_private_finance_url",
-   "sha256": "1fe3f996a5d3329e2bc2185007725cda2e8b8f3ecdd1ea61b6df49f16d8e8dd4",
-   "bytes": 11500,
-   "downloaded_at": "2026-12-04T04:06:42"
+   "sha256": "3902730995aa2ec9e816e7a918c27a5624848e4db6673392a06d79ff95ec8890",
+   "bytes": 16338,
+   "downloaded_at": "2026-12-04T06:24:49"
   },
   {
    "category": "財務類",
@@ -1326,7 +1326,7 @@
    "id": "accounting_private_income",
    "sha256": "4f2f9f5e6e87d83b0b6f560c441c22f5ca9ec57693a5d475e7ef17fd63897780",
    "bytes": 147691,
-   "downloaded_at": "2026-12-04T04:06:45"
+   "downloaded_at": "2026-12-04T06:24:51"
   },
   {
    "category": "財務類",
@@ -1337,9 +1337,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-7.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E5%90%84%E9%A0%85%E7%B6%93%E5%B8%B8%E6%94%AF%E5%87%BA%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateCurrentExpenditure/Index",
    "id": "accounting_private_current_expenditure",
-   "sha256": "8a351083dc68c6536728d1df3695013c49584acd1b5c06988b7d6ee50fb9b363",
-   "bytes": 186153,
-   "downloaded_at": "2026-12-04T04:06:46"
+   "sha256": "4d797e1e1a04a59a02d0e3941d695de44b4185f92753e53e61cf45425377c3e7",
+   "bytes": 166613,
+   "downloaded_at": "2026-12-04T06:24:53"
   },
   {
    "category": "財務類",
@@ -1350,9 +1350,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-8.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E5%90%84%E9%A0%85%E8%B3%87%E6%9C%AC%E6%94%AF%E5%87%BA%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateCapitalExpenditures/Index",
    "id": "accounting_private_capital_expenditures",
-   "sha256": "6255175b8dc380a2d7600daee1b44a79b1f87c09fbe1a373810418a7e5f9ecdb",
-   "bytes": 107612,
-   "downloaded_at": "2026-12-04T04:06:51"
+   "sha256": "13ac30ce7058afc94eb557eb6b703e172ba5d9c46182c968f20c66e0e233b1ee",
+   "bytes": 96241,
+   "downloaded_at": "2026-12-04T06:24:55"
   },
   {
    "category": "財務類",
@@ -1363,9 +1363,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-9.%E6%9F%A5%E6%A0%B8%E7%A7%81%E7%AB%8B%E5%90%84%E6%A0%A1%E8%B2%A1%E5%8B%99%E7%8B%80%E6%B3%81%E7%B5%90%E6%9E%9C%E5%8F%8A%E8%BF%BD%E8%B9%A4%E8%BE%A6%E7%90%86%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateFinancialStatusFollowUp/Index",
    "id": "accounting_private_financial_status_follow_up",
-   "sha256": "de0ea9b7a5b13f750ae3219c5e2cf4e43ebd1ce827ca6ed7de696516ee2ba685",
-   "bytes": 67955,
-   "downloaded_at": "2026-12-04T04:06:53"
+   "sha256": "5c7f4326e3dcc5ea56676ac4e77d74273d8a6bc1f5b6becc8002e4f4991d798e",
+   "bytes": 30662,
+   "downloaded_at": "2026-12-04T06:24:56"
   },
   {
    "category": "財務類",
@@ -1376,9 +1376,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A12-10.%E7%A7%81%E7%AB%8B%E5%AD%B8%E6%A0%A1%E6%94%B6%E6%94%AF%E9%A4%98%E7%B5%80%E6%83%85%E5%BD%A2%E8%A1%A8-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPrivateBalanceOfPayments/Index",
    "id": "accounting_private_balance_of_payments",
-   "sha256": "1b456d9bb0593947106defe5e8aec3211520ea1a822e76ea5f9d86e443461a97",
-   "bytes": 93752,
-   "downloaded_at": "2026-12-04T04:06:55"
+   "sha256": "458520ef7bb9f91dc9d698c78e0356e601d993b7fa7f94e873feb5ca35af1707",
+   "bytes": 83698,
+   "downloaded_at": "2026-12-04T06:24:58"
   },
   {
    "category": "財務類",
@@ -1391,7 +1391,7 @@
    "id": "accounting_private_finance_ratio_and_monitoring_indicator",
    "sha256": "22f1831237438f8a562d3e3e65bec2f17688820308aad6f89d5b471d6fd2545a",
    "bytes": 76339,
-   "downloaded_at": "2026-12-04T04:07:21"
+   "downloaded_at": "2026-12-04T06:24:59"
   },
   {
    "category": "財務類",
@@ -1402,9 +1402,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A11-1.%E5%9C%8B%E7%AB%8B%E5%AD%B8%E6%A0%A1%E5%8F%AF%E7%94%A8%E8%B3%87%E9%87%91%E3%80%81%E6%9C%AC%E5%B9%B4%E5%BA%A6%E7%8F%BE%E9%87%91%E5%A2%9E%E6%B8%9B%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingCashFlowsStatement/Index",
    "id": "accounting_cash_flows_statement",
-   "sha256": "42081693b83fb0d0ad6f330ff697dfe8dfd1194c3f508da230b63fcb5d5881cc",
-   "bytes": 39252,
-   "downloaded_at": "2026-12-04T04:07:24"
+   "sha256": "8d9472ee5070e206d88458491e9e420d9b5c3f273182cdcc04d71ae774d1068f",
+   "bytes": 132735,
+   "downloaded_at": "2026-12-04T06:25:01"
   },
   {
    "category": "財務類",
@@ -1415,9 +1415,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A11-2.%E5%9C%8B%E7%AB%8B%E5%AD%B8%E6%A0%A1%E5%AD%B8%E9%9B%9C%E8%B2%BB%E6%94%B6%E5%85%A5%E5%8D%A0%E7%B8%BD%E6%94%B6%E5%85%A5%E6%AF%94%E7%8E%87-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingTuitionsFeesIncome/Index",
    "id": "accounting_tuitions_fees_income",
-   "sha256": "5af399411509c0ddaf13cb7bd0117f7d0b63485da4a0aa321cc6ea5ecfa04715",
-   "bytes": 32918,
-   "downloaded_at": "2026-12-04T04:07:26"
+   "sha256": "b2492c4b2b17895d7276f1ba79d4ac25333491a84886d1fd39500a025542a168",
+   "bytes": 115521,
+   "downloaded_at": "2026-12-04T06:25:03"
   },
   {
    "category": "財務類",
@@ -1430,7 +1430,7 @@
    "id": "accounting_balance_sheet",
    "sha256": "3f914ef9493d8f882c7c630ecbd85958e864cb32474862907c04097ae58b7b3e",
    "bytes": 31401,
-   "downloaded_at": "2026-12-04T04:07:27"
+   "downloaded_at": "2026-12-04T06:25:04"
   },
   {
    "category": "財務類",
@@ -1441,9 +1441,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A11-4.%E5%9C%8B%E7%AB%8B%E5%AD%B8%E6%A0%A1%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E5%85%AC%E5%91%8A%E7%B6%B2%E5%9D%80.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingFinanceUrl/Index",
    "id": "accounting_finance_url",
-   "sha256": "0b6a480f84d06253b54a838c56c2417b21df520c8ca43aafcace9a892c4e53c1",
-   "bytes": 4807,
-   "downloaded_at": "2026-12-04T04:07:29"
+   "sha256": "3902730995aa2ec9e816e7a918c27a5624848e4db6673392a06d79ff95ec8890",
+   "bytes": 16338,
+   "downloaded_at": "2026-12-04T06:25:05"
   },
   {
    "category": "財務類",
@@ -1456,7 +1456,7 @@
    "id": "accounting_public_finance_ratio",
    "sha256": "1fa4929e859a778a4e77262bc5f770dbe7f0c923065d446fc86f225748c302bd",
    "bytes": 29579,
-   "downloaded_at": "2026-12-04T04:08:05"
+   "downloaded_at": "2026-12-04T06:25:07"
   },
   {
    "category": "財務類",
@@ -1467,9 +1467,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%B2%A11-6.%E6%9F%A5%E6%A0%B8%E5%9C%8B%E7%AB%8B%E5%90%84%E6%A0%A1%E8%B2%A1%E5%8B%99%E7%8B%80%E6%B3%81%E7%B5%90%E6%9E%9C%E5%8F%8A%E8%BF%BD%E8%B9%A4%E8%BE%A6%E7%90%86%E6%83%85%E5%BD%A2-%E4%BB%A5%E3%80%8C%E6%A0%A1%E3%80%8D%E7%B5%B1%E8%A8%88.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E8%B2%A1%E5%8B%99%E9%A1%9E/AccountingPublicFinancialStatusFollowUp/Index",
    "id": "accounting_public_financial_status_follow_up",
-   "sha256": "eb4727c724458cf886b8f3f39a6bd18d3231ebd60c39b902bffa5761566af3bc",
-   "bytes": 9310,
-   "downloaded_at": "2026-12-04T04:08:06"
+   "sha256": "746c6b0d403091a4cd960735a3172c9111ca7b46cf4922547b52e36bac1fbdaf",
+   "bytes": 3553,
+   "downloaded_at": "2026-12-04T06:25:08"
   },
   {
    "category": "校務評鑑",
@@ -1482,7 +1482,7 @@
    "id": "institutional_evaluation_cycle_tech1",
    "sha256": "f0b27bdf6e2c307014b3cad4083f8b97f09a9702ae12bbe17b90db8a8f211fea",
    "bytes": 8163,
-   "downloaded_at": "2026-12-04T04:08:07"
+   "downloaded_at": "2026-12-04T06:25:09"
   },
   {
    "category": "校務評鑑",
@@ -1495,7 +1495,7 @@
    "id": "institutional_evaluation_cycle_tech2",
    "sha256": "d3f62f0e595398c355fa1d036475eb5560143459f5385d6bca63f68c66b332a9",
    "bytes": 6508,
-   "downloaded_at": "2026-12-04T04:08:33"
+   "downloaded_at": "2026-12-04T06:25:10"
   },
   {
    "category": "校務評鑑",
@@ -1508,7 +1508,7 @@
    "id": "institutional_evaluation_cycle1",
    "sha256": "5898e39605ab59aae63095bd5a9e105443d40d36ac75804c9793318d5dfbb1a8",
    "bytes": 6794,
-   "downloaded_at": "2026-12-04T04:09:02"
+   "downloaded_at": "2026-12-04T06:25:11"
   },
   {
    "category": "校務評鑑",
@@ -1521,7 +1521,7 @@
    "id": "institutional_evaluation_cycle2",
    "sha256": "f141d7ae7320afcc28797f3c0bc3987dd615a1e8b5f28f2c6e5fe24492162f29",
    "bytes": 6201,
-   "downloaded_at": "2026-12-04T04:09:27"
+   "downloaded_at": "2026-12-04T06:25:12"
   },
   {
    "category": "校務評鑑",
@@ -1532,9 +1532,9 @@
    "csv_url": "https://udb.moe.edu.tw/download/udata/static_file/114/%E8%A9%951-3.%E5%A4%A7%E5%AD%B8%E6%A0%A1%E9%99%A2%E6%A0%A1%E5%8B%99%E8%A9%95%E9%91%91%E7%AC%AC%E4%B8%89%E9%80%B1%E6%9C%9F%28112%E8%87%B3114%E5%B9%B4%29%E8%A9%95%E9%91%91%E8%AA%8D%E5%8F%AF%E7%B5%90%E6%9E%9C.csv",
    "detail_url": "https://udb.moe.edu.tw/udata/DetailReportList/%E6%A0%A1%E5%8B%99%E8%A9%95%E9%91%91/InstitutionalEvaluationCycle3/Index",
    "id": "institutional_evaluation_cycle3",
-   "sha256": "efd702b24f589f168be63390bb5894bbd3bee72b215753b1fecc75894076a4fa",
-   "bytes": 5497,
-   "downloaded_at": "2026-12-04T04:09:52"
+   "sha256": "e49ee4ead73344bd130d71a6a5f02fdafb4a3ea927918c7c6ee316d5af96d401",
+   "bytes": 5517,
+   "downloaded_at": "2026-12-04T06:25:14"
   }
  ]
 }
