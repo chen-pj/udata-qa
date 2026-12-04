@@ -1,0 +1,6 @@
+data/raw/*.csv
+data/raw/*.part
+web/_test_lib/
+web/data
+__pycache__/
+.DS_Store

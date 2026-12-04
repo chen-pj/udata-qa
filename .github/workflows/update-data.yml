@@ -1,0 +1,52 @@
+# 每月自動下載教育部校務資訊公開平台全部報表，整理後提交並重新發布網站
+name: 更新資料
+
+on:
+  schedule:
+    - cron: "17 18 5 * *"   # 每月 6 日台灣時間 02:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas pyarrow
+      - name: 下載全部報表
+        run: python -I tools/fetch_all.py
+      - name: 整理成資料庫
+        run: python -I tools/build_db.py
+      - name: 提交變更
+        id: commit
+        run: |
+          git add data/catalog.json data/schools.json data/tables data/raw/manifest.json
+          if git diff --cached --quiet -- data/tables; then
+            echo "資料沒有變動"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+            git commit -m "資料更新 $(date -u +%Y-%m-%d)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校務公開資料 AI 問答</title>
+<style>
+:root{
+  --ink:#1c2733; --sub:#5b6773; --line:#dfe3e8; --bg:#f6f7f9; --card:#fff;
+  --navy:#1f3a5f; --teal:#0f766e; --amber:#c2410c; --teal-bg:#e6f3f1; --amber-bg:#fdf0e8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal)}
+header{background:var(--navy);color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.02em}
+.top .meta{font-size:13px;opacity:.8}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button{background:transparent;border:0;color:#fff;opacity:.75;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:15px}
+nav button[aria-selected=true]{opacity:1;background:rgba(255,255,255,.14)}
+main.wrap{padding:24px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.ask{display:flex;gap:10px}
+.ask textarea{flex:1;resize:vertical;min-height:56px;max-height:200px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.ask textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+.btn{border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:600;font-size:15px}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.small{padding:5px 12px;font-size:14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--teal-bg);color:var(--teal);border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.chip:hover{filter:brightness(.96)}
+.keybar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-bottom:14px}
+.keybar .dot{width:9px;height:9px;border-radius:50%;background:#c3c9cf}
+.keybar .dot.on{background:var(--teal)}
+.keybar select{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+dialog{border:0;border-radius:12px;padding:24px;max-width:460px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,30,40,.45)}
+dialog h2{margin:0 0 6px;font-size:19px}
+dialog p{margin:6px 0 14px;color:var(--sub);font-size:14px}
+dialog label{display:block;font-size:14px;margin:12px 0 4px;font-weight:600}
+dialog input[type=password],dialog input[type=text]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px}
+.tabs2{display:flex;gap:6px;margin-bottom:6px}
+.tabs2 button{flex:1;padding:8px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+.tabs2 button[aria-selected=true]{border-color:var(--teal);color:var(--teal);background:var(--teal-bg);font-weight:600}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.err{color:#b42318;font-size:14px;min-height:1.2em;margin-top:8px}
+#thread{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+.turn .q{font-weight:700;font-size:17px;margin:0 0 10px;color:var(--navy)}
+.turn .q::before{content:"問";display:inline-block;background:var(--navy);color:#fff;font-size:12px;border-radius:5px;padding:1px 7px;margin-right:8px;vertical-align:2px}
+.steps{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.steps .s::before{content:"○ ";color:#aab}
+.steps .s.done::before{content:"● ";color:var(--teal)}
+.steps .s.fail::before{content:"● ";color:#b42318}
+.answer{font-size:16px}
+.answer p{margin:0 0 10px}
+.src{font-size:13px;color:var(--sub);margin-top:6px}
+.chartbox{position:relative;height:380px;margin:16px 0 6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;color:var(--sub)}
+.sql{width:100%;min-height:120px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;background:#fbfbfc}
+.tbl{overflow:auto;max-height:420px;margin-top:12px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f1f3f5;position:sticky;top:0;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--amber-bg)}
+.note{font-size:13px;color:var(--sub);background:#f8f9fa;border-left:3px solid var(--amber);padding:8px 12px;border-radius:0 6px 6px 0;margin-top:12px}
+.empty{color:var(--sub);text-align:center;padding:30px 0}
+/* 資料目錄 */
+.cat-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.cat-top input{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--line);border-radius:8px}
+.catgrid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+.catgrid>.card{min-width:0}
+.catlist{max-height:72vh;overflow:auto;padding:6px}
+.catlist h3{font-size:13px;color:var(--sub);margin:14px 8px 4px;font-weight:600}
+.catlist button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1.45}
+.catlist button:hover{background:#f1f3f5}
+.catlist button[aria-current=true]{background:var(--teal-bg);color:var(--teal)}
+.catlist .code{font-weight:700;margin-right:4px}
+.tag{display:inline-block;font-size:12px;border-radius:5px;padding:1px 8px;background:#eef1f4;color:var(--sub);margin-right:6px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cols span{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.cols span.num{border-color:#b6dbd5;color:var(--teal)}
+footer{font-size:13px;color:var(--sub);text-align:center;padding:24px 0 40px}
+@media (max-width:760px){.catgrid{grid-template-columns:1fr}.ask{flex-direction:column}.chartbox{height:300px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <h1>校務公開資料 AI 問答</h1>
+  <span class="meta" id="meta">載入中…</span>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="qa">問答</button>
+    <button role="tab" aria-selected="false" data-tab="catalog">資料目錄</button>
+    <button role="tab" aria-selected="false" data-tab="about">說明</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="tab-qa">
+  <div class="card">
+    <div class="keybar">
+      <span class="dot" id="keyDot"></span><span id="keyText">尚未設定學校 AI 金鑰</span>
+      <button class="btn ghost small" id="keyBtn">設定</button>
+      <span style="margin-left:auto">模型</span><select id="model" disabled><option>—</option></select>
+    </div>
+    <div class="ask">
+      <textarea id="q" placeholder="例如：東海大學社會工作學系近四年在學學生數，和其他私立大學同類學系比較" rows="2"></textarea>
+      <button class="btn primary" id="go">提問</button>
+    </div>
+    <div class="chips" id="examples"></div>
+  </div>
+  <div id="thread"></div>
+</section>
+
+<section id="tab-catalog" hidden>
+  <div class="cat-top">
+    <input id="catSearch" placeholder="搜尋報表名稱或欄位，例如：註冊率、生師比、休學">
+    <span class="meta" id="catCount" style="color:var(--sub);font-size:14px"></span>
+  </div>
+  <div class="catgrid">
+    <div class="card catlist" id="catList"></div>
+    <div class="card" id="catDetail"><div class="empty">從左邊選一張報表，查看欄位與前 100 筆資料</div></div>
+  </div>
+</section>
+
+<section id="tab-about" hidden>
+  <div class="card answer">
+    <p><b>資料來源</b>：教育部「<a href="https://udb.moe.edu.tw/udata/ReportCategories" target="_blank" rel="noopener">大學校院校務資訊公開平台</a>」全部公開報表（學生、教職、研究、校務、財務、校務評鑑），每月自動檢查一次，有更新才重新整理。最近一次資料更新日期顯示在頁面上方。</p>
+    <p><b>運作方式</b>：你的問題會送到學校 LLM API（api.ithu.tw），由 AI 判斷要查哪幾張報表並寫出查詢語法；查詢在你自己的瀏覽器裡執行，再由 AI 根據查詢結果說明。每個回答都附上實際執行的查詢語法與原始數字，可以自行核對或修改後重新執行。</p>
+    <p><b>金鑰</b>：使用 AI 問答需要學校 LLM API 金鑰（向圖資處申請），或向校務研究組索取團隊密碼。金鑰只存在你的瀏覽器，不會上傳到任何其他地方。「資料目錄」不需要金鑰。</p>
+    <p><b>解讀時請注意</b>：AI 可能選錯報表或寫錯條件，重要數字請以表格與教育部平台為準。各校系所名稱不一定一致，跨校比較同一學系時請確認表格中的系所名稱。人次類指標同一人可能重複計算。</p>
+    <p>東海大學永續發展暨校務研究處 校務研究組</p>
+  </div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<dialog id="keyDlg">
+  <h2>設定學校 AI</h2>
+  <p>二擇一：輸入團隊密碼，或貼上自己的學校 LLM API 金鑰。</p>
+  <div class="tabs2" id="keyMode">
+    <button type="button" data-m="pw" aria-selected="true">團隊密碼</button>
+    <button type="button" data-m="key" aria-selected="false">自己的金鑰</button>
+  </div>
+  <div id="modePw">
+    <label for="pw">團隊密碼</label>
+    <input id="pw" type="password" autocomplete="current-password">
+  </div>
+  <div id="modeKey" hidden>
+    <label for="apikey">學校 LLM API 金鑰（sk- 開頭）</label>
+    <input id="apikey" type="password" autocomplete="off" spellcheck="false">
+  </div>
+  <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="remember"> 在這台電腦記住（公用電腦請勿勾選）</label>
+  <div class="err" id="keyErr"></div>
+  <div class="row">
+    <button class="btn ghost" id="keyForget" type="button">清除</button>
+    <button class="btn ghost" id="keyCancel" type="button">取消</button>
+    <button class="btn primary" id="keyOk" type="button">確定</button>
+  </div>
+</dialog>
+
+<script type="module">
+/* ---------------------------------------------------------------- 設定 */
+const AI_API = 'https://api.ithu.tw/v1';
+const PREFERRED_MODELS = ['vibe'];          // 預設模型（依序找第一個存在的）
+const THU = {code: '1001', name: '東海大學'};
+const MAX_ROWS = 500;
+const YEAR_COL = /年度$/;   // 年度欄不加千分位
+const TEST = new URLSearchParams(location.search).has('test');   // 本機測試用，載入本機函式庫
+const DUCK_VER = '1.29.0';
+const EXAMPLES = [
+  '東海大學近四年日間學士班新生註冊率，和中部私立大學比較',
+  '全國一般大學的生師比排名，東海排第幾？',
+  '社會工作學系在各校的在學學生數（最新學年度）',
+  '東海大學休學人數最多的 10 個學系',
+  '私立大學學雜費收入占總收入比率的分布，東海在哪個位置？',
+  '各校專任教師數與學術研究計畫經費的相關性',
+];
+
+/* ---------------------------------------------------------------- 小工具 */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try{ return sessionStorage.getItem(k) ?? localStorage.getItem(k); }catch(_){ return null; } },
+  set(k, v, persist){ try{ sessionStorage.setItem(k, v); if(persist) localStorage.setItem(k, v); else localStorage.removeItem(k); }catch(_){} },
+  del(k){ try{ sessionStorage.removeItem(k); localStorage.removeItem(k); }catch(_){} },
+};
+const fmt = v => {
+  if (v === null || v === undefined || (typeof v === 'number' && isNaN(v))) return '—';
+  if (typeof v === 'number') return v.toLocaleString('zh-TW', {maximumFractionDigits: 2});
+  return String(v);
+};
+
+let CATALOG = null, BYID = {}, SCHOOLS = [], db = null, conn = null, loaded = new Set();
+let apiKey = null, model = null, history = [], busy = false;
+
+/* ---------------------------------------------------------------- 分頁 */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  for (const t of ['qa', 'catalog', 'about']) $('tab-' + t).hidden = t !== b.dataset.tab;
+  if (b.dataset.tab === 'catalog') renderCatList();
+});
+
+/* ---------------------------------------------------------------- 資料庫 */
+function loadChartJs(){
+  return new Promise(ok => {
+    const sc = document.createElement('script');
+    sc.src = TEST ? './_test_lib/chart.umd.min.js' : 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+    sc.onload = ok; sc.onerror = ok;   // 圖表載入失敗時仍可顯示表格
+    document.head.append(sc);
+  });
+}
+async function initDB(){
+  let duckdb, bundle;
+  if (TEST){
+    duckdb = await import('./_test_lib/duckdb.mjs');
+    const B = new URL('./_test_lib/', location.href).href;
+    bundle = await duckdb.selectBundle({
+      mvp: {mainModule: B + 'duckdb-mvp.wasm', mainWorker: B + 'duckdb-browser-mvp.worker.js'},
+      eh:  {mainModule: B + 'duckdb-eh.wasm',  mainWorker: B + 'duckdb-browser-eh.worker.js'}});
+  } else {
+    duckdb = await import(`https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@${DUCK_VER}/+esm`);
+    bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+  }
+  const wurl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], {type: 'text/javascript'}));
+  db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(wurl));
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  URL.revokeObjectURL(wurl);
+  conn = await db.connect();
+}
+
+/* 只在用到時才下載該表（Arrow 格式 gzip 壓縮，用瀏覽器內建功能解壓） */
+async function ensureTables(ids){
+  for (const id of ids){
+    if (loaded.has(id) || !BYID[id]) continue;
+    const res = await fetch(`data/tables/${id}.arrow.gz`);
+    if (!res.ok) throw new Error(`資料表 ${id} 下載失敗（${res.status}）`);
+    const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    await conn.insertArrowFromIPCStream(new Uint8Array(buf), {name: id, create: true});
+    loaded.add(id);
+  }
+}
+function tablesIn(sql){
+  return Object.keys(BYID).filter(id => new RegExp(`(^|[^A-Za-z0-9_])"?${id}"?([^A-Za-z0-9_]|$)`).test(sql));
+}
+async function runSQL(sql){
+  const s = sql.trim().replace(/;+\s*$/, '');
+  if (!/^(with|select)\b/i.test(s) || /;\s*\S/.test(s)) throw new Error('只能執行單一句 SELECT 查詢');
+  await ensureTables(tablesIn(s));
+  const t = await conn.query(`SELECT * FROM (${s}) AS _q LIMIT ${MAX_ROWS + 1}`);
+  const cols = t.schema.fields.map(f => f.name);
+  const rows = t.toArray().map(r => {
+    const o = r.toJSON();
+    for (const k in o){
+      const v = o[k];
+      if (typeof v === 'bigint') o[k] = Number(v);
+      else if (v && typeof v === 'object' && !(v instanceof Date) && 'valueOf' in v && typeof v.valueOf() === 'number') o[k] = v.valueOf();
+    }
+    return o;
+  });
+  return {cols, rows: rows.slice(0, MAX_ROWS), truncated: rows.length > MAX_ROWS};
+}
+
+/* ---------------------------------------------------------------- AI 金鑰 */
+let ENC = null;
+function b64d(s){ return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function decryptKey(pw){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64d(ENC.salt), iterations: ENC.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64d(ENC.iv)}, k, b64d(ENC.ct));
+  return new TextDecoder().decode(pt);
+}
+async function loadModels(){
+  const res = await fetch(AI_API + '/models', {headers: {Authorization: 'Bearer ' + apiKey}});
+  if (!res.ok) throw new Error(res.status === 401 ? '金鑰無效或已過期' : `學校 AI 服務回應 ${res.status}`);
+  const ids = ((await res.json()).data || []).map(m => m.id).sort();
+  const sel = $('model'); sel.innerHTML = ids.map(i => `<option>${esc(i)}</option>`).join('');
+  const saved = store.get('udataModel');
+  model = ids.includes(saved) ? saved : (PREFERRED_MODELS.find(m => ids.includes(m)) || ids[0]);
+  sel.value = model; sel.disabled = false;
+}
+$('model').onchange = e => { model = e.target.value; store.set('udataModel', model, true); };
+function setKeyState(ok, text){
+  $('keyDot').classList.toggle('on', ok);
+  $('keyText').textContent = text;
+  $('keyBtn').textContent = ok ? '變更' : '設定';
+}
+async function useKey(k, persist){
+  apiKey = k;
+  await loadModels();
+  store.set('udataKey', k, persist);
+  setKeyState(true, '學校 AI 已連線');
+}
+let keyMode = 'pw';
+function setMode(m){
+  keyMode = m;
+  document.querySelectorAll('#keyMode button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m));
+  $('modePw').hidden = m !== 'pw'; $('modeKey').hidden = m !== 'key';
+}
+document.querySelectorAll('#keyMode button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+$('keyBtn').onclick = () => { $('keyErr').textContent = ''; if (!ENC) setMode('key'); $('keyDlg').showModal(); };
+$('keyCancel').onclick = () => $('keyDlg').close();
+$('keyForget').onclick = () => { store.del('udataKey'); apiKey = null; setKeyState(false, '尚未設定學校 AI 金鑰'); $('model').disabled = true; $('keyDlg').close(); };
+$('keyOk').onclick = async () => {
+  $('keyErr').textContent = ''; $('keyOk').disabled = true;
+  try{
+    let k;
+    if (keyMode === 'pw'){
+      if (!ENC) throw new Error('這個網站尚未設定團隊密碼，請改用自己的金鑰');
+      try{ k = await decryptKey($('pw').value); }catch(_){ throw new Error('密碼不正確'); }
+    } else {
+      k = $('apikey').value.trim();
+      if (!/^sk-\S{10,}$/.test(k)) throw new Error('金鑰格式不對，應以 sk- 開頭');
+    }
+    await useKey(k, $('remember').checked);
+    $('pw').value = ''; $('apikey').value = '';
+    $('keyDlg').close();
+  }catch(e){ $('keyErr').textContent = e.message || '連不上學校 AI 服務'; }
+  finally{ $('keyOk').disabled = false; }
+};
+
+/* ---------------------------------------------------------------- 呼叫 LLM */
+async function chat(messages, temperature = 0){
+  const res = await fetch(AI_API + '/chat/completions', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey},
+    body: JSON.stringify({model, messages, temperature, stream: false}),
+  });
+  const t = await res.text();
+  if (!res.ok){
+    if (res.status === 401) throw new Error('金鑰無效或已過期，請重新設定');
+    if (res.status === 429) throw new Error('學校 AI 服務使用量已達上限，請稍後再試');
+    throw new Error(`學校 AI 服務錯誤（${res.status}）`);
+  }
+  const msg = JSON.parse(t).choices?.[0]?.message?.content || '';
+  return msg.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+}
+function parseJSON(text){
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const s = m ? m[1] : text;
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('AI 回覆格式不正確');
+  return JSON.parse(s.slice(a, b + 1));
+}
+
+/* 給 AI 的資料目錄（精簡版，用來選表） */
+function catalogBrief(){
+  return CATALOG.tables.map(t => {
+    const yrs = t.years.length ? `${t.time_col} ${t.years[0]}~${t.years.at(-1)}` : '';
+    const cols = t.columns.map(c => c.name).filter(n => !/^(設立別|學校類別|學校統計處代碼|學校名稱|學年度|年度)$/.test(n)).slice(0, 25).join('、');
+    return `${t.id} | ${t.title} | 層級:${t.level} | ${yrs} | 欄位:${cols}`;
+  }).join('\n');
+}
+/* 給 AI 的完整欄位說明（只含選中的表） */
+function schemaOf(ids){
+  return ids.map(id => {
+    const t = BYID[id];
+    const cols = t.columns.map(c => {
+      let s = `  "${c.name}" ${c.type}`;
+      if (c.unit) s += `（單位 ${c.unit}）`;
+      if (c.values) s += ` 值：${c.values.slice(0, 40).join(' | ')}`;
+      else if (c.examples) s += ` 共 ${c.n_distinct} 種，例：${c.examples.join(' | ')}`;
+      return s;
+    }).join('\n');
+    return `表 ${id}：${t.title}（${t.rows} 列，${t.time_col || ''} ${t.years.join(',')}）\n${cols}`;
+  }).join('\n\n');
+}
+function historyText(){
+  return history.slice(-2).map(h => `使用者問：${h.q}\n當時查詢：${h.sql || '（無）'}`).join('\n\n');
+}
+
+const RULES = `規則：
+- 使用 DuckDB SQL。表名用英文表名；中文欄名一律加雙引號，例如 "學校名稱"。只能寫一句 SELECT（可用 WITH）。
+- 「本校」「我們學校」指東海大學（"學校統計處代碼" = '${THU.code}'）。
+- 學校用 "學校名稱" LIKE '%關鍵字%' 比對（例如 '%政治大學%'）；學系用 "系所名稱" LIKE '%關鍵字%'，因為各校系名不一致（例：社會工作學系、社會工作系）。跨校比較同一學系時，結果要同時列出 "學校名稱" 與 "系所名稱"。
+- 沒指定年度時用該表最新年度（WHERE 年度欄 = (SELECT MAX(年度欄) FROM 表)）；問趨勢時列出所有年度。
+- 跨校比較、排名預設只比 "學校類別" = '一般大學'，除非使用者指定技專或全部；使用者說公立／私立時用 "設立別"。
+- 有「性別」「學期」「日間/進修」等拆分欄位時，先看欄位的值：若有「合計」「總計」「小計」之類的值就篩選它；沒有的話用 SUM 加總，避免重複計算。學制沒指定時，人數類可依學制分列或加總，但要在 notes 說明。
+- 比率欄位依欄位說明的單位呈現，不要自己再乘 100。需要自己計算比率時，分母為 0 用 NULLIF 處理，並四捨五入到小數 2 位。
+- 排名用 RANK() OVER (ORDER BY ... DESC)；統計可用 AVG、MEDIAN、QUANTILE_CONT、STDDEV、CORR、REGR_SLOPE。
+- 結果欄位用中文別名，例如 AS "在學學生數"。排序要有意義。最多 ${MAX_ROWS} 列。`;
+
+async function pickTables(q){
+  const sys = `你是教育部大學校院校務資訊公開平台的資料助理。根據使用者問題，從下列資料表挑出回答所需的表（最多 4 張，越少越好）。
+只回傳 JSON：{"tables":["表名",...],"reason":"一句話"}；完全找不到相關資料時 tables 給空陣列，reason 說明平台沒有這類資料。
+同一指標有「系(所)」「校(含學制班別)」「校」不同層級時：問學系選系所層級，問全校選校層級。報表標題含「(110學年度以前)」「(111學年度起)」的是同一指標拆成兩段，問跨這兩段的趨勢時兩張都選。
+
+資料表（表名 | 標題 | 層級 | 年度 | 欄位）：
+${catalogBrief()}`;
+  const msgs = [{role: 'system', content: sys}];
+  if (history.length) msgs.push({role: 'user', content: '先前對話：\n' + historyText()});
+  msgs.push({role: 'user', content: q});
+  const r = parseJSON(await chat(msgs));
+  r.tables = (r.tables || []).filter(id => BYID[id]);
+  return r;
+}
+
+async function writeSQL(q, ids, prevErr){
+  const sys = `你是資料分析師，把使用者的問題寫成 DuckDB SQL，並決定圖表。
+${RULES}
+
+可用的表與欄位：
+${schemaOf(ids)}
+
+只回傳 JSON，格式：
+{"sql":"...","title":"圖表標題","chart":{"type":"bar|hbar|line|scatter|none","x":"x 軸欄名","y":["數值欄名",...],"series":"分組欄名或空字串"},"notes":"給使用者的口徑說明（學制、年度、篩選條件、限制），一到兩句"}
+圖表原則：比較各校或各系用 bar（項目多於 8 個用 hbar）；看年度趨勢用 line，x 為年度欄、多校多系時用 series 分組；兩個數值的關係用 scatter（y 只放一個欄位，x 為另一個數值欄）；單一數字或文字清單用 none。`;
+  const msgs = [{role: 'system', content: sys}];
+  if (history.length) msgs.push({role: 'user', content: '先前對話（可能是追問）：\n' + historyText()});
+  msgs.push({role: 'user', content: q});
+  if (prevErr) msgs.push({role: 'assistant', content: prevErr.raw}, {role: 'user', content: `這個 SQL 執行失敗：${prevErr.msg}\n請修正後重新回傳完整 JSON。`});
+  const raw = await chat(msgs);
+  const r = parseJSON(raw);
+  r.raw = raw;
+  return r;
+}
+
+async function explain(q, plan, res){
+  const sample = res.rows.slice(0, 60);
+  const sys = `你是校務研究助理，用繁體中文、口語但精確地回答問題。只能使用下方查詢結果中的數字，不可推測或補充結果以外的數字。
+先用一句話直接回答，再補充 2～4 個重點（例如名次、差距、變化）。數字保留結果中的寫法與單位。
+如果結果是空的，說明可能原因（例如年度、學校或系名寫法），建議換個問法。
+不要重複列出整張表，不要提到 SQL。最後不需要結語。`;
+  const user = `問題：${q}
+資料來源：${plan.tables.map(id => BYID[id].title).join('；')}
+口徑：${plan.notes || '無'}
+查詢結果（共 ${res.rows.length}${res.truncated ? '+' : ''} 列，以下最多 60 列）：
+${JSON.stringify({columns: res.cols, rows: sample.map(r => res.cols.map(c => r[c]))})}`;
+  return chat([{role: 'system', content: sys}, {role: 'user', content: user}], 0.2);
+}
+
+/* ---------------------------------------------------------------- 問答流程 */
+function addTurn(q){
+  const el = document.createElement('article');
+  el.className = 'card turn';
+  el.innerHTML = `<p class="q">${esc(q)}</p><div class="steps"></div><div class="out"></div>`;
+  $('thread').prepend(el);
+  return el;
+}
+function step(el, text){
+  const s = document.createElement('div'); s.className = 's'; s.textContent = text;
+  el.querySelector('.steps').append(s);
+  return {done(t){ s.classList.add('done'); if (t) s.textContent = t; }, fail(t){ s.classList.add('fail'); if (t) s.textContent = t; }};
+}
+
+async function ask(q){
+  if (busy || !q.trim()) return;
+  if (!apiKey){ $('keyBtn').click(); return; }
+  busy = true; $('go').disabled = true;
+  const el = addTurn(q);
+  let st;
+  try{
+    st = step(el, '判斷要查哪些報表…');
+    const pick = await pickTables(q);
+    if (!pick.tables.length){ st.fail('找不到相關報表'); renderText(el, pick.reason || '平台上沒有回答這個問題所需的資料。'); return; }
+    st.done('使用報表：' + pick.tables.map(id => BYID[id].code || id).join('、'));
+
+    st = step(el, '撰寫查詢…');
+    await ensureTables(pick.tables);
+    let plan = await writeSQL(q, pick.tables), res = null;
+    for (let i = 0; i < 2; i++){
+      try{ res = await runSQL(plan.sql); break; }
+      catch(e){
+        if (i === 1) throw e;
+        st.done('第一次查詢有誤，修正中…');
+        st = step(el, '重新撰寫查詢…');
+        plan = await writeSQL(q, pick.tables, {raw: plan.raw, msg: e.message});
+      }
+    }
+    plan.tables = pick.tables;
+    st.done(`查到 ${res.rows.length}${res.truncated ? '+' : ''} 筆資料`);
+
+    st = step(el, '整理說明…');
+    const text = await explain(q, plan, res);
+    st.done('完成');
+    history.push({q, sql: plan.sql});
+    renderResult(el, q, plan, res, text);
+  }catch(e){
+    st && st.fail();
+    renderText(el, '發生錯誤：' + (e.message || e), true);
+  }finally{
+    busy = false; $('go').disabled = false;
+  }
+}
+
+function mdLite(t){
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}|\n(?=[-•・]\s)/)
+    .map(p => `<p>${p.replace(/^[-•・]\s/, '・').replace(/\n/g, '<br>')}</p>`).join('');
+}
+function renderText(el, t, isErr){
+  el.querySelector('.out').innerHTML = `<div class="answer" style="${isErr ? 'color:#b42318' : ''}">${mdLite(t)}</div>`;
+}
+
+function renderResult(el, q, plan, res, text){
+  const out = el.querySelector('.out');
+  const srcs = plan.tables.map(id => {
+    const t = BYID[id];
+    return t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener">${esc(t.title)}</a>` : esc(t.title);
+  }).join('；');
+  out.innerHTML = `
+    <div class="answer">${mdLite(text)}</div>
+    ${plan.notes ? `<div class="note">${esc(plan.notes)}</div>` : ''}
+    <div class="chartbox" hidden><canvas></canvas></div>
+    <div class="tbl"></div>
+    <div class="tools">
+      <button class="btn ghost small" data-a="csv">下載資料 CSV</button>
+      <button class="btn ghost small" data-a="png" hidden>下載圖表 PNG</button>
+    </div>
+    <div class="src">資料來源：教育部大學校院校務資訊公開平台｜${srcs}｜資料更新：${esc(CATALOG.fetched_at.slice(0, 10))}</div>
+    <details><summary>查看／修改查詢語法</summary>
+      <textarea class="sql" spellcheck="false"></textarea>
+      <div class="tools"><button class="btn ghost small" data-a="rerun">重新執行</button><span class="rerr err"></span></div>
+    </details>`;
+  out.querySelector('.sql').value = plan.sql;
+  let chart = draw(out, plan, res);
+  fillTable(out, res);
+  out.querySelector('[data-a=csv]').onclick = () => downloadCSV(res, (plan.title || q).slice(0, 40));
+  out.querySelector('[data-a=png]').onclick = () => {
+    if (!chart) return;
+    const a = document.createElement('a'); a.href = chart.toBase64Image('image/png', 1); a.download = (plan.title || '圖表') + '.png'; a.click();
+  };
+  out.querySelector('[data-a=rerun]').onclick = async () => {
+    const e = out.querySelector('.rerr'); e.textContent = '';
+    try{
+      const r = await runSQL(out.querySelector('.sql').value);
+      res = r; plan.sql = out.querySelector('.sql').value;
+      if (chart) chart.destroy();
+      chart = draw(out, plan, res); fillTable(out, res);
+    }catch(err){ e.textContent = err.message; }
+  };
+}
+
+function fillTable(out, res){
+  const box = out.querySelector('.tbl');
+  if (!res.rows.length){ box.innerHTML = '<div class="empty">查無資料</div>'; return; }
+  const isNum = c => res.rows.some(r => typeof r[c] === 'number');
+  const nums = Object.fromEntries(res.cols.map(c => [c, isNum(c)]));
+  const hl = r => res.cols.some(c => typeof r[c] === 'string' && r[c].includes(THU.name));
+  box.innerHTML = `<table><thead><tr>${res.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+    res.rows.slice(0, 300).map(r => `<tr${hl(r) ? ' class="hl"' : ''}>${res.cols.map(c => `<td${nums[c] ? ' class="n"' : ''}>${esc(YEAR_COL.test(c) ? (r[c] ?? '—') : fmt(r[c]))}</td>`).join('')}</tr>`).join('')
+  }</tbody></table>${res.rows.length > 300 ? `<div class="empty">表格只顯示前 300 列，完整資料請下載 CSV</div>` : ''}`;
+}
+
+function downloadCSV(res, name){
+  const q = v => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = '﻿' + [res.cols.map(q).join(','), ...res.rows.map(r => res.cols.map(c => q(r[c])).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+  a.download = name.replace(/[\\/:*?"<>|]/g, '') + '.csv'; a.click();
+}
+
+/* ---------------------------------------------------------------- 圖表 */
+const PALETTE = ['#0f766e', '#1f3a5f', '#c2410c', '#6b8fb5', '#5fb3a8', '#e0915e', '#8a6fb0', '#9aa5b1'];
+const SERIES = PALETTE.filter(c => c !== '#c2410c');   // 橘色保留給東海
+function draw(out, plan, res){
+  const spec = plan.chart || {};
+  const box = out.querySelector('.chartbox');
+  const ys = (Array.isArray(spec.y) ? spec.y : [spec.y]).filter(c => c && res.cols.includes(c));
+  if (!window.Chart || !spec.type || spec.type === 'none' || !res.rows.length || !ys.length || !res.cols.includes(spec.x)){
+    box.hidden = true; out.querySelector('[data-a=png]').hidden = true; return null;
+  }
+  box.hidden = false; out.querySelector('[data-a=png]').hidden = false;
+  const rows = res.rows.slice(0, 200);
+  let data, type = spec.type === 'hbar' ? 'bar' : spec.type;
+  if (type === 'scatter'){
+    data = {datasets: [{label: plan.title || '', data: rows.map(r => ({x: r[spec.x], y: r[ys[0]], label: labelOf(r)})),
+      backgroundColor: rows.map(r => isTHU(r) ? '#c2410c' : 'rgba(15,118,110,.55)'),
+      pointRadius: rows.map(r => isTHU(r) ? 7 : 4)}]};
+  } else if (spec.series && res.cols.includes(spec.series)){
+    const labels = [...new Set(rows.map(r => r[spec.x]))];
+    const groups = [...new Set(rows.map(r => r[spec.series]))].slice(0, 12);
+    data = {labels, datasets: groups.map((g, i) => {
+      const thu = String(g).includes(THU.name);
+      const color = thu ? '#c2410c' : SERIES[i % SERIES.length];
+      return {label: String(g), data: labels.map(l => rows.find(r => r[spec.x] === l && r[spec.series] === g)?.[ys[0]] ?? null),
+        borderColor: color, backgroundColor: color, borderWidth: thu ? 3 : 2, spanGaps: true, tension: 0};
+    })};
+  } else {
+    const labels = rows.map(r => r[spec.x]);
+    data = {labels, datasets: ys.map((y, i) => ({label: y, data: rows.map(r => r[y]),
+      backgroundColor: ys.length === 1 ? rows.map(r => isTHU(r) ? '#c2410c' : '#0f766e') : PALETTE[i % PALETTE.length],
+      borderColor: ys.length === 1 ? '#0f766e' : PALETTE[i % PALETTE.length], tension: 0}))};
+  }
+  if (spec.type === 'hbar') box.style.height = Math.max(320, Math.min(1400, rows.length * 26 + 80)) + 'px';
+  const ctx = box.querySelector('canvas');
+  return new Chart(ctx, {type, data, options: {
+    responsive: true, maintainAspectRatio: false, indexAxis: spec.type === 'hbar' ? 'y' : 'x',
+    plugins: {
+      title: {display: !!plan.title, text: plan.title, font: {size: 16, weight: '600'}, color: '#1c2733'},
+      legend: {display: (data.datasets || []).length > 1},
+      tooltip: {callbacks: {label: c => type === 'scatter'
+        ? `${c.raw.label}：${fmt(c.raw.x)}，${fmt(c.raw.y)}` : `${c.dataset.label}：${fmt(c.parsed[spec.type === 'hbar' ? 'x' : 'y'])}`}},
+    },
+    scales: type === 'scatter'
+      ? {x: {title: {display: true, text: spec.x}}, y: {title: {display: true, text: ys[0]}}}
+      : {[spec.type === 'hbar' ? 'y' : 'x']: {ticks: {autoSkip: spec.type !== 'hbar'}}},
+  }});
+  function isTHU(r){ return res.cols.some(c => typeof r[c] === 'string' && r[c].includes(THU.name)); }
+  function labelOf(r){ return res.cols.filter(c => typeof r[c] === 'string').map(c => r[c]).join(' '); }
+}
+
+/* ---------------------------------------------------------------- 資料目錄 */
+let catSel = null;
+function renderCatList(){
+  const kw = $('catSearch').value.trim();
+  const match = t => !kw || t.title.includes(kw) || t.columns.some(c => c.name.includes(kw));
+  const list = CATALOG.tables.filter(match);
+  $('catCount').textContent = `共 ${list.length} 張報表`;
+  const cats = [...new Set(CATALOG.tables.map(t => t.category))];
+  $('catList').innerHTML = cats.map(c => {
+    const ts = list.filter(t => t.category === c);
+    if (!ts.length) return '';
+    return `<h3>${esc(c)}（${ts.length}）</h3>` + ts.map(t =>
+      `<button data-id="${t.id}" aria-current="${t.id === catSel}"><span class="code">${esc(t.code)}</span>${esc(t.title.replace(/^[^.]*\.\s*/, ''))}</button>`).join('');
+  }).join('') || '<div class="empty">沒有符合的報表</div>';
+  $('catList').querySelectorAll('button').forEach(b => b.onclick = () => showTable(b.dataset.id));
+}
+$('catSearch').oninput = renderCatList;
+async function showTable(id){
+  catSel = id; renderCatList();
+  const t = BYID[id], box = $('catDetail');
+  box.innerHTML = `<h2 style="margin:0 0 6px;font-size:19px">${esc(t.title)}</h2>
+    <div><span class="tag">${esc(t.category)}</span><span class="tag">層級：${esc(t.level)}</span>
+    <span class="tag">${t.years.length ? esc(`${t.time_col} ${t.years[0]}～${t.years.at(-1)}`) : '無年度欄'}</span>
+    <span class="tag">${t.rows.toLocaleString()} 列</span>
+    ${t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener" style="font-size:14px">教育部平台原始報表</a>` : ''}</div>
+    <div class="cols">${t.columns.map(c => `<span class="${c.type.startsWith('文字') ? '' : 'num'}" title="${esc(c.type)}">${esc(c.name)}</span>`).join('')}</div>
+    <div class="tools"><button class="btn ghost small" id="tblCsv">下載前 500 筆 CSV</button>
+    <button class="btn ghost small" id="tblAsk">用這張表提問</button></div>
+    <div class="tbl"><div class="empty">載入中…</div></div>`;
+  try{
+    const res = await runSQL(`SELECT * FROM "${id}" ${t.time_col ? `ORDER BY "${t.time_col}" DESC` : ''}`);
+    if (catSel !== id) return;
+    const show = {...res, rows: res.rows.slice(0, 100)};
+    fillTable(box, show);
+    $('tblCsv').onclick = () => downloadCSV(res, t.title);
+  }catch(e){ box.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  $('tblAsk').onclick = () => {
+    document.querySelector('nav button[data-tab=qa]').click();
+    $('q').value = `（${t.code}）`; $('q').focus();
+  };
+}
+
+/* ---------------------------------------------------------------- 啟動 */
+$('go').onclick = () => ask($('q').value);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); ask($('q').value); } });
+$('examples').innerHTML = EXAMPLES.map(x => `<button class="chip">${esc(x)}</button>`).join('');
+$('examples').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').value = b.textContent; ask(b.textContent); });
+
+(async () => {
+  try{
+    const [cat, sch, enc] = await Promise.all([
+      fetch('data/catalog.json').then(r => r.json()),
+      fetch('data/schools.json').then(r => r.json()),
+      fetch('data/ai_key.enc.json').then(r => r.ok ? r.json() : null).catch(() => null),
+    ]);
+    CATALOG = cat; SCHOOLS = sch; ENC = enc;
+    for (const t of cat.tables) BYID[t.id] = t;
+    $('meta').textContent = `${cat.tables.length} 張報表・${sch.length} 所學校・資料更新 ${cat.fetched_at.slice(0, 10)}`;
+    $('foot').textContent = `資料來源：教育部大學校院校務資訊公開平台（更新於 ${cat.fetched_at.slice(0, 10)}）｜東海大學永續發展暨校務研究處 校務研究組`;
+    if (!enc) setMode('key');
+    await Promise.all([initDB(), loadChartJs()]);
+    const k = store.get('udataKey');
+    if (k){ try{ await useKey(k, !!localStorage.getItem('udataKey')); }catch(_){ store.del('udataKey'); } }
+  }catch(e){
+    $('meta').textContent = '載入失敗：' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

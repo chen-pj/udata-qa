@@ -1,0 +1,48 @@
+# 把 web/ 與 data/ 組成網站並發布到 GitHub Pages
+name: 發布網站
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "data/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 由「更新資料」呼叫時，要拿到剛提交的新資料
+      - name: 組出網站
+        run: |
+          if [ ! -f data/catalog.json ]; then echo "還沒有資料，請先執行「更新資料」"; exit 1; fi
+          mkdir -p _site/data
+          cp web/index.html _site/
+          cp -r data/catalog.json data/schools.json data/tables _site/data/
+          if [ -f data/ai_key.enc.json ]; then cp data/ai_key.enc.json _site/data/; fi
+          # 防呆：網站裡不能出現明文金鑰
+          if grep -rEq 'sk-[A-Za-z0-9]{20,}' _site --include=*.html --include=*.json; then echo "發現疑似明文金鑰，停止發布"; exit 1; fi
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
