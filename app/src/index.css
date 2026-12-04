@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --thu-navy: #1f3350;
+    --thu-sage: #7f9c8c;
+    --thu-gold: #c9a54c;
+    --thu-orange: #e07a2e;
+    --thu-blue: #2f80ed;
+    --thu-bg: #f4f2ee;
+    --thu-border: #e5e1d8;
+    --thu-ink: #1f2937;
+    --thu-muted: #64748b;
+  }
+
+  html,
+  body {
+    background-color: #f4f2ee;
+    color: #1f2937;
+    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-serif-tc {
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for dark sidebar and data table */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.table-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.table-scroll::-webkit-scrollbar-track {
+  background: #f4f2ee;
+}
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #d6d0c4;
+  border-radius: 9999px;
+}
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #bcb4a4;
+}
