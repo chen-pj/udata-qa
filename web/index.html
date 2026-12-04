@@ -70,6 +70,8 @@ summary{cursor:pointer;color:var(--sub)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{background:#f1f3f5;position:sticky;top:0;font-weight:600}
+th.grp{text-align:center;border-left:1px solid var(--line);border-right:1px solid var(--line);color:var(--navy);font-size:13px}
+tr.sub th{top:34px;font-weight:500;font-size:13px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.hl td{background:var(--amber-bg)}
 .note{font-size:13px;color:var(--sub);background:#f8f9fa;border-left:3px solid var(--amber);padding:8px 12px;border-radius:0 6px 6px 0;margin-top:12px}
@@ -88,7 +90,18 @@ tr.hl td{background:var(--amber-bg)}
 .tag{display:inline-block;font-size:12px;border-radius:5px;padding:1px 8px;background:#eef1f4;color:var(--sub);margin-right:6px}
 .cols{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .cols span{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
-.cols span.num{border-color:#b6dbd5;color:var(--teal)}
+.cols span.num{border-color:#b6dbd5;color:var(--teal);background:var(--teal-bg)}
+.cg{margin:8px 0;padding:8px 10px;background:#fafbfc;border-radius:8px}
+.cg .cols{margin:4px 0 0}
+.cgt{font-size:13px;font-weight:600;color:var(--navy)}
+.legend{font-size:13px;color:var(--sub);margin-top:12px;display:flex;align-items:center;gap:6px}
+.legend .sw{display:inline-block;width:14px;height:14px;border:1px solid var(--line);border-radius:3px;background:#fff;margin-left:6px}
+.legend .sw.num{border-color:#b6dbd5;background:var(--teal-bg);margin-left:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.filters label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub)}
+.filters select,.filters input{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px;color:var(--ink)}
+.filters input{width:130px}
+.caption{font-size:14px;font-weight:600;color:var(--navy);margin-top:6px}
 footer{font-size:13px;color:var(--sub);text-align:center;padding:24px 0 40px}
 @media (max-width:760px){.catgrid{grid-template-columns:1fr}.ask{flex-direction:column}.chartbox{height:300px}}
 </style>
@@ -128,7 +141,7 @@ footer{font-size:13px;color:var(--sub);text-align:center;padding:24px 0 40px}
   </div>
   <div class="catgrid">
     <div class="card catlist" id="catList"></div>
-    <div class="card" id="catDetail"><div class="empty">從左邊選一張報表，查看欄位與前 100 筆資料</div></div>
+    <div class="card" id="catDetail"><div class="empty">從左邊選一張報表，查看欄位與資料；可以依年度、學校、系所篩選</div></div>
   </div>
 </section>
 
@@ -545,10 +558,29 @@ function fillTable(out, res){
   if (!res.rows.length){ box.innerHTML = '<div class="empty">查無資料</div>'; return; }
   const isNum = c => res.rows.some(r => typeof r[c] === 'number');
   const nums = Object.fromEntries(res.cols.map(c => [c, isNum(c)]));
-  const hl = r => res.cols.some(c => typeof r[c] === 'string' && r[c].includes(THU.name));
-  box.innerHTML = `<table><thead><tr>${res.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+  const isThu = r => res.cols.some(c => typeof r[c] === 'string' && r[c].includes(THU.name));
+  const allThu = res.rows.every(isThu);          // 只查東海時不必整片標色
+  const hl = r => !allThu && isThu(r);
+  box.innerHTML = `<table><thead>${headRows(res.cols)}</thead><tbody>${
     res.rows.slice(0, 300).map(r => `<tr${hl(r) ? ' class="hl"' : ''}>${res.cols.map(c => `<td${nums[c] ? ' class="n"' : ''}>${esc(YEAR_COL.test(c) ? (r[c] ?? '—') : fmt(r[c]))}</td>`).join('')}</tr>`).join('')
   }</tbody></table>${res.rows.length > 300 ? `<div class="empty">表格只顯示前 300 列，完整資料請下載 CSV</div>` : ''}`;
+}
+
+/* 欄名像「休學人數-自請休學原因-傷病」時，拆成上層「休學人數-自請休學原因」與下層「傷病」，相同上層合併 */
+function splitCol(c){ const i = c.lastIndexOf('-'); return i > 0 ? [c.slice(0, i), c.slice(i + 1)] : [null, c]; }
+function headRows(cols){
+  const parts = cols.map(splitCol);
+  if (!parts.some(p => p[0])) return `<tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+  let top = '', bottom = '';
+  for (let i = 0; i < cols.length;){
+    const g = parts[i][0];
+    if (!g){ top += `<th rowspan="2" title="${esc(cols[i])}">${esc(cols[i])}</th>`; i++; continue; }
+    let j = i; while (j < cols.length && parts[j][0] === g) j++;
+    top += `<th colspan="${j - i}" class="grp" title="${esc(g)}">${esc(g)}</th>`;
+    for (let k = i; k < j; k++) bottom += `<th title="${esc(cols[k])}">${esc(parts[k][1])}</th>`;
+    i = j;
+  }
+  return `<tr>${top}</tr><tr class="sub">${bottom}</tr>`;
 }
 
 function downloadCSV(res, name){
@@ -626,29 +658,74 @@ function renderCatList(){
   $('catList').querySelectorAll('button').forEach(b => b.onclick = () => showTable(b.dataset.id));
 }
 $('catSearch').oninput = renderCatList;
+function colGroups(columns){
+  const chip = (c, label) => `<span class="${c.type.startsWith('文字') ? '' : 'num'}" title="${esc(c.name)}（${esc(c.type)}）">${esc(label)}${c.unit === '%' && !/[%％]/.test(c.name) ? '（%）' : ''}</span>`;
+  const out = []; let loose = [];
+  for (let i = 0; i < columns.length;){
+    const g = splitCol(columns[i].name)[0];
+    if (!g){ loose.push(chip(columns[i], columns[i].name)); i++; continue; }
+    let j = i; while (j < columns.length && splitCol(columns[j].name)[0] === g) j++;
+    if (loose.length){ out.push(`<div class="cols">${loose.join('')}</div>`); loose = []; }
+    out.push(`<div class="cg"><div class="cgt">${esc(g.replace(/-/g, ' › '))}</div><div class="cols">${columns.slice(i, j).map(c => chip(c, splitCol(c.name)[1])).join('')}</div></div>`);
+    i = j;
+  }
+  if (loose.length) out.push(`<div class="cols">${loose.join('')}</div>`);
+  return out.join('');
+}
 async function showTable(id){
   catSel = id; renderCatList();
   const t = BYID[id], box = $('catDetail');
-  box.innerHTML = `<h2 style="margin:0 0 6px;font-size:19px">${esc(t.title)}</h2>
+  const has = n => t.columns.some(c => c.name === n);
+  const yrs = t.years;
+  const span = yrs.length ? `${t.time_col} ${yrs[0]}～${yrs.at(-1)}（共 ${yrs.length} 個${t.time_col}）` : '這張表沒有年度欄';
+  box.innerHTML = `<h2 style="margin:0 0 8px;font-size:19px">${esc(t.title)}</h2>
     <div><span class="tag">${esc(t.category)}</span><span class="tag">層級：${esc(t.level)}</span>
-    <span class="tag">${t.years.length ? esc(`${t.time_col} ${t.years[0]}～${t.years.at(-1)}`) : '無年度欄'}</span>
-    <span class="tag">${t.rows.toLocaleString()} 列</span>
+    <span class="tag">${esc(span)}</span><span class="tag">全部 ${t.rows.toLocaleString()} 筆</span>
     ${t.detail_url ? `<a href="${esc(t.detail_url)}" target="_blank" rel="noopener" style="font-size:14px">教育部平台原始報表</a>` : ''}</div>
-    <div class="cols">${t.columns.map(c => `<span class="${c.type.startsWith('文字') ? '' : 'num'}" title="${esc(c.type)}">${esc(c.name)}</span>`).join('')}</div>
-    <div class="tools"><button class="btn ghost small" id="tblCsv">下載前 500 筆 CSV</button>
-    <button class="btn ghost small" id="tblAsk">用這張表提問</button></div>
+    <div class="legend"><span class="sw num"></span>數字欄 <span class="sw"></span>文字欄（共 ${t.columns.length} 欄）</div>
+    <div class="colgroups">${colGroups(t.columns)}</div>
+    <div class="filters">
+      ${yrs.length ? `<label>${esc(t.time_col)}<select id="fYear"><option value="">全部</option>${[...yrs].reverse().map(y => `<option>${y}</option>`).join('')}</select></label>` : ''}
+      ${has('學校名稱') ? `<label>學校<input id="fSchool" placeholder="例如：東海"></label>` : ''}
+      ${has('系所名稱') ? `<label>系所<input id="fDept" placeholder="例如：社會工作"></label>` : ''}
+      <button class="btn ghost small" id="fGo">篩選</button>
+      <button class="btn ghost small" id="tblCsv">下載篩選結果 CSV</button>
+      <button class="btn ghost small" id="tblAsk">用這張表提問</button>
+    </div>
+    <div class="caption" id="fCap"></div>
     <div class="tbl"><div class="empty">載入中…</div></div>`;
-  try{
-    const res = await runSQL(`SELECT * FROM "${id}" ${t.time_col ? `ORDER BY "${t.time_col}" DESC` : ''}`);
-    if (catSel !== id) return;
-    const show = {...res, rows: res.rows.slice(0, 100)};
-    fillTable(box, show);
-    $('tblCsv').onclick = () => downloadCSV(res, t.title);
-  }catch(e){ box.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  if ($('fYear')) $('fYear').value = yrs.length ? String(yrs.at(-1)) : '';
+  const lit = v => `'${String(v).replace(/'/g, "''")}'`;
+  let last = null;
+  async function load(){
+    const w = [], desc = [];
+    const y = $('fYear')?.value, sc = $('fSchool')?.value.trim(), dp = $('fDept')?.value.trim();
+    if (y){ w.push(`"${t.time_col}" = ${Number(y)}`); desc.push(`${y} ${t.time_col}`); } else if (yrs.length) desc.push(`全部${t.time_col}`);
+    if (sc){ w.push(`"學校名稱" LIKE ${lit('%' + sc + '%')}`); desc.push(`學校含「${sc}」`); } else if (has('學校名稱')) desc.push('全部學校');
+    if (dp){ w.push(`"系所名稱" LIKE ${lit('%' + dp + '%')}`); desc.push(`系所含「${dp}」`); }
+    const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
+    const order = [t.time_col, has('學校統計處代碼') && '學校統計處代碼', has('系所代碼') && '系所代碼'].filter(Boolean)
+      .map((c, i) => `"${c}"${i === 0 ? ' DESC' : ''}`).join(', ');
+    box.querySelector('.tbl').innerHTML = '<div class="empty">載入中…</div>';
+    try{
+      const n = (await runSQL(`SELECT COUNT(*) AS n FROM "${id}" ${where}`)).rows[0].n;
+      const res = await runSQL(`SELECT * FROM "${id}" ${where} ${order ? 'ORDER BY ' + order : ''}`);
+      if (catSel !== id) return;
+      last = res;
+      $('fCap').textContent = `目前顯示：${desc.join('・') || '全部資料'}，共 ${n.toLocaleString()} 筆` +
+        (n > 100 ? `（表格列出前 100 筆${n > MAX_ROWS ? `，CSV 下載前 ${MAX_ROWS} 筆` : ''}）` : '');
+      fillTable(box, {...res, rows: res.rows.slice(0, 100)});
+    }catch(e){ box.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+  $('fGo').onclick = load;
+  $('fYear') && ($('fYear').onchange = load);
+  box.querySelectorAll('.filters input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) load(); }));
+  $('tblCsv').onclick = () => last && downloadCSV(last, t.title);
   $('tblAsk').onclick = () => {
     document.querySelector('nav button[data-tab=qa]').click();
     $('q').value = `（${t.code}）`; $('q').focus();
   };
+  load();
 }
 
 /* ---------------------------------------------------------------- 啟動 */
