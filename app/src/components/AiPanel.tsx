@@ -182,7 +182,7 @@ function chartOption(plan: Plan, res: Result): { option: Record<string, unknown>
   };
 }
 
-function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTable[]; onRerun: (sql: string) => Promise<void> }) {
+function ResultCard({ turn, tables, onRerun, part = 'all' }: { turn: Turn; tables: CatalogTable[]; onRerun: (sql: string) => Promise<void>; part?: 'all' | 'text' | 'detail' }) {
   const [sql, setSql] = useState(turn.plan?.sql || '');
   const [err, setErr] = useState('');
   const ch = useMemo(() => (turn.plan && turn.res ? chartOption(turn.plan, turn.res) : null), [turn.plan, turn.res]);
@@ -191,8 +191,9 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
   }
   const res = turn.res;
   const srcs = turn.plan.tables.map((id) => tables.find((t) => t.id === id)).filter(Boolean) as CatalogTable[];
-  return (
-    <div className="rounded-xl border border-[#e5e1d8] bg-white p-4 shadow-[0_2px_10px_rgba(31,51,80,0.04)]">
+  const card = 'rounded-xl border border-[#e5e1d8] bg-white p-4 shadow-[0_2px_10px_rgba(31,51,80,0.04)]';
+  const textPart = (
+    <>
       <div className="mb-2 flex items-center gap-2 text-[13.5px] text-[#7f9c8c]">
         <span className="font-semibold text-[#1f3350]">AI 回答</span>
         <span>{turn.at}</span>
@@ -201,6 +202,10 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
       </div>
       <Md text={turn.text} />
       {turn.plan.notes && <div className="mt-2 rounded-r-md border-l-[3px] border-[#c9a54c] bg-[#faf6ec] px-3 py-1.5 text-[14.5px] text-[#64748b]">口徑：{turn.plan.notes}</div>}
+    </>
+  );
+  const detailPart = (
+    <>
       {ch && (
         <div className="mt-3 border-t border-[#f0ede6] pt-3">
           {turn.plan.title && <div className="font-serif-tc text-[17.5px] font-bold text-[#1f3350]">{turn.plan.title}</div>}
@@ -242,26 +247,32 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
           <span className="text-[13.5px] text-[#b42318]">{err}</span>
         </div>
       </details>
-    </div>
+    </>
   );
+  if (part === 'text') return <div className={card}>{textPart}</div>;
+  if (part === 'detail') return <div className={card}>{detailPart}</div>;
+  return <div className={card}>{textPart}{detailPart}</div>;
 }
 
 /* ------------------------------------------------------------ 面板 */
 export const AiPanel: React.FC<{
   open: boolean;
   page?: boolean;
+  inject?: { id: number; q: string } | null;
   onClose: () => void;
   tables: CatalogTable[];
   schools: SchoolInfo[];
   view: ViewContext | null;
-}> = ({ open, page, onClose, tables, schools, view }) => {
+}> = ({ open, page, inject, onClose, tables, schools, view }) => {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState('');
   const [keyOpen, setKeyOpen] = useState(false);
   const [keyMode, setKeyMode] = useState<'pw' | 'key'>('pw');
   const [keyInput, setKeyInput] = useState('');
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [sel, setSel] = useState<number | null>(null);
+  const handled = useRef(0);
   const [keyErr, setKeyErr] = useState('');
   const [enc, setEnc] = useState<EncryptedKey | null>(null);
   const [convos, setConvos] = useState<Convo[]>(loadConvos);
@@ -306,6 +317,16 @@ export const AiPanel: React.FC<{
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' });
   }, [cur?.turns.length, pending?.steps.length]);
+  useEffect(() => setSel(null), [cur?.id, cur?.turns.length]);
+
+  useEffect(() => {
+    if (!inject || inject.id === handled.current) return;
+    if (!apiKey) { setQ(inject.q); setKeyOpen(true); handled.current = inject.id; return; }
+    handled.current = inject.id;
+    setCurId(null);
+    ask(inject.q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inject, apiKey]);
 
   async function submitKey() {
     setKeyErr('');
@@ -478,7 +499,7 @@ export const AiPanel: React.FC<{
         </div>
       )}
 
-      <div ref={scroller} className="table-scroll flex-1 overflow-y-auto"><div className={`space-y-4 px-4 py-4 ${page ? 'mx-auto w-full max-w-3xl' : ''}`}>
+      <div className="flex min-h-0 flex-1"><div className={`flex min-h-0 flex-col ${page ? 'w-full md:w-[460px] md:shrink-0 md:border-r md:border-[#e5e1d8] lg:w-[500px]' : 'flex-1'}`}><div ref={scroller} className="table-scroll flex-1 overflow-y-auto"><div className="space-y-4 px-4 py-4">
         {!cur && !pending && (
           <div className="rounded-xl border border-[#e5e1d8] bg-white p-4">
             {view && <p className="mb-2 text-[15px] text-[#64748b]">目前畫面：<b className="text-[#1f3350]">{view.name}</b>（{view.level}・{view.year}・{view.peer}），直接問「那私立的呢？」也可以。</p>}
@@ -499,12 +520,24 @@ export const AiPanel: React.FC<{
             )}
           </div>
         )}
-        {cur?.turns.map((t, i) => (
-          <div key={i} className="space-y-2">
-            <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[16px] font-medium text-white">{t.q}</div></div>
-            <ResultCard turn={t} tables={tables} onRerun={(sql) => rerun(i, sql)} />
-          </div>
-        ))}
+        {cur?.turns.map((t, i) => {
+          const on = page && (sel ?? cur.turns.length - 1) === i;
+          return (
+            <div key={i} className="space-y-2">
+              <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[16px] font-medium text-white">{t.q}</div></div>
+              {page ? (
+                <>
+                  <div onClick={() => setSel(i)} className={`cursor-pointer rounded-xl ${on ? 'ring-2 ring-[#c9a54c]' : ''}`}>
+                    <ResultCard turn={t} tables={tables} onRerun={(sql) => rerun(i, sql)} part="text" />
+                  </div>
+                  {t.plan && <div className="md:hidden"><ResultCard turn={t} tables={tables} onRerun={(sql) => rerun(i, sql)} part="detail" /></div>}
+                </>
+              ) : (
+                <ResultCard turn={t} tables={tables} onRerun={(sql) => rerun(i, sql)} />
+              )}
+            </div>
+          );
+        })}
         {pending && (
           <div className="space-y-2">
             <div className="flex justify-end"><div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#1f3350] px-3.5 py-2 text-[16px] font-medium text-white">{pending.q}</div></div>
@@ -516,13 +549,26 @@ export const AiPanel: React.FC<{
       </div></div>
 
       <div className="border-t border-[#e5e1d8] bg-white px-4 pb-3 pt-2.5">
-        <div className={`flex items-end gap-2 rounded-xl border-2 border-[#d9d4c7] bg-white p-1.5 focus-within:border-[#1f3350] ${page ? 'mx-auto max-w-3xl' : ''}`}>
+        <div className={`flex items-end gap-2 rounded-xl border-2 border-[#d9d4c7] bg-white p-1.5 focus-within:border-[#1f3350]`}>
           <textarea value={q} rows={1} onChange={(e) => setQ(e.target.value)} placeholder={page ? '直接用白話問：例如「東海的新生註冊率和招生名額有沒有相關？」' : '問目前這個指標，或任何問題'}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(q); } }}
             className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[16.5px] outline-none" />
           <button type="button" onClick={() => ask(q)} disabled={!!pending} className="inline-flex items-center gap-1 rounded-lg bg-[#1f3350] px-3.5 py-2 text-[15.5px] font-semibold text-white disabled:opacity-50"><Send size={14} />送出</button>
         </div>
         <div className="mt-1 text-[13.5px] text-[#94a3b8]">AI 可能出錯，重要數字請核對資料表</div>
+      </div>
+      </div>
+      {page && (
+        <div className="table-scroll hidden min-w-0 flex-1 overflow-y-auto bg-[#f4f2ee] p-5 md:block">
+          {cur && cur.turns.length > 0 && cur.turns[sel ?? cur.turns.length - 1]?.plan ? (
+            <div className="mx-auto max-w-4xl">
+              <ResultCard turn={cur.turns[sel ?? cur.turns.length - 1]} tables={tables} onRerun={(sql) => rerun(sel ?? cur.turns.length - 1, sql)} part="detail" />
+            </div>
+          ) : (
+            <div className="flex h-full items-center justify-center text-[16px] text-[#94a3b8]">提問後，圖表、統計計算與資料表會顯示在這裡</div>
+          )}
+        </div>
+      )}
       </div>
     </aside>
   );

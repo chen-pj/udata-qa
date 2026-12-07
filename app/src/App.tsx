@@ -1,4 +1,5 @@
 import { DeptStrengths } from './components/DeptStrengths';
+import { StatsGuide } from './components/StatsGuide';
 import { DeptPicker } from './components/DeptPicker';
 import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
@@ -43,6 +44,8 @@ export default function App() {
   const [navTab, setNavTab] = useState<NavTab>('browse');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
+  const [inject, setInject] = useState<{ id: number; q: string } | null>(null);
+  const askAi = (q: string) => { setInject({ id: Date.now(), q }); setNavTab('ai'); };
   // 標題捲出畫面後，篩選列上方顯示精簡的指標名稱
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [titleHidden, setTitleHidden] = useState(false);
@@ -525,12 +528,13 @@ export default function App() {
           const items = [
             { key: 'browse', label: '資料瀏覽' },
             { key: 'dept', label: '學系優勢' },
-            { key: 'ai', label: 'AI 問答・統計' },
+            { key: 'stats', label: '統計分析' },
+            { key: 'ai', label: 'AI 問答' },
             { key: 'guide', label: '說明' },
           ] as { key: NavTab; label: string }[];
           return (
             <>
-              <nav className="hidden items-center gap-7 text-[17px] font-medium md:flex lg:gap-9">
+              <nav className="hidden items-center gap-7 font-serif-tc text-[17px] font-bold md:flex lg:gap-9">
                 {items.map((item) => {
                   const active = navTab === item.key;
                   return (
@@ -552,7 +556,7 @@ export default function App() {
                   onClick={() => setNavMenuOpen((v) => !v)}
                   aria-expanded={navMenuOpen}
                   aria-label="選單"
-                  className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e1d8] px-3 py-1.5 text-[16px] font-medium text-[#1f3350]"
+                  className="flex items-center gap-1.5 whitespace-nowrap font-serif-tc font-bold rounded-lg border border-[#e5e1d8] px-3 py-1.5 text-[16px] font-medium text-[#1f3350]"
                 >
                   {items.find((i) => i.key === navTab)?.label}
                   <ChevronDown className={`h-4 w-4 transition-transform ${navMenuOpen ? 'rotate-180' : ''}`} />
@@ -582,6 +586,7 @@ export default function App() {
       <AiPanel
         open={navTab === 'ai'}
         page
+        inject={inject}
         onClose={() => setNavTab('browse')}
         tables={tables}
         schools={schools}
@@ -704,6 +709,8 @@ export default function App() {
                   </div>
                 </section>
               )
+            ) : navTab === 'stats' ? (
+              <StatsGuide tables={tables} onAsk={askAi} />
             ) : navTab === 'ai' ? (
               <div />
             ) : navTab === 'guide' ? (

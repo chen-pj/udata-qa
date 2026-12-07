@@ -95,6 +95,94 @@ interface Dot {
   approx: boolean;
 }
 
+
+/** 瀏覽器沒有 WebGL（例如關閉了硬體加速）時改用的 2D 版本：同樣是暗色台灣地圖＋發光光點 */
+const BOUNDS = (() => {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const c of COUNTIES) for (const poly of c.polys) for (const [lon, lat] of poly) {
+    const [x, y] = proj(lon, lat);
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return { x0, x1, y0, y1 };
+})();
+function lerpHex(a: THREE.Color, b: THREE.Color, t: number) {
+  return `#${a.clone().lerp(b, t).getHexString()}`;
+}
+function Glow2D({ dots, focusCode, onHover, onFocusPos }: {
+  dots: Dot[];
+  focusCode: string;
+  onHover: (h: { dot: Dot; x: number; y: number } | null) => void;
+  onFocusPos: (p: { x: number; y: number } | null) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const layout = useRef<{ sx: (x: number) => number; sy: (y: number) => number; pts: { dot: Dot; px: number; py: number }[] }>({ sx: (x) => x, sy: (y) => y, pts: [] });
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const draw = () => {
+      const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext('2d')!;
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#0b1526';
+      ctx.fillRect(0, 0, w, h);
+      const padT = 90, padB = 40, padX = 30;
+      const k = Math.min((w - padX * 2) / (BOUNDS.x1 - BOUNDS.x0), (h - padT - padB) / (BOUNDS.y1 - BOUNDS.y0));
+      const ox = (w - (BOUNDS.x1 - BOUNDS.x0) * k) / 2, oy = padT + ((h - padT - padB) - (BOUNDS.y1 - BOUNDS.y0) * k) / 2;
+      const sx = (x: number) => ox + (x - BOUNDS.x0) * k;
+      const sy = (y: number) => oy + (BOUNDS.y1 - y) * k;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#17294a';
+      ctx.strokeStyle = 'rgba(63,106,168,.6)';
+      for (const c of COUNTIES) for (const poly of c.polys) {
+        ctx.beginPath();
+        poly.forEach(([lon, lat], i) => { const [x, y] = proj(lon, lat); i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)); });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      const sorted = [...dots].sort((a, b) => a.t - b.t);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const d of sorted) {
+        const isF = d.row.schoolCode === focusCode;
+        const r = isF ? 22 : 7 + d.t * 15;
+        const col = isF ? '#ff9a3c' : lerpHex(LOW, HIGH, d.t);
+        const g = ctx.createRadialGradient(sx(d.x), sy(d.y), 0, sx(d.x), sy(d.y), r);
+        g.addColorStop(0, col); g.addColorStop(0.25, col + 'aa'); g.addColorStop(1, col + '00');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(sx(d.x), sy(d.y), r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      const f = dots.find((d) => d.row.schoolCode === focusCode);
+      if (f) {
+        ctx.strokeStyle = '#ff9a3c'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y), 9, 0, Math.PI * 2); ctx.stroke();
+        onFocusPos({ x: sx(f.x), y: sy(f.y) });
+      } else onFocusPos(null);
+      layout.current = { sx, sy, pts: dots.map((d) => ({ dot: d, px: sx(d.x), py: sy(d.y) })) };
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(cv);
+    return () => ro.disconnect();
+  }, [dots, focusCode, onFocusPos]);
+  return (
+    <canvas
+      ref={ref}
+      className="h-full w-full"
+      onPointerMove={(e) => {
+        const r = ref.current!.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        let best: { dot: Dot; d: number } | null = null;
+        for (const p of layout.current.pts) {
+          const d = Math.hypot(p.px - mx, p.py - my);
+          if (d < 16 && (!best || d < best.d)) best = { dot: p.dot, d };
+        }
+        onHover(best ? { dot: best.dot, x: e.clientX, y: e.clientY } : null);
+      }}
+      onPointerLeave={() => onHover(null)}
+    />
+  );
+}
+
 export function GlowMapView({ rows, metricCol, year, peerGroupLabel, focusSchoolCode, isFullscreen, onToggleFullscreen }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState<Record<string, [number, number]> | null>(null);
@@ -346,8 +434,11 @@ export function GlowMapView({ rows, metricCol, year, peerGroupLabel, focusSchool
 
   return (
     <div className={wrapper}>
-      <div ref={mountRef} className="h-full w-full" />
-      {glError && <div className="absolute inset-0 flex items-center justify-center text-white/80">這台電腦的瀏覽器不支援 3D 顯示（WebGL）</div>}
+      {glError ? (
+        <Glow2D dots={dots} focusCode={focusSchoolCode} onHover={setHover} onFocusPos={setFocusLabel} />
+      ) : (
+        <div ref={mountRef} className="h-full w-full" />
+      )}
       {!coords && <div className="absolute inset-0 flex items-center justify-center text-[15px] text-white/70">載入地圖中…</div>}
 
       {/* 左上：說明與圖例 */}
@@ -364,12 +455,16 @@ export function GlowMapView({ rows, metricCol, year, peerGroupLabel, focusSchool
 
       {/* 右上：操作 */}
       <div className="absolute right-4 top-4 flex gap-2">
-        <button type="button" className={btn} onClick={() => apiRef.current?.reset(false)}>
-          <RotateCcw className="h-4 w-4" /> 斜視
-        </button>
-        <button type="button" className={btn} onClick={() => apiRef.current?.reset(true)}>
-          俯視
-        </button>
+        {!glError && (
+          <>
+            <button type="button" className={btn} onClick={() => apiRef.current?.reset(false)}>
+              <RotateCcw className="h-4 w-4" /> 斜視
+            </button>
+            <button type="button" className={btn} onClick={() => apiRef.current?.reset(true)}>
+              俯視
+            </button>
+          </>
+        )}
         <button type="button" className={btn} onClick={onToggleFullscreen}>
           {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           {isFullscreen ? '離開全螢幕' : '全螢幕'}
@@ -386,7 +481,7 @@ export function GlowMapView({ rows, metricCol, year, peerGroupLabel, focusSchool
 
       {/* 下方註記 */}
       <div className="pointer-events-none absolute bottom-3 left-4 right-4 text-[12px] text-white/45">
-        拖曳旋轉・滾輪縮放・右鍵平移｜金門、連江已移近本島（虛線框）｜學校位置：Wikidata
+        {glError ? '簡易 2D 版（這個瀏覽器沒開 WebGL）｜' : '拖曳旋轉・滾輪縮放・右鍵平移｜'}金門、連江已移近本島（虛線框）｜學校位置：Wikidata
         {approxCount > 0 ? `；${approxCount} 校無座標，以縣市中心附近概略標示` : ''}｜底圖：taiwan-atlas
       </div>
 
