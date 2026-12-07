@@ -18,6 +18,9 @@ import {
   DATA_BASE_URL,
 } from '../utils/catalogUtils';
 
+/** 放進 ExtraFilter.col 的特殊值：表示「取消勾選的學校＋系所」 */
+export const EXCLUDE_KEY = '__exclude';
+
 interface TableSchemaMeta {
   sqlTableName: string;
   columns: string[];
@@ -92,8 +95,37 @@ class DuckDBEngine {
       where.push('(' + pats.map(cond).join(' OR ') + ')');
     }
     for (const f of extra || []) {
+      if (f.col === EXCLUDE_KEY) {
+        // 使用者取消勾選的「學校＋系所」；value 是 JSON 陣列，每項為 學校代碼 + \u0001 + 系所名稱
+        if (meta.schoolCodeCol && meta.deptCol && f.value) {
+          const keys: string[] = JSON.parse(f.value);
+          if (keys.length)
+            where.push(`(TRIM(CAST(${this.quoteId(meta.schoolCodeCol)} AS VARCHAR)) || chr(1) || TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR))) NOT IN (${keys.map((k) => this.quoteLiteral(k)).join(',')})`);
+        }
+        continue;
+      }
       if (meta.columns.includes(f.col) && f.value) where.push(`CAST(${this.quoteId(f.col)} AS VARCHAR) = ${this.quoteLiteral(f.value)}`);
     }
+  }
+
+  /** 目前系名關鍵字比對到的「學校＋系所」清單（最新一年），讓使用者自己勾選要比較哪些 */
+  public async queryDeptMatches(params: {
+    table: CatalogTable; department: string; extra?: ExtraFilter[];
+  }): Promise<{ code: string; school: string; dept: string }[]> {
+    const { table, department, extra } = params;
+    const meta = await this.ensureTableLoaded(table);
+    const conn = await this.ensureInitialized();
+    if (!meta.schoolCodeCol || !meta.deptCol || !meta.schoolNameCol) return [];
+    const where: string[] = [];
+    this.applyCommonFilters(where, meta, department, (extra || []).filter((f) => f.col !== EXCLUDE_KEY));
+    if (meta.timeCol) {
+      const t = `CAST(${this.quoteId(meta.timeCol)} AS VARCHAR)`;
+      where.push(`${t} = (SELECT MAX(${t}) FROM "${meta.sqlTableName}")`);
+    }
+    const res = await conn.query(`SELECT DISTINCT TRIM(CAST(${this.quoteId(meta.schoolCodeCol)} AS VARCHAR)) AS code,
+        TRIM(CAST(${this.quoteId(meta.schoolNameCol)} AS VARCHAR)) AS school, TRIM(CAST(${this.quoteId(meta.deptCol)} AS VARCHAR)) AS dept
+      FROM "${meta.sqlTableName}" ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY 1, 3`);
+    return this.toRecords(res).map((r) => ({ code: String(r.code), school: String(r.school), dept: String(r.dept) }));
   }
 
   /** 系所層級沒選系所時：焦點學校自己各系的數值 */

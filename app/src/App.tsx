@@ -1,3 +1,5 @@
+import { DeptPicker } from './components/DeptPicker';
+import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FolderOpen, Menu } from 'lucide-react';
@@ -137,10 +139,18 @@ export default function App() {
       (c) => (c.name === '學制班別' || c.name === '日間/進修') && (c.values?.length ?? 0) > 1,
     );
   }, [selectedTable]);
-  const extraFilters = useMemo<ExtraFilter[]>(
+  // 學制／日夜間篩選（顯示在說明文字）
+  const progExtra = useMemo<ExtraFilter[]>(
     () => Object.entries(progFilters).filter(([, v]) => v).map(([col, value]) => ({ col, value })),
     [progFilters],
   );
+  // 使用者在清單中取消勾選的「學校＋系所」
+  const [excludedDepts, setExcludedDepts] = useState<Set<string>>(new Set());
+  const extraFilters = useMemo<ExtraFilter[]>(
+    () => (excludedDepts.size ? [...progExtra, { col: EXCLUDE_KEY, value: JSON.stringify([...excludedDepts]) }] : progExtra),
+    [progExtra, excludedDepts],
+  );
+  useEffect(() => setExcludedDepts(new Set()), [selectedDept, selectedTable?.id]);
   const deptMode = selectedTable?.levelLabel === '系所' && !selectedDept;
 
   const peerSchools = useMemo(
@@ -859,6 +869,16 @@ export default function App() {
                       </div>
                     )}
                   </div>
+                  {selectedTable?.levelLabel === '系所' && (
+                    <DeptPicker
+                      ready={dataStatus === 'ready'}
+                      table={selectedTable}
+                      department={selectedDept}
+                      extra={progExtra}
+                      excluded={excludedDepts}
+                      onChange={setExcludedDepts}
+                    />
+                  )}
                 </section>
 
                 {queryError && (
@@ -887,7 +907,7 @@ export default function App() {
                   focusSchoolName={focusSchoolName}
                   loading={queryLoading}
                   deptMode={deptMode}
-                  scopeNote={[...extraFilters.map((f) => f.value), selectedDept].filter(Boolean).join('・')}
+                  scopeNote={[...progExtra.map((f) => f.value), selectedDept].filter(Boolean).join('・')}
                 />
 
                 {/* 自選學校逐年比較 */}
@@ -901,7 +921,7 @@ export default function App() {
                   department={selectedTable?.levelLabel === '系所' ? selectedDept : undefined}
                   extra={extraFilters}
                   needDept={selectedTable?.levelLabel === '系所' && !selectedDept}
-                  scopeNote={extraFilters.map((f) => f.value).join('・')}
+                  scopeNote={progExtra.map((f) => f.value).join('・')}
                 />
 
                 {/* Data Table Card */}
