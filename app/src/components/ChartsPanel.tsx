@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
-// 3D 視覺（three.js）只在點到「3D 空間」時才下載，首頁不會變慢
-const ThreeSceneView = lazy(() => import('./ThreeSceneView').then((m) => ({ default: m.ThreeSceneView })));
+// 台灣光點地圖（three.js）只在點到「台灣地圖」時才下載，首頁不會變慢
+const GlowMapView = lazy(() => import('./GlowMapView').then((m) => ({ default: m.GlowMapView })));
 import type {
   CatalogColumn,
   ChartTabKey,
@@ -44,7 +44,7 @@ const CHART_TABS: { key: ChartTabKey; label: string }[] = [
   { key: 'distribution', label: '分布' },
   { key: 'composition', label: '組成' },
   { key: 'relationship', label: '關係' },
-  { key: 'scene3d', label: '3D 空間' },
+  { key: 'scene3d', label: '台灣地圖' },
 ];
 
 const DONUT_PALETTE = [
@@ -432,7 +432,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
             </select>
           </div>
 
-          {(activeTab === 'relationship' || activeTab === 'scene3d') && (
+          {activeTab === 'relationship' && (
             <div className="flex items-center gap-2">
               <label
                 htmlFor="secondary-metric-select"
@@ -468,11 +468,10 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
             </div>
           </div>
         ) : activeTab === 'scene3d' ? (
-          <Suspense fallback={<div className="flex h-[360px] items-center justify-center text-[14.5px] text-[#64748b]">載入 3D 視覺中…</div>}>
-            <ThreeSceneView
+          <Suspense fallback={<div className="flex h-[360px] items-center justify-center text-[14.5px] text-[#64748b]">載入地圖中…</div>}>
+            <GlowMapView
               rows={rankingRows}
               metricCol={selectedMetric}
-              secondaryCol={secondaryMetric}
               year={year}
               peerGroupLabel={peerGroupLabel}
               focusSchoolCode={focusSchoolCode}

@@ -482,11 +482,11 @@ export default function App() {
         reason: '同張報表須具備兩個以上數值欄位',
       },
       scene3d: {
-        enabled: rankingRows.length > 0,
-        reason: '需有比較學校數值方可顯示 3D 空間舞台',
+        enabled: !deptMode && rankingRows.length > 0,
+        reason: deptMode ? '本校各系都在同一個位置，請先輸入系名改看各校' : '需有比較學校數值',
       },
     };
-  }, [availableYears.length, trendPoints.length, selectedTable, metricCols, composition.slices.length, rankingRows.length]);
+  }, [availableYears.length, trendPoints.length, selectedTable, metricCols, composition.slices.length, rankingRows.length, deptMode]);
 
   // Keep active chart tab valid when switching indicators
   useEffect(() => {
