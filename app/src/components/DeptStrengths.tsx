@@ -32,8 +32,11 @@ interface Indicator {
 }
 
 const BASE = `substr(CAST("系所代碼" AS VARCHAR),1,4)`;
-const mk = (body: string) => `SELECT TRIM(CAST("學校統計處代碼" AS VARCHAR)) AS code, TRIM("學校名稱") AS school, TRIM(CAST("系所代碼" AS VARCHAR)) AS dcode,
-  TRIM("系所名稱") AS dname, "學校類別" AS stype, y, v, n FROM (${body}) t WHERE v IS NOT NULL`;
+// 同一學校、同一系所代碼底下常有專班、國際學士班等不同名稱的列，合併成一列（比率以人數加權），避免同一個系被算兩次
+const mk = (body: string) => `SELECT code, arg_max(school, n) AS school, dcode, arg_max(dname, n) AS dname, arg_max(stype, n) AS stype, MAX(y) AS y,
+  CASE WHEN SUM(n) > 0 THEN SUM(v * n) / SUM(n) ELSE AVG(v) END AS v, SUM(n) AS n
+  FROM (SELECT TRIM(CAST("學校統計處代碼" AS VARCHAR)) AS code, TRIM("學校名稱") AS school, TRIM(CAST("系所代碼" AS VARCHAR)) AS dcode,
+    TRIM("系所名稱") AS dname, "學校類別" AS stype, y, v, COALESCE(n, 0) AS n FROM (${body}) t WHERE v IS NOT NULL) GROUP BY code, dcode`;
 
 const INDICATORS: Indicator[] = [
   {
@@ -44,35 +47,45 @@ const INDICATORS: Indicator[] = [
   },
   {
     id: 'suspend', name: '休學率', unit: '%', better: 'low', tableId: 'stat_suspend_student_new', desc: '在學學生數',
-    sql: (lv) => mk(`SELECT "學校統計處代碼","學校名稱","系所代碼","系所名稱","學校類別", CAST("學年度" AS INTEGER) AS y,
+    sql: (lv) => mk(`SELECT "學校統計處代碼", arg_max("學校名稱", "在學學生數") AS "學校名稱", "系所代碼", arg_max("系所名稱", "在學學生數") AS "系所名稱",
+        arg_max("學校類別", "在學學生數") AS "學校類別", CAST(MAX("學年度") AS INTEGER) AS y,
         SUM("於學年底處於休學狀態之人數-總計") * 100.0 / NULLIF(SUM("在學學生數"), 0) AS v, SUM("在學學生數") AS n
       FROM stat_suspend_student_new WHERE "學制班別" = '${lv}'
       AND CAST("學年度" AS INTEGER) = (SELECT MAX(CAST("學年度" AS INTEGER)) FROM stat_suspend_student_new)
-      GROUP BY ALL`),
+      GROUP BY "學校統計處代碼", "系所代碼"
+      -- 有些系的專班（例：五年制）只有休學／退學人數、在學人數卻是 0，分母對不上，這種系不列入
+      HAVING SUM(CASE WHEN "在學學生數" = 0 AND "於學年底處於休學狀態之人數-總計" > 0 THEN 1 ELSE 0 END) = 0`),
   },
   {
     id: 'dropout', name: '退學率（每學期）', unit: '%', better: 'low', tableId: 'stat_drop_out_student_new', desc: '在學學生數',
-    sql: (lv) => mk(`SELECT "學校統計處代碼","學校名稱","系所代碼","系所名稱","學校類別", CAST("學年度" AS INTEGER) AS y,
+    sql: (lv) => mk(`SELECT "學校統計處代碼", arg_max("學校名稱", "在學學生數") AS "學校名稱", "系所代碼", arg_max("系所名稱", "在學學生數") AS "系所名稱",
+        arg_max("學校類別", "在學學生數") AS "學校類別", CAST(MAX("學年度") AS INTEGER) AS y,
         SUM("學期間退學人數-總計") * 100.0 / NULLIF(SUM("在學學生數"), 0) AS v, SUM("在學學生數") / COUNT(DISTINCT "學期") AS n
       FROM stat_drop_out_student_new WHERE "學制班別" = '${lv}'
       AND CAST("學年度" AS INTEGER) = (SELECT MAX(CAST("學年度" AS INTEGER)) FROM stat_drop_out_student_new)
-      GROUP BY ALL`),
+      GROUP BY "學校統計處代碼", "系所代碼"
+      -- 有些系的專班（例：五年制）只有休學／退學人數、在學人數卻是 0，分母對不上，這種系不列入
+      HAVING SUM(CASE WHEN "在學學生數" = 0 AND "學期間退學人數-總計" > 0 THEN 1 ELSE 0 END) = 0`),
   },
   {
     id: 'foreign', name: '外國學生比率', unit: '%', better: 'high', tableId: 'stat_foreign_student', desc: '在學學生數',
-    sql: (lv) => mk(`SELECT s.*, CAST(s."學年度" AS INTEGER) AS y, COALESCE(f."外國學生數之在學比率(%)", 0) AS v, s."在學學生數小計" AS n
-      FROM stat_student s LEFT JOIN stat_foreign_student f ON f."學年度" = s."學年度" AND f."學校統計處代碼" = s."學校統計處代碼"
-        AND f."系所代碼" = s."系所代碼" AND f."學制班別(日間)" = s."學制班別"
-      WHERE s."學制班別" = '${lv}'
-      AND CAST(s."學年度" AS INTEGER) = (SELECT MAX(CAST("學年度" AS INTEGER)) FROM stat_foreign_student)`),
+    sql: (lv) => mk(`SELECT s."學校統計處代碼" AS "學校統計處代碼", arg_max(s."學校名稱", s."在學學生數小計") AS "學校名稱", s."系所代碼" AS "系所代碼",
+        arg_max(s."系所名稱", s."在學學生數小計") AS "系所名稱", arg_max(s."學校類別", s."在學學生數小計") AS "學校類別", CAST(MAX(s."學年度") AS INTEGER) AS y,
+        COALESCE(MAX(f.c), 0) * 100.0 / NULLIF(SUM(s."在學學生數小計"), 0) AS v, SUM(s."在學學生數小計") AS n
+      FROM stat_student s LEFT JOIN (SELECT "學年度", "學校統計處代碼", "系所代碼", "學制班別(日間)", SUM("外國學生小計") AS c FROM stat_foreign_student GROUP BY ALL) f
+        ON f."學年度" = s."學年度" AND f."學校統計處代碼" = s."學校統計處代碼" AND f."系所代碼" = s."系所代碼" AND f."學制班別(日間)" = s."學制班別"
+      WHERE s."學制班別" = '${lv}' AND CAST(s."學年度" AS INTEGER) = (SELECT MAX(CAST("學年度" AS INTEGER)) FROM stat_foreign_student)
+      GROUP BY s."學校統計處代碼", s."系所代碼", s."學年度"`),
   },
   {
     id: 'outland', name: '境外學位生比率', unit: '%', better: 'high', tableId: 'stat_outland_student', desc: '在學學生數',
-    sql: (lv) => mk(`SELECT s.*, CAST(s."學年度" AS INTEGER) AS y, COALESCE(f."境外學位生數之在學比率(%)", 0) AS v, s."在學學生數小計" AS n
-      FROM stat_student s LEFT JOIN stat_outland_student f ON f."學年度" = s."學年度" AND f."學校統計處代碼" = s."學校統計處代碼"
-        AND f."系所代碼" = s."系所代碼" AND f."學制班別(日間)" = s."學制班別"
-      WHERE s."學制班別" = '${lv}'
-      AND CAST(s."學年度" AS INTEGER) = (SELECT MAX(CAST("學年度" AS INTEGER)) FROM stat_outland_student)`),
+    sql: (lv) => mk(`SELECT s."學校統計處代碼" AS "學校統計處代碼", arg_max(s."學校名稱", s."在學學生數小計") AS "學校名稱", s."系所代碼" AS "系所代碼",
+        arg_max(s."系所名稱", s."在學學生數小計") AS "系所名稱", arg_max(s."學校類別", s."在學學生數小計") AS "學校類別", CAST(MAX(s."學年度") AS INTEGER) AS y,
+        COALESCE(MAX(f.c), 0) * 100.0 / NULLIF(SUM(s."在學學生數小計"), 0) AS v, SUM(s."在學學生數小計") AS n
+      FROM stat_student s LEFT JOIN (SELECT "學年度", "學校統計處代碼", "系所代碼", "學制班別(日間)", SUM("境外學位生數小計") AS c FROM stat_outland_student GROUP BY ALL) f
+        ON f."學年度" = s."學年度" AND f."學校統計處代碼" = s."學校統計處代碼" AND f."系所代碼" = s."系所代碼" AND f."學制班別(日間)" = s."學制班別"
+      WHERE s."學制班別" = '${lv}' AND CAST(s."學年度" AS INTEGER) = (SELECT MAX(CAST("學年度" AS INTEGER)) FROM stat_outland_student)
+      GROUP BY s."學校統計處代碼", s."系所代碼", s."學年度"`),
   },
 ];
 
@@ -181,7 +194,7 @@ export function DeptStrengths({ ready, tables, schools, focusSchoolCode, focusSc
       const me = all.find((r) => r.code === focusSchoolCode && r.dcode === dcode);
       if (!me) return { ind, me: null as Row | null, n: all.length, rank: 0, med: 0, best: 0, ratio: 0, small: false, ranked: false, all };
       const vals = all.map((r) => r.v);
-      const better = vals.filter((x) => (ind.better === 'high' ? x > me.v : x < me.v)).length;
+      const better = vals.filter((x) => (ind.better === 'high' ? x > me.v + 1e-6 : x < me.v - 1e-6)).length;
       const rank = better + 1;
       const ranked = all.length >= MIN_PEERS;
       return {
