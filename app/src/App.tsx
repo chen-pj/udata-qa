@@ -516,7 +516,7 @@ export default function App() {
           </span>
         </div>
 
-        <nav className="flex items-center gap-6 sm:gap-8 text-sm font-medium shrink-0">
+        <nav className="flex items-center gap-6 sm:gap-8 text-[17px] font-medium shrink-0">
           {(
             [
               { key: 'browse', label: '資料瀏覽' },
@@ -529,7 +529,7 @@ export default function App() {
                 key={item.key}
                 type="button"
                 onClick={() => setNavTab(item.key)}
-                className={`relative py-4 transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative py-4 transition-colors whitespace-nowrap shrink-0 outline-none focus-visible:text-[#1f3350] focus-visible:underline ${
                   active
                     ? 'font-semibold text-[#1f3350]'
                     : 'text-[#64748b] hover:text-[#1f3350]'
@@ -546,7 +546,7 @@ export default function App() {
             type="button"
             onClick={() => setAiOpen((v) => !v)}
             aria-expanded={aiOpen}
-            className={`ml-2 rounded-full border px-4 py-1.5 font-serif-tc text-[16.5px] font-semibold transition-colors whitespace-nowrap ${
+            className={`ml-2 rounded-full border px-4 py-1.5 font-serif-tc text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-[#c9a54c]/50 font-semibold transition-colors whitespace-nowrap ${
               aiOpen ? 'border-[#1f3350] bg-[#1f3350] text-white' : 'border-[#c9a54c] text-[#1f3350] hover:bg-[#faf6ec]'
             }`}
           >
