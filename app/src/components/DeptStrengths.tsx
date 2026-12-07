@@ -265,42 +265,49 @@ export function DeptStrengths({ ready, tables, schools, focusSchoolCode, focusSc
         <p className="mt-1 text-[15px] text-[#64748b]">選一個系，只和教育部分類相同學類的系所比較，看哪些公開指標表現較好、哪些較弱。</p>
       </header>
 
-      <section className="rounded-2xl border border-[#e5e1d8] bg-white p-5 shadow-[0_2px_12px_rgba(31,51,80,0.04)]">
-        <div className="flex flex-wrap items-center gap-3 text-[15px]">
-          <label className="text-[#64748b]">學制</label>
-          <select value={level} onChange={(e) => setLevel(e.target.value as Level)} className="rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+      <aside className="flex flex-col gap-3 rounded-2xl border border-[#e5e1d8] bg-white p-4 shadow-[0_2px_12px_rgba(31,51,80,0.04)] lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-6rem)] lg:w-[320px] lg:shrink-0 lg:self-start">
+        <div>
+          <label className="mb-1 block text-[14px] font-medium text-[#64748b]">學制</label>
+          <select value={level} onChange={(e) => setLevel(e.target.value as Level)} className="w-full rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[15.5px]">
             {LEVELS.map((l) => <option key={l}>{l}</option>)}
           </select>
-          <label className="ml-2 text-[#64748b]">{short(focusSchoolName)}的系所</label>
-          <select value={dcode} onChange={(e) => setDcode(e.target.value)} className="min-w-[240px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5">
+        </div>
+        <div>
+          <label className="mb-1 block text-[14px] font-medium text-[#64748b]">{short(focusSchoolName)}的系所</label>
+          <select value={dcode} onChange={(e) => setDcode(e.target.value)} className="w-full rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[15.5px]">
             {depts.map((d) => <option key={d.dcode} value={d.dcode}>{d.dname}</option>)}
           </select>
         </div>
         {focusDept && (
-          <p className="mt-3 text-[14.5px] text-[#475569]">
+          <p className="text-[13.5px] leading-relaxed text-[#475569]">
             同類定義：系所代碼前 4 碼同為 <b>{dcode.slice(0, 4)}</b>（教育部學科標準分類的學類）、同學校類別、同學制
             {peers.length > 0 && <>，共 {new Set(peers.map((p) => p.code)).size} 校 {peers.length} 個系所</>}。
           </p>
         )}
         {peers.length > 0 && (
-          <details className="mt-3">
-            <summary className="cursor-pointer text-[14.5px] text-[#2f80ed]">看同類有哪些系所，不想比的可以取消勾選</summary>
-            <div className="mt-2 max-h-[240px] overflow-y-auto rounded-lg border border-[#ece8df] p-2">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="mb-1 text-[14px] font-medium text-[#64748b]">同類系所（不想比的取消勾選）</div>
+            <div className="max-h-[260px] overflow-y-auto rounded-lg border border-[#ece8df] p-2 lg:max-h-none lg:flex-1">
               {peers.map((p) => {
                 const mine = p.code === focusSchoolCode && p.dcode === dcode;
                 return (
-                  <label key={key(p)} className="flex cursor-pointer items-center gap-2 py-1 text-[14px] text-[#334155]">
-                    <input type="checkbox" disabled={mine} checked={mine || !excluded.has(key(p))} onChange={() => toggle(key(p))} className="h-4 w-4 accent-[#1f3350]" />
-                    <span className="w-[120px] shrink-0 font-medium text-[#1f3350]">{short(p.school)}</span>
-                    {p.dname}{mine && <span className="rounded bg-[#e07a2e] px-1.5 text-[12px] text-white">本校</span>}
+                  <label key={key(p)} className="flex cursor-pointer items-start gap-2 py-1 text-[14px] leading-snug text-[#334155]">
+                    <input type="checkbox" disabled={mine} checked={mine || !excluded.has(key(p))} onChange={() => toggle(key(p))} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1f3350]" />
+                    <span>
+                      <span className="font-medium text-[#1f3350]">{short(p.school)}</span>
+                      <span className="text-[#64748b]"> {p.dname}</span>
+                      {mine && <span className="ml-1 rounded bg-[#e07a2e] px-1.5 text-[12px] text-white">本校</span>}
+                    </span>
                   </label>
                 );
               })}
             </div>
-          </details>
+          </div>
         )}
-      </section>
+      </aside>
 
+      <div className="min-w-0 flex-1 space-y-5">
       {error && <div className="rounded-xl border border-[#e07a2e]/40 bg-[#e07a2e]/10 px-4 py-3 text-[14.5px] text-[#9a4a12]">{error}</div>}
       {loading && <div className="py-10 text-center text-[15px] text-[#64748b]">計算中…（第一次會下載幾張報表，約需十幾秒）</div>}
 
@@ -338,6 +345,8 @@ export function DeptStrengths({ ready, tables, schools, focusSchoolCode, focusSc
           )}
         </>
       )}
+      </div>
+      </div>
     </div>
   );
 }
