@@ -417,7 +417,7 @@ export const AiPanel: React.FC<{
   }
 
   const suggestions = view
-    ? [`東海的${view.name}近幾年變化`, `${view.peer}${view.name}前 10 名`, `中部私立一般大學中，東海的${view.name}排第幾`]
+    ? [`東海的${view.name}近幾年變化`, `${view.peer}${view.name}前 10 名`, `公立和私立學校的${view.name}有沒有顯著差異？`]
     : ['東海的新生註冊率和招生名額有沒有相關？', '公立和私立大學的新生註冊率有沒有顯著差異？', '東海大學近五年日間學士班新生註冊率', '全國一般大學的生師比排名，東海排第幾？', '社會工作學系在各校的在學學生數（最新學年度）'];
 
   if (!open) return null;
@@ -482,6 +482,11 @@ export const AiPanel: React.FC<{
         {!cur && !pending && (
           <div className="rounded-xl border border-[#e5e1d8] bg-white p-4">
             {view && <p className="mb-2 text-[15px] text-[#64748b]">目前畫面：<b className="text-[#1f3350]">{view.name}</b>（{view.level}・{view.year}・{view.peer}），直接問「那私立的呢？」也可以。</p>}
+            <div className="mb-3 flex flex-wrap gap-2 text-[14.5px]">
+              {['查資料・排名', '趨勢圖', '統計分析：相關・回歸・差異・趨勢檢定'].map((t) => (
+                <span key={t} className="rounded-full border border-[#c9a54c]/60 bg-[#faf6ec] px-3 py-1 font-medium text-[#1f3350]">{t}</span>
+              ))}
+            </div>
             <p className="mb-1.5 font-serif-tc text-[16.5px] font-bold text-[#1f3350]">可以這樣問</p>
             <ul className="space-y-1.5 text-[16px]">
               {suggestions.map((s) => <li key={s}><button type="button" onClick={() => ask(s)} className="text-left text-[#1f3350] hover:text-[#1f6bd1] hover:underline">・{s}</button></li>)}

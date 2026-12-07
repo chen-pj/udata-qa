@@ -3,7 +3,7 @@ import { DeptPicker } from './components/DeptPicker';
 import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronRight, FolderOpen, Menu } from 'lucide-react';
+import { ChevronDown, ChevronRight, FolderOpen, Menu } from 'lucide-react';
 import { AiPanel } from './components/AiPanel';
 import { ChartsPanel } from './components/ChartsPanel';
 import { DataTableCard } from './components/DataTableCard';
@@ -42,6 +42,7 @@ import {
 export default function App() {
   const [navTab, setNavTab] = useState<NavTab>('browse');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
   // 標題捲出畫面後，篩選列上方顯示精簡的指標名稱
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [titleHidden, setTitleHidden] = useState(false);
@@ -503,7 +504,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f2ee] text-[#1f2937]">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-6 border-b border-[#e5e1d8] bg-white px-4 sm:px-6">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#e5e1d8] bg-white px-4 sm:px-6">
         <div className="flex items-center gap-3 min-w-0">
           {navTab === 'browse' && (
             <button
@@ -515,40 +516,68 @@ export default function App() {
               <Menu className="h-5 w-5" />
             </button>
           )}
-          <span className="font-serif-tc text-lg sm:text-xl font-bold tracking-tight text-[#1f3350] whitespace-nowrap shrink-0">
+          <span className="font-serif-tc text-[17px] sm:text-xl font-bold tracking-tight text-[#1f3350] whitespace-nowrap truncate">
             東海大學｜校務公開資料
           </span>
         </div>
 
-        <nav className="flex items-center gap-6 sm:gap-8 text-[17px] font-medium shrink-0">
-          {(
-            [
-              { key: 'browse', label: '資料瀏覽' },
-              { key: 'dept', label: '學系優勢' },
-              { key: 'ai', label: 'AI 問答' },
-              { key: 'guide', label: '說明' },
-            ] as { key: NavTab; label: string }[]
-          ).map((item) => {
-            const active = navTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setNavTab(item.key)}
-                className={`relative py-4 transition-colors whitespace-nowrap shrink-0 outline-none focus-visible:text-[#1f3350] focus-visible:underline ${
-                  active
-                    ? 'font-semibold text-[#1f3350]'
-                    : 'text-[#64748b] hover:text-[#1f3350]'
-                }`}
-              >
-                {item.label}
-                {active && (
-                  <span className="absolute right-0 bottom-0 left-0 h-0.5 bg-[#c9a54c]" />
+        {(() => {
+          const items = [
+            { key: 'browse', label: '資料瀏覽' },
+            { key: 'dept', label: '學系優勢' },
+            { key: 'ai', label: 'AI 問答・統計' },
+            { key: 'guide', label: '說明' },
+          ] as { key: NavTab; label: string }[];
+          return (
+            <>
+              <nav className="hidden items-center gap-7 text-[17px] font-medium md:flex lg:gap-9">
+                {items.map((item) => {
+                  const active = navTab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setNavTab(item.key)}
+                      className={`relative whitespace-nowrap py-4 outline-none transition-colors focus-visible:underline ${active ? 'text-[#1f3350]' : 'text-[#64748b] hover:text-[#1f3350]'}`}
+                    >
+                      {item.label}
+                      {active && <span className="absolute right-0 bottom-0 left-0 h-0.5 bg-[#c9a54c]" />}
+                    </button>
+                  );
+                })}
+              </nav>
+              <div className="relative md:hidden">
+                <button
+                  type="button"
+                  onClick={() => setNavMenuOpen((v) => !v)}
+                  aria-expanded={navMenuOpen}
+                  aria-label="選單"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#e5e1d8] px-3 py-1.5 text-[16px] font-medium text-[#1f3350]"
+                >
+                  {items.find((i) => i.key === navTab)?.label}
+                  <ChevronDown className={`h-4 w-4 transition-transform ${navMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {navMenuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setNavMenuOpen(false)} />
+                    <div className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-[#e5e1d8] bg-white py-1 shadow-lg">
+                      {items.map((item) => (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => { setNavTab(item.key); setNavMenuOpen(false); }}
+                          className={`block w-full px-4 py-3 text-left text-[17px] ${navTab === item.key ? 'bg-[#faf6ec] font-semibold text-[#1f3350]' : 'text-[#475569]'}`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
                 )}
-              </button>
-            );
-          })}
-        </nav>
+              </div>
+            </>
+          );
+        })()}
       </header>
       <AiPanel
         open={navTab === 'ai'}
