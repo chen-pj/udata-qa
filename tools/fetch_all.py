@@ -33,11 +33,20 @@ HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 CODE_RE = re.compile(r"^([學教研校財評]\d+(?:-\d+)?)\.?\s*")
 
 
-def get(url, tries=3):
+def get(url, tries=4, deadline=300):
+    # 平台偶爾會很慢地一點一點回傳，單靠 socket timeout 會卡很久；整個檔案超過 deadline 秒就重來
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r:
-                return r.read()
+            start = time.time()
+            buf = bytearray()
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                while True:
+                    chunk = r.read(65536)
+                    if not chunk:
+                        return bytes(buf)
+                    buf += chunk
+                    if time.time() - start > deadline:
+                        raise TimeoutError("超過 %d 秒仍未下載完" % deadline)
         except Exception as e:  # noqa: BLE001
             if i == tries - 1:
                 raise
