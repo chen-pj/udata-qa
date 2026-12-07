@@ -1,3 +1,4 @@
+import { DeptStrengths } from './components/DeptStrengths';
 import { DeptPicker } from './components/DeptPicker';
 import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
@@ -530,6 +531,7 @@ export default function App() {
           {(
             [
               { key: 'browse', label: '資料瀏覽' },
+              { key: 'dept', label: '學系優勢' },
               { key: 'guide', label: '說明' },
             ] as { key: NavTab; label: string }[]
           ).map((item) => {
@@ -694,6 +696,14 @@ export default function App() {
                 tableCount={tables.length}
                 schoolCount={schools.length}
                 onSelectLocalFolder={handleSelectLocalFolder}
+              />
+            ) : navTab === 'dept' ? (
+              <DeptStrengths
+                ready={dataStatus === 'ready'}
+                tables={tables}
+                schools={schools}
+                focusSchoolCode={focusSchoolCode}
+                focusSchoolName={focusSchoolName}
               />
             ) : (
               /* 資料瀏覽主畫面 */
