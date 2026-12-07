@@ -80,9 +80,14 @@ class DuckDBEngine {
       // 4 個字以上的寫法夠明確，出現在系名任何位置都算；
       // 短關鍵字（例「化學」）要出現在系名開頭或「與、及、暨、、、應用」之後，避免「日本語言文化學系」被當成化學系
       const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // 4 字以上：前兩字要相連，其餘每個字之間最多隔 4 個字（輸入「環境工程學系」也找得到「環境科學與工程學系」）
+      const fuzzy = (p: string) => {
+        const cs = [...p];
+        return esc(cs.slice(0, 2).join('')) + cs.slice(2).map((c) => '.{0,4}' + esc(c)).join('');
+      };
       const cond = (p: string) =>
         p.length >= 4
-          ? `${dc} LIKE ${this.quoteLiteral('%' + p + '%')}`
+          ? `regexp_matches(${dc}, ${this.quoteLiteral(fuzzy(p))})`
           : `regexp_matches(${dc}, ${this.quoteLiteral('(^|與|及|暨|、|應用|\\()' + esc(p))})`;
       where.push('(' + pats.map(cond).join(' OR ') + ')');
     }
