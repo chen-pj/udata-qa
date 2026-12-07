@@ -120,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Multi-expandable Category Tree */}
-        <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-3 space-y-1.5">
+        <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-3 pt-0 space-y-1.5">
           {categorized.length === 0 ? (
             <div className="px-3 py-8 text-center text-[14.5px] text-white/55">
               {groups.length === 0 ? '尚未載入報表目錄' : '找不到符合關鍵字的指標'}
@@ -129,11 +129,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             categorized.map(({ category, items }) => {
               const isExpanded = isSearching || expandedCategories.has(category);
               return (
-                <div key={category}>
+                <div key={category} className="pt-0">
                   <button
                     type="button"
                     onClick={() => toggleCategory(category)}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[14.5px] font-semibold text-white/90 transition-colors hover:bg-white/10"
+                    className="sticky top-0 z-10 flex w-full items-center justify-between rounded-lg bg-[#1f3350] px-2.5 py-2 text-left text-[14.5px] font-semibold text-white/90 transition-colors hover:bg-[#2a4262]"
                   >
                     <span className="flex items-center gap-2">
                       {isExpanded ? (
