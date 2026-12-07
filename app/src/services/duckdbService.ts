@@ -108,6 +108,30 @@ class DuckDBEngine {
     }
   }
 
+  /** 統計分析用：學校 × 學年度的面板資料（比率欄位取平均、其餘取加總），只含指定學校 */
+  public async queryPanel(params: {
+    table: CatalogTable; cols: CatalogColumn[]; codes: string[];
+  }): Promise<{ c: string; y: number; v: Record<string, number | null> }[]> {
+    const { table, cols, codes } = params;
+    const meta = await this.ensureTableLoaded(table);
+    const conn = await this.ensureInitialized();
+    if (!meta.schoolCodeCol || !meta.timeCol || cols.length === 0 || codes.length === 0) return [];
+    const sCode = this.quoteId(meta.schoolCodeCol);
+    const tCol = this.quoteId(meta.timeCol);
+    const sel = cols
+      .map((c, i) => `${isRateColumn(c) ? 'AVG' : 'SUM'}(TRY_CAST(REPLACE(CAST(${this.quoteId(c.name)} AS VARCHAR), ',', '') AS DOUBLE)) AS m${i}`)
+      .join(', ');
+    const sql = `SELECT TRIM(CAST(${sCode} AS VARCHAR)) AS code, TRY_CAST(REGEXP_REPLACE(CAST(${tCol} AS VARCHAR), '[^0-9]', '', 'g') AS INTEGER) AS yr, ${sel}
+      FROM "${meta.sqlTableName}"
+      WHERE TRIM(CAST(${sCode} AS VARCHAR)) IN (${codes.map((c) => this.quoteLiteral(c)).join(',')}) AND ${tCol} IS NOT NULL
+      GROUP BY 1, 2 HAVING yr IS NOT NULL`;
+    return this.toRecords(await conn.query(sql)).map((r) => ({
+      c: String(r.code),
+      y: Number(r.yr),
+      v: Object.fromEntries(cols.map((c, i) => [c.name, r[`m${i}`] == null ? null : Number(r[`m${i}`])])),
+    }));
+  }
+
   /** 目前系名關鍵字比對到的「學校＋系所」清單（最新一年），讓使用者自己勾選要比較哪些 */
   public async queryDeptMatches(params: {
     table: CatalogTable; department: string; extra?: ExtraFilter[];

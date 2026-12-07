@@ -1,4 +1,4 @@
-export type NavTab = 'browse' | 'dept' | 'ai' | 'guide';
+export type NavTab = 'browse' | 'stats' | 'dept' | 'ai' | 'guide';
 
 export type ChartTabKey =
   | 'ranking'

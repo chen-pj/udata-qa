@@ -1,4 +1,5 @@
 import { DeptStrengths } from './components/DeptStrengths';
+import { StatsView } from './components/StatsView';
 import { DeptPicker } from './components/DeptPicker';
 import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
@@ -531,6 +532,7 @@ export default function App() {
           {(
             [
               { key: 'browse', label: '資料瀏覽' },
+              { key: 'stats', label: '統計分析' },
               { key: 'dept', label: '學系優勢' },
               { key: 'guide', label: '說明' },
             ] as { key: NavTab; label: string }[]
@@ -696,6 +698,14 @@ export default function App() {
                 tableCount={tables.length}
                 schoolCount={schools.length}
                 onSelectLocalFolder={handleSelectLocalFolder}
+              />
+            ) : navTab === 'stats' ? (
+              <StatsView
+                ready={dataStatus === 'ready'}
+                tables={tables}
+                schools={schools}
+                focusSchoolCode={focusSchoolCode}
+                focusSchoolName={focusSchoolName}
               />
             ) : navTab === 'dept' ? (
               <DeptStrengths
