@@ -9,6 +9,10 @@ import { TUNGHAI_CODE } from '../utils/catalogUtils';
 export const AI_API = 'https://api.ithu.tw/v1';
 const PREFERRED_MODELS = ['vibe'];
 export const MAX_ROWS = 500;
+export const MAX_ROWS_STAT = 4000;
+/** 問題是否需要統計檢定／回歸等計算（這類問題會交給 Python） */
+export const isStatQuestion = (q: string) =>
+  /相關|回歸|迴歸|顯著|檢定|有沒有差|是否有差|有差異|差異分析|趨勢分析|影響|預測|ANOVA|t ?檢定|標準差|標準化|解釋力|關聯|是否上升|是否下降|變異|信賴區間|p ?值|效果量|顯著性/i.test(q);
 
 export interface ChartSpec {
   type?: 'bar' | 'hbar' | 'line' | 'scatter' | 'none';
@@ -18,6 +22,7 @@ export interface ChartSpec {
 }
 export interface Plan {
   sql: string;
+  py?: { code: string; out: string };
   title?: string;
   chart?: ChartSpec;
   notes?: string;
@@ -314,8 +319,12 @@ ${rest.map((t) => tableLine(t, false)).join('\n')}`;
 export async function writeSQL(q: string, ids: string[], env: AskEnv, fix?: { raw: string; msg: string }): Promise<Plan> {
   const byId = new Map(env.tables.map((t) => [t.id, t]));
   const fence = '```';
+  const stat = isStatQuestion(q)
+    ? `
+【統計問題】這題之後會由 Python 做檢定／迴歸，所以 SQL 只負責取出「未彙總的明細資料」：一列一個學校（或學校×學年度、學校×系所），保留要分析的數值欄與分組欄（"學校名稱"、"學校統計處代碼"、"設立別"、年度等），不要 GROUP 成單一數字、不要排名。最多 ${MAX_ROWS_STAT} 列。要和同類比較時，納入「一般大學」全部學校，並保留本校。`
+    : '';
   const sys = `你是資料分析師，把使用者的問題寫成 DuckDB SQL，並決定圖表。
-${RULES}
+${RULES}${stat}
 
 可用的表與欄位：
 ${schemaOf(ids, byId)}
@@ -345,6 +354,28 @@ ${fence}
   return { ...meta, sql, raw, tables: ids };
 }
 
+export async function writePython(
+  q: string, cols: string[], rows: Record<string, unknown>[], env: AskEnv, fix?: { code: string; err: string },
+): Promise<string> {
+  const fence = '```';
+  const types = cols.map((c) => `${c}（${rows.some((r) => typeof r[c] === 'number') ? '數值' : '文字'}）`).join('、');
+  const sys = `你是統計分析師。使用者問了一個需要統計計算的問題，資料已查好，放在 pandas DataFrame 變數 df（共 ${rows.length} 列）。
+請寫一段 Python 程式來回答，已經匯入好：pd、np、stats（scipy.stats）、sm（statsmodels.api）、smf（statsmodels.formula.api）。不要再 import、不要讀寫檔案、不要畫圖。
+欄位：${types}
+前幾列：${JSON.stringify(rows.slice(0, 5).map((r) => cols.map((c) => r[c])))}
+規則：
+- 欄名含括號、%等符號，用 df["欄名"] 取用；smf 公式的欄名請先 rename 成簡短英文。
+- 先 dropna；樣本少於 5 筆就 print 說明無法檢定。
+- 依問題選方法：趨勢→linregress＋kendalltau；兩組差異→Welch t 與 Mann-Whitney、Cohen d；三組以上→ANOVA／Kruskal；相關→Pearson＋Spearman；回歸→OLS（cov_type="HC3"），列出係數、p 值、R²。學年度要先轉成整數。
+- 本校是東海大學（學校名稱含「東海」）：有的話，另外 print 本校的數值、在全部學校中的百分位或殘差。
+- 全部用 print 輸出，標籤用繁體中文，數字取到合理的小數位；總輸出不超過 40 行。最後 print 一行「樣本數 n=…」。
+只回傳一個 ${fence}python 程式區塊，不要其他文字。`;
+  const msgs: Msg[] = [{ role: 'system', content: sys }, { role: 'user', content: q }];
+  if (fix) msgs.push({ role: 'assistant', content: fence + 'python\n' + fix.code + '\n' + fence }, { role: 'user', content: '執行時出錯：\n' + fix.err + '\n請修正後，重新回傳完整程式。' });
+  const raw = await chat(env.apiKey, env.model, msgs);
+  return ((raw.match(/```(?:python)?\s*([\s\S]*?)```/i) || [])[1] || raw).trim();
+}
+
 export async function explain(q: string, plan: Plan, cols: string[], rows: Record<string, unknown>[], truncated: boolean, env: AskEnv): Promise<string> {
   const byId = new Map(env.tables.map((t) => [t.id, t]));
   const sys = `你是校務研究助理，用繁體中文回答。只能使用下方查詢結果裡的數字，不可推測或補充結果以外的數字或原因。
@@ -353,7 +384,7 @@ export async function explain(q: string, plan: Plan, cols: string[], rows: Recor
   const user = `問題：${q}
 資料來源：${plan.tables.map((id) => byId.get(id)?.title).join('；')}
 口徑：${plan.notes || '無'}
-查詢結果（共 ${rows.length}${truncated ? '+' : ''} 列，以下最多 60 列）：
-${JSON.stringify({ columns: cols, rows: rows.slice(0, 60).map((r) => cols.map((c) => r[c])) })}`;
+查詢結果（共 ${rows.length}${truncated ? '+' : ''} 列，以下最多 ${plan.py ? 15 : 60} 列）：
+${JSON.stringify({ columns: cols, rows: rows.slice(0, plan.py ? 15 : 60).map((r) => cols.map((c) => r[c])) })}${plan.py ? `\n\nPython 統計計算輸出（以此為準回答，p<0.05 才說「達統計顯著」，並提醒相關不等於因果、樣本是全部學校而非抽樣）：\n${plan.py.out}` : ''}`;
   return chat(env.apiKey, env.model, [{ role: 'system', content: sys }, { role: 'user', content: user }], 0.2);
 }

@@ -1,5 +1,4 @@
 import { DeptStrengths } from './components/DeptStrengths';
-import { StatsView } from './components/StatsView';
 import { DeptPicker } from './components/DeptPicker';
 import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
@@ -43,8 +42,6 @@ import {
 export default function App() {
   const [navTab, setNavTab] = useState<NavTab>('browse');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // AI 問答：浮在右側的面板，不擠壓主畫面
-  const [aiOpen, setAiOpen] = useState(false);
   // 標題捲出畫面後，篩選列上方顯示精簡的指標名稱
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [titleHidden, setTitleHidden] = useState(false);
@@ -55,11 +52,6 @@ export default function App() {
     io.observe(el);
     return () => io.disconnect();
   });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAiOpen(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   // Catalog & schools state
   const [dataStatus, setDataStatus] = useState<DataStatus>('loading');
@@ -532,8 +524,8 @@ export default function App() {
           {(
             [
               { key: 'browse', label: '資料瀏覽' },
-              { key: 'stats', label: '統計分析' },
               { key: 'dept', label: '學系優勢' },
+              { key: 'ai', label: 'AI 問答' },
               { key: 'guide', label: '說明' },
             ] as { key: NavTab; label: string }[]
           ).map((item) => {
@@ -556,21 +548,12 @@ export default function App() {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setAiOpen((v) => !v)}
-            aria-expanded={aiOpen}
-            className={`ml-2 rounded-full border px-4 py-1.5 font-serif-tc text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-[#c9a54c]/50 font-semibold transition-colors whitespace-nowrap ${
-              aiOpen ? 'border-[#1f3350] bg-[#1f3350] text-white' : 'border-[#c9a54c] text-[#1f3350] hover:bg-[#faf6ec]'
-            }`}
-          >
-            ✦ 問 AI
-          </button>
         </nav>
       </header>
       <AiPanel
-        open={aiOpen}
-        onClose={() => setAiOpen(false)}
+        open={navTab === 'ai'}
+        page
+        onClose={() => setNavTab('browse')}
         tables={tables}
         schools={schools}
         view={selectedTable && selectedGroup ? {
@@ -692,20 +675,14 @@ export default function App() {
                   </div>
                 </section>
               )
+            ) : navTab === 'ai' ? (
+              <div />
             ) : navTab === 'guide' ? (
               <GuideView
                 dataStatus={dataStatus}
                 tableCount={tables.length}
                 schoolCount={schools.length}
                 onSelectLocalFolder={handleSelectLocalFolder}
-              />
-            ) : navTab === 'stats' ? (
-              <StatsView
-                ready={dataStatus === 'ready'}
-                tables={tables}
-                schools={schools}
-                focusSchoolCode={focusSchoolCode}
-                focusSchoolName={focusSchoolName}
               />
             ) : navTab === 'dept' ? (
               <DeptStrengths

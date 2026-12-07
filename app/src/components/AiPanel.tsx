@@ -2,9 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, KeyRound, Plus, Send } from 'lucide-react';
 import type { CatalogTable, SchoolInfo } from '../types';
 import { duckdbEngine } from '../services/duckdbService';
+import { runCode } from '../services/pyService';
 import {
   decryptKey,
   explain,
+  isStatQuestion,
+  MAX_ROWS_STAT,
+  writePython,
   keyStore,
   listModels,
   MAX_ROWS,
@@ -203,6 +207,13 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
           <EChart option={ch.option} height={ch.height} />
         </div>
       )}
+      {turn.plan.py && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-[15px] font-semibold text-[#1f3350]">查看統計計算（Python）</summary>
+          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-[#f4f2ee] p-3 text-[13.5px] leading-relaxed text-[#1f2937]">{turn.plan.py.out}</pre>
+          <pre className="mt-2 max-h-60 overflow-auto rounded-lg border border-[#e5e1d8] bg-[#faf9f6] p-3 font-mono text-[13px] text-[#475569]">{turn.plan.py.code}</pre>
+        </details>
+      )}
       <details className="mt-2">
         <summary className="cursor-pointer text-[15px] font-semibold text-[#1f3350]">查看資料表（{res.rows.length}{res.truncated ? '+' : ''} 筆）</summary>
         <div className="table-scroll mt-2 max-h-[300px] overflow-auto rounded-lg border border-[#e5e1d8]">
@@ -238,11 +249,12 @@ function ResultCard({ turn, tables, onRerun }: { turn: Turn; tables: CatalogTabl
 /* ------------------------------------------------------------ 面板 */
 export const AiPanel: React.FC<{
   open: boolean;
+  page?: boolean;
   onClose: () => void;
   tables: CatalogTable[];
   schools: SchoolInfo[];
   view: ViewContext | null;
-}> = ({ open, onClose, tables, schools, view }) => {
+}> = ({ open, page, onClose, tables, schools, view }) => {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState('');
@@ -327,13 +339,13 @@ export const AiPanel: React.FC<{
     });
   }
 
-  async function runSQL(sql: string, ids: string[]): Promise<Result> {
+  async function runSQL(sql: string, ids: string[], max = MAX_ROWS): Promise<Result> {
     const s = sql.trim().replace(/;+\s*$/, '');
     if (!/^(with|select)\b/i.test(s) || /;\s*\S/.test(s)) throw new Error('只能執行單一句 SELECT 查詢');
     const used = tables.filter((t) => ids.includes(t.id) || new RegExp(`(^|[^A-Za-z0-9_])"?${t.id}"?([^A-Za-z0-9_]|$)`).test(s));
     await duckdbEngine.prepareForAI(used, schools);
-    const r = await duckdbEngine.runReadOnlyQuery(`SELECT * FROM (${s}) AS _q LIMIT ${MAX_ROWS + 1}`);
-    return { cols: r.columns, rows: r.rows.slice(0, MAX_ROWS), truncated: r.rows.length > MAX_ROWS };
+    const r = await duckdbEngine.runReadOnlyQuery(`SELECT * FROM (${s}) AS _q LIMIT ${max + 1}`);
+    return { cols: r.columns, rows: r.rows.slice(0, max), truncated: r.rows.length > max };
   }
 
   async function ask(question: string) {
@@ -352,6 +364,7 @@ export const AiPanel: React.FC<{
         return;
       }
       step('使用報表：' + pick.tables.map((id) => tables.find((t) => t.id === id)?.cleanTitle || id).join('、'));
+      const stat = isStatQuestion(text);
       step('撰寫查詢…');
       let plan = await writeSQL(text, pick.tables, env);
       let res: Result | null = null;
@@ -359,7 +372,7 @@ export const AiPanel: React.FC<{
         let msg: string | null = null;
         try {
           if (!plan.sql) throw new Error('回覆裡找不到 SQL');
-          res = await runSQL(plan.sql, pick.tables);
+          res = await runSQL(plan.sql, pick.tables, stat ? MAX_ROWS_STAT : MAX_ROWS);
           if (res.rows.length || i === 2) break;
           msg = '這個查詢執行成功但結果是 0 筆。請檢查：學校代碼、系所關鍵字是否太長、文字欄的值是否照「可能的值」書寫、年度是否存在。';
         } catch (e) {
@@ -369,7 +382,19 @@ export const AiPanel: React.FC<{
         step('修正查詢…');
         plan = await writeSQL(text, pick.tables, env, { raw: plan.raw || '', msg: msg! });
       }
-      step(`查到 ${res!.rows.length}${res!.truncated ? '+' : ''} 筆，整理說明…`);
+      if (stat && res!.rows.length) {
+        step(`查到 ${res!.rows.length} 筆，用 Python 做統計計算…`);
+        let code = await writePython(text, res!.cols, res!.rows, env);
+        let out = { out: '', err: '' };
+        for (let i = 0; i < 3; i++) {
+          out = await runCode(res!.cols, res!.rows, code, step);
+          if (!out.err) break;
+          if (i < 2) { step('修正統計程式…'); code = await writePython(text, res!.cols, res!.rows, env, { code, err: out.err }); }
+        }
+        if (out.err) throw new Error('統計程式無法執行，可以換個問法。\n' + out.err.split('\n').slice(-2).join(' '));
+        plan = { ...plan, py: { code, out: out.out } };
+      }
+      step(`整理說明…`);
       const ans = await explain(text, plan, res!.cols, res!.rows, res!.truncated, env);
       const { raw: _raw, ...cleanPlan } = plan;
       void _raw;
@@ -393,16 +418,17 @@ export const AiPanel: React.FC<{
 
   const suggestions = view
     ? [`東海的${view.name}近幾年變化`, `${view.peer}${view.name}前 10 名`, `中部私立一般大學中，東海的${view.name}排第幾`]
-    : ['東海大學近五年日間學士班新生註冊率', '全國一般大學的生師比排名，東海排第幾？', '社會工作學系在各校的在學學生數（最新學年度）'];
+    : ['東海的新生註冊率和招生名額有沒有相關？', '公立和私立大學的新生註冊率有沒有顯著差異？', '東海大學近五年日間學士班新生註冊率', '全國一般大學的生師比排名，東海排第幾？', '社會工作學系在各校的在學學生數（最新學年度）'];
 
   if (!open) return null;
   return (
-    <aside style={{ width: Math.min(width, window.innerWidth * 0.94) }} className="fixed inset-y-0 right-0 z-40 flex flex-col border-l border-[#e5e1d8] bg-[#faf9f6] shadow-[-12px_0_32px_rgba(31,51,80,0.18)]" aria-label="AI 問答">
-      <div onPointerDown={startDrag} title="拖曳調整寬度" onDoubleClick={() => { setWidth(480); localStorage.setItem('udataAiWidth', '480'); }}
+    <aside style={page ? undefined : { width: Math.min(width, window.innerWidth * 0.94) }}
+      className={page ? 'fixed inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-[#faf9f6]' : 'fixed inset-y-0 right-0 z-40 flex flex-col border-l border-[#e5e1d8] bg-[#faf9f6] shadow-[-12px_0_32px_rgba(31,51,80,0.18)]'} aria-label="AI 問答">
+      {!page && <div onPointerDown={startDrag} title="拖曳調整寬度" onDoubleClick={() => { setWidth(480); localStorage.setItem('udataAiWidth', '480'); }}
         className="group absolute inset-y-0 -left-1.5 z-10 w-3 cursor-col-resize">
         <div className="mx-auto h-full w-[3px] bg-transparent transition-colors group-hover:bg-[#c9a54c]" />
         <div className="absolute top-1/2 left-0.5 h-10 w-2 -translate-y-1/2 rounded-full bg-[#c9c3b5] group-hover:bg-[#c9a54c]" />
-      </div>
+      </div>}
       <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-white px-4 py-3">
         <span className="font-serif-tc text-[18.5px] font-bold text-[#1f3350] whitespace-nowrap">✦ AI 問答</span>
         <select value={curId || ''} onChange={(e) => setCurId(e.target.value || null)} title="對話紀錄"
@@ -411,7 +437,7 @@ export const AiPanel: React.FC<{
           {convos.map((c) => <option key={c.id} value={c.id}>{new Date(c.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}　{c.title}</option>)}
         </select>
         <button type="button" title="開新對話" onClick={() => setCurId(null)} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><Plus size={16} /></button>
-        <button type="button" title="收合（Esc）" onClick={onClose} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><ChevronRight size={16} /></button>
+        {!page && <button type="button" title="收合（Esc）" onClick={onClose} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><ChevronRight size={16} /></button>}
       </div>
       <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-[#f4f2ee] px-4 py-1.5 text-[14.5px] text-[#64748b]">
         <span className={`h-2 w-2 rounded-full ${apiKey ? 'bg-[#1b9e62]' : 'bg-[#d64545]'}`} />
@@ -452,7 +478,7 @@ export const AiPanel: React.FC<{
         </div>
       )}
 
-      <div ref={scroller} className="table-scroll flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div ref={scroller} className="table-scroll flex-1 overflow-y-auto"><div className={`space-y-4 px-4 py-4 ${page ? 'mx-auto w-full max-w-3xl' : ''}`}>
         {!cur && !pending && (
           <div className="rounded-xl border border-[#e5e1d8] bg-white p-4">
             {view && <p className="mb-2 text-[15px] text-[#64748b]">目前畫面：<b className="text-[#1f3350]">{view.name}</b>（{view.level}・{view.year}・{view.peer}），直接問「那私立的呢？」也可以。</p>}
@@ -482,11 +508,11 @@ export const AiPanel: React.FC<{
             </div>
           </div>
         )}
-      </div>
+      </div></div>
 
       <div className="border-t border-[#e5e1d8] bg-white px-4 pb-3 pt-2.5">
-        <div className="flex items-end gap-2 rounded-xl border-2 border-[#d9d4c7] bg-white p-1.5 focus-within:border-[#1f3350]">
-          <textarea value={q} rows={1} onChange={(e) => setQ(e.target.value)} placeholder="問目前這個指標，或任何問題"
+        <div className={`flex items-end gap-2 rounded-xl border-2 border-[#d9d4c7] bg-white p-1.5 focus-within:border-[#1f3350] ${page ? 'mx-auto max-w-3xl' : ''}`}>
+          <textarea value={q} rows={1} onChange={(e) => setQ(e.target.value)} placeholder={page ? '直接用白話問：例如「東海的新生註冊率和招生名額有沒有相關？」' : '問目前這個指標，或任何問題'}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(q); } }}
             className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[16.5px] outline-none" />
           <button type="button" onClick={() => ask(q)} disabled={!!pending} className="inline-flex items-center gap-1 rounded-lg bg-[#1f3350] px-3.5 py-2 text-[15.5px] font-semibold text-white disabled:opacity-50"><Send size={14} />送出</button>
