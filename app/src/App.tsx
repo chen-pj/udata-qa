@@ -616,7 +616,16 @@ export default function App() {
           />
         )}
 
-        <main className="relative flex-1 min-w-0 overflow-x-hidden px-4 py-6 sm:px-8 sm:py-7">
+        {navTab === 'dept' && (
+          <DeptStrengths
+            ready={dataStatus === 'ready'}
+            tables={tables}
+            schools={schools}
+            focusSchoolCode={focusSchoolCode}
+            focusSchoolName={focusSchoolName}
+          />
+        )}
+        {navTab !== 'dept' && <main className="relative flex-1 min-w-0 overflow-x-hidden px-4 py-6 sm:px-8 sm:py-7">
           {/* Subtle top-right sage & gold decorative curves */}
           <svg
             aria-hidden="true"
@@ -719,14 +728,6 @@ export default function App() {
                 tableCount={tables.length}
                 schoolCount={schools.length}
                 onSelectLocalFolder={handleSelectLocalFolder}
-              />
-            ) : navTab === 'dept' ? (
-              <DeptStrengths
-                ready={dataStatus === 'ready'}
-                tables={tables}
-                schools={schools}
-                focusSchoolCode={focusSchoolCode}
-                focusSchoolName={focusSchoolName}
               />
             ) : (
               /* 資料瀏覽主畫面 */
@@ -970,7 +971,7 @@ export default function App() {
               </div>
             )}
           </div>
-        </main>
+        </main>}
       </div>
     </div>
   );

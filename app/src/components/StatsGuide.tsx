@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import type { CatalogTable, PeerGroupKey } from '../types';
 import { PEER_GROUP_OPTIONS, getMetricColumns } from '../utils/catalogUtils';
 
@@ -42,10 +43,15 @@ export function StatsGuide({ tables, onAsk }: { tables: CatalogTable[]; onAsk: (
   const shown = edited ? text : question;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <header>
-        <h1 className="font-serif-tc text-[26px] font-bold text-[#1f3350] sm:text-[30px]">統計分析</h1>
-        <p className="mt-1 text-[15.5px] text-[#64748b]">選方法和指標，系統會幫你寫好問題，交給 AI 用 Python（scipy、statsmodels）在你的瀏覽器內計算，再用白話說明。</p>
+    <div className="max-w-4xl space-y-5">
+      <header className="space-y-3">
+        <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
+          <span>分析工具</span>
+          <ChevronRight className="h-3.5 w-3.5 text-[#94a3b8]" />
+          <span className="font-medium text-[#1f3350]">統計分析</span>
+        </div>
+        <h1 className="font-serif-tc text-[24px] font-bold tracking-tight text-[#1f3350] sm:text-[30px]">統計分析</h1>
+        <p className="text-[15px] text-[#64748b]">選方法和指標，系統會幫你寫好問題，交給 AI 用 Python（scipy、statsmodels）在你的瀏覽器內計算，再用白話說明。</p>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
