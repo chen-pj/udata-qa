@@ -41,6 +41,7 @@ jobs:
           mkdir -p _site/data
           cp -r app/dist/* _site/
           cp -r data/catalog.json data/schools.json data/tables _site/data/
+          [ -f data/school_coords.json ] && cp data/school_coords.json _site/data/ || true
           if [ -f data/ai_key.enc.json ]; then cp data/ai_key.enc.json _site/data/; fi
           # 防呆：網站裡不能出現明文金鑰
           if grep -rEq 'sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}' _site --include=*.html --include=*.js --include=*.json; then echo "發現疑似明文金鑰，停止發布"; exit 1; fi

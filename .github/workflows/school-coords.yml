@@ -1,0 +1,38 @@
+# 手動執行：從 Wikidata 抓各校經緯度（地圖光點用），有變動才提交並重新發布
+name: 更新學校座標
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  coords:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -I tools/fetch_coords.py
+      - id: commit
+        run: |
+          git add data/school_coords.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+            git commit -m "學校座標更新"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: coords
+    if: needs.coords.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
