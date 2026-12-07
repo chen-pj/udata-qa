@@ -516,7 +516,7 @@ export default function App() {
               <Menu className="h-5 w-5" />
             </button>
           )}
-          <span className="font-serif-tc text-[17px] sm:text-xl font-bold tracking-tight text-[#1f3350] whitespace-nowrap truncate">
+          <span className="font-serif-tc text-[16px] sm:text-xl font-bold tracking-tight text-[#1f3350] whitespace-nowrap truncate">
             東海大學｜校務公開資料
           </span>
         </div>
@@ -552,7 +552,7 @@ export default function App() {
                   onClick={() => setNavMenuOpen((v) => !v)}
                   aria-expanded={navMenuOpen}
                   aria-label="選單"
-                  className="flex items-center gap-1.5 rounded-lg border border-[#e5e1d8] px-3 py-1.5 text-[16px] font-medium text-[#1f3350]"
+                  className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e1d8] px-3 py-1.5 text-[16px] font-medium text-[#1f3350]"
                 >
                   {items.find((i) => i.key === navTab)?.label}
                   <ChevronDown className={`h-4 w-4 transition-transform ${navMenuOpen ? 'rotate-180' : ''}`} />
