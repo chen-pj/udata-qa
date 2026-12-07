@@ -484,6 +484,54 @@ class DuckDBEngine {
     return points;
   }
 
+  /** 自選學校逐年數值：每校（有指定系所時為每校每系）一條序列 */
+  public async queryPickedSeries(params: {
+    table: CatalogTable;
+    metricCol: CatalogColumn;
+    codes: string[];
+    department?: string;
+    extra?: ExtraFilter[];
+  }): Promise<{ years: string[]; series: { code: string; dept?: string; values: (number | null)[] }[] }> {
+    const { table, metricCol, codes, department, extra } = params;
+    const meta = await this.ensureTableLoaded(table);
+    const conn = await this.ensureInitialized();
+    if (!meta.schoolCodeCol || !meta.timeCol || codes.length === 0) return { years: [], series: [] };
+    const tCol = this.quoteId(meta.timeCol);
+    const sCode = this.quoteId(meta.schoolCodeCol);
+    const mCol = this.quoteId(metricCol.name);
+    const aggFn = isRateColumn(metricCol) ? 'AVG' : 'SUM';
+    const byDept = !!(department && meta.deptCol);
+    const dExpr = byDept ? `TRIM(CAST(${this.quoteId(meta.deptCol!)} AS VARCHAR))` : `''`;
+    const where: string[] = [
+      `TRIM(CAST(${sCode} AS VARCHAR)) IN (${codes.map((c) => `'${c.replace(/'/g, "''")}'`).join(',')})`,
+      `${tCol} IS NOT NULL`,
+    ];
+    this.applyCommonFilters(where, meta, department, extra);
+    const sql = `
+      SELECT CAST(${tCol} AS VARCHAR) AS yr, TRIM(CAST(${sCode} AS VARCHAR)) AS code, ${dExpr} AS dept,
+        ${aggFn}(TRY_CAST(REPLACE(CAST(${mCol} AS VARCHAR), ',', '') AS DOUBLE)) AS val
+      FROM "${meta.sqlTableName}"
+      WHERE ${where.join(' AND ')}
+      GROUP BY 1, 2, 3
+      HAVING val IS NOT NULL`;
+    const recs = this.toRecords(await conn.query(sql));
+    const yn = (y: string) => Number(y.replace(/[^\d]/g, '')) || 0;
+    const years = [...new Set(recs.map((r) => String(r.yr)))].sort((a, b) => yn(a) - yn(b)).slice(-5);
+    const map = new Map<string, { code: string; dept?: string; values: (number | null)[] }>();
+    for (const r of recs) {
+      const yi = years.indexOf(String(r.yr));
+      if (yi < 0) continue;
+      const code = String(r.code);
+      const dept = byDept ? String(r.dept || '') : undefined;
+      const key = `${code}|${dept ?? ''}`;
+      if (!map.has(key)) map.set(key, { code, dept, values: years.map(() => null) });
+      map.get(key)!.values[yi] = Number(r.val);
+    }
+    const order = (c: string) => codes.indexOf(c);
+    const series = [...map.values()].sort((a, b) => order(a.code) - order(b.code) || (a.dept || '').localeCompare(b.dept || ''));
+    return { years, series };
+  }
+
   public async queryComposition(params: {
     table: CatalogTable;
     year: string | number;

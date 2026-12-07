@@ -36,6 +36,15 @@ DIM_MAX = 60  # 文字欄不同值在此數量內，就把全部值列進目錄
 REGION = {"北部": "臺北市 新北市 基隆市 桃園市 新竹市 新竹縣 宜蘭縣", "中部": "苗栗縣 臺中市 彰化縣 南投縣 雲林縣",
           "南部": "嘉義市 嘉義縣 臺南市 高雄市 屏東縣", "東部": "花蓮縣 臺東縣", "離島": "澎湖縣 金門縣 連江縣"}
 REGION_OF = {c: r for r, cs in REGION.items() for c in cs.split()}
+# 校7～9 只有私校縣市；公立學校與少數停辦學校在這裡補（依學校所在地）
+COUNTY_FIX = {
+    "臺北市": "0001 0003 0004 0016 0022 0025 0028 0037 0046 0051 0144 1197 3001 3102",
+    "新北市": "0017 0029 1179", "基隆市": "0012 1187", "桃園市": "0008 0044", "新竹市": "0002 0007 0038",
+    "宜蘭縣": "0031", "苗栗縣": "0032", "臺中市": "0006 0039 0043 0049 0050", "彰化縣": "0015",
+    "南投縣": "0021", "雲林縣": "0023 0033", "嘉義市": "0018", "嘉義縣": "0013",
+    "臺南市": "0005 0035 0036 0221", "高雄市": "0009 0014 0019 0026 0027 0034 0047 0053 1184",
+    "屏東縣": "0024 0040 0052", "花蓮縣": "0020", "臺東縣": "0030 0222", "澎湖縣": "0042", "金門縣": "0048",
+}
 
 
 def read_csv(path):
@@ -120,6 +129,10 @@ def main():
         df = df.dropna(how="all")
         if "學校名稱" in df.columns:  # 去掉表尾說明列；「輔仁大學學校財團法人輔仁大學」這類全名改成簡稱
             df = df[df["學校名稱"].notna()]
+        if "學校統計處代碼" in df.columns:  # 少數報表的代碼被存成數字，前面的 0 不見了（例：退學 1 → 0001）
+            df["學校統計處代碼"] = df["學校統計處代碼"].map(
+                lambda x: x.zfill(4) if isinstance(x, str) and x.isdigit() and len(x) < 4 else x)
+        if "學校名稱" in df.columns:
             df["學校名稱"] = df["學校名稱"].str.replace(r"^.+?學校財團法人", "", regex=True)
 
         cols = []
@@ -185,7 +198,12 @@ def main():
     with open(os.path.join(ROOT, "data", "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(dict(source=manifest["source"], fetched_at=manifest["fetched_at"], tables=catalog),
                   f, ensure_ascii=False, indent=1)
+    for cty, codes in COUNTY_FIX.items():
+        for code in codes.split():
+            county.setdefault(code, cty)
     for code, s in schools.items():
+        if s.get("設立別") == "國立":
+            s["設立別"] = "公立"
         s["縣市"] = county.get(code)
         s["區域"] = REGION_OF.get(county.get(code))
     with open(os.path.join(ROOT, "data", "schools.json"), "w", encoding="utf-8") as f:

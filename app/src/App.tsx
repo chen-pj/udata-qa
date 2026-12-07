@@ -1,3 +1,4 @@
+import { SchoolCompare } from './components/SchoolCompare';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FolderOpen, Menu } from 'lucide-react';
 import { AiPanel } from './components/AiPanel';
@@ -887,6 +888,20 @@ export default function App() {
                   loading={queryLoading}
                   deptMode={deptMode}
                   scopeNote={[...extraFilters.map((f) => f.value), selectedDept].filter(Boolean).join('・')}
+                />
+
+                {/* 自選學校逐年比較 */}
+                <SchoolCompare
+                  ready={dataStatus === 'ready'}
+                  schools={schools}
+                  table={selectedTable}
+                  metric={selectedMetric}
+                  focusSchoolCode={focusSchoolCode}
+                  focusSchoolName={focusSchoolName}
+                  department={selectedTable?.levelLabel === '系所' ? selectedDept : undefined}
+                  extra={extraFilters}
+                  needDept={selectedTable?.levelLabel === '系所' && !selectedDept}
+                  scopeNote={extraFilters.map((f) => f.value).join('・')}
                 />
 
                 {/* Data Table Card */}
