@@ -113,7 +113,58 @@ function autoChart(res: Result): ChartSpec {
   return { type: 'none' };
 }
 const SERIES = ['#2f80ed', '#1f3350', '#7f9c8c', '#c9a54c', '#5a7da8', '#9db5a7', '#8c96a8'];
+/** 統計題的圖：不依 AI 指定的圖型，直接依資料形狀畫（分組點圖／年度折線／兩數值散佈） */
+function statChart(res: Result): { option: Record<string, unknown>; height: number } | null {
+  const rows = res.rows;
+  if (rows.length < 3) return null;
+  const isNum = (c: string) => rows.some((r) => typeof r[c] === 'number') && !isYear(c) && !/代碼/.test(c);
+  const nums = res.cols.filter(isNum);
+  if (!nums.length) return null;
+  const distinct = (c: string) => new Set(rows.map((r) => r[c])).size;
+  const groupCol = res.cols.find((c) => rows.some((r) => typeof r[c] === 'string') && !/名稱|代碼/.test(c) && distinct(c) >= 2 && distinct(c) <= 8);
+  const yearCol = res.cols.find((c) => isYear(c) && distinct(c) > 2);
+  const nameCol = res.cols.find((c) => /學校名稱/.test(c)) || res.cols.find((c) => rows.some((r) => typeof r[c] === 'string'));
+  const yc = nums[nums.length - 1];
+  const isThu = (r: Record<string, unknown>) => res.cols.some((c) => String(r[c] ?? '').includes(THU_NAME));
+  const axis = { splitLine: { lineStyle: { color: '#eeece6' } }, axisLabel: { color: '#64748b' } };
+  const base = { animation: false, textStyle: { fontFamily: 'Noto Sans TC, sans-serif' }, grid: { left: 8, right: 24, top: 36, bottom: 8, containLabel: true } };
+  const nm = (r: Record<string, unknown>) => String(r[nameCol || ''] ?? '').replace(/^.*學校財團法人/, '');
+  if (yearCol && !groupCol) {
+    const years = [...new Set(rows.map((r) => Number(r[yearCol])))].sort((a, b) => a - b);
+    const avg = years.map((y) => { const v = rows.filter((r) => Number(r[yearCol]) === y && typeof r[yc] === 'number').map((r) => r[yc] as number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+    const thu = years.map((y) => (rows.find((r) => Number(r[yearCol]) === y && isThu(r))?.[yc] as number | undefined) ?? null);
+    return { height: 300, option: { ...base, tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => fmt(v) }, legend: { top: 0 },
+      xAxis: { type: 'category', data: years.map(String) }, yAxis: { type: 'value', scale: true, ...axis },
+      series: [{ name: '全部平均', type: 'line', data: avg, itemStyle: { color: '#2f80ed' } }, ...(thu.some((v) => v != null) ? [{ name: '東海', type: 'line', data: thu, lineStyle: { width: 3 }, itemStyle: { color: '#e07a2e' } }] : [])] } };
+  }
+  if (groupCol) {
+    const groups = [...new Set(rows.map((r) => String(r[groupCol])))];
+    const jit = (i: number) => (((i * 9301 + 49297) % 233280) / 233280 - 0.5) * 0.55;
+    const pts = (thu: boolean) => rows.map((r, i) => ({ r, i })).filter((x) => typeof x.r[yc] === 'number' && isThu(x.r) === thu)
+      .map((x) => ({ name: nm(x.r), value: [groups.indexOf(String(x.r[groupCol])) + jit(x.i), x.r[yc]] }));
+    const mean = groups.map((g) => { const v = rows.filter((r) => String(r[groupCol]) === g && typeof r[yc] === 'number').map((r) => r[yc] as number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+    return { height: 340, option: { ...base,
+      tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => (p.data?.name ? `${p.data.name}<br>${yc}：${fmt(p.data.value[1])}` : '') },
+      xAxis: { type: 'value', min: -0.5, max: groups.length - 0.5, interval: 1, axisLabel: { color: '#334155', formatter: (v: number) => groups[v] ?? '' }, splitLine: { show: false } },
+      yAxis: { type: 'value', scale: true, name: yc, ...axis },
+      series: [
+        { type: 'scatter', symbolSize: 9, itemStyle: { color: 'rgba(47,128,237,.6)' }, data: pts(false) },
+        { type: 'scatter', symbolSize: 16, z: 5, itemStyle: { color: '#e07a2e' }, data: pts(true).map((d) => ({ ...d, name: '★ ' + d.name })) },
+        { type: 'scatter', symbol: 'rect', symbolSize: [46, 4], z: 6, itemStyle: { color: '#1f3350' }, data: mean.map((m, i) => ({ name: `${groups[i]} 平均`, value: [i, m] })) },
+      ] } };
+  }
+  const xc = nums.length > 1 ? nums[nums.length - 2] : null;
+  if (xc) {
+    const pts = (thu: boolean) => rows.filter((r) => typeof r[xc] === 'number' && typeof r[yc] === 'number' && isThu(r) === thu).map((r) => ({ name: (thu ? '★ ' : '') + nm(r), value: [r[xc], r[yc]] }));
+    return { height: 340, option: { ...base,
+      tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => `${p.data.name}<br>${xc}：${fmt(p.data.value[0])}<br>${yc}：${fmt(p.data.value[1])}` },
+      xAxis: { type: 'value', scale: true, name: xc, nameLocation: 'middle', nameGap: 28, ...axis }, yAxis: { type: 'value', scale: true, name: yc, ...axis },
+      series: [{ type: 'scatter', symbolSize: 9, itemStyle: { color: 'rgba(47,128,237,.6)' }, data: pts(false) }, { type: 'scatter', symbolSize: 16, z: 5, itemStyle: { color: '#e07a2e' }, data: pts(true) }] } };
+  }
+  return null;
+}
 function chartOption(plan: Plan, res: Result): { option: Record<string, unknown>; height: number } | null {
+  if (plan.py) return statChart(res);
   let spec = plan.chart || {};
   if (!(spec.type && (spec.type === 'none' || (spec.x && res.cols.includes(spec.x))))) spec = autoChart(res);
   let ys = (Array.isArray(spec.y) ? spec.y : [spec.y]).filter((c): c is string => !!c && res.cols.includes(c));
@@ -122,6 +173,7 @@ function chartOption(plan: Plan, res: Result): { option: Record<string, unknown>
     ys = (spec.y as string[]) || [];
   }
   if (!spec.type || spec.type === 'none' || !spec.x || !ys.length || !res.rows.length) return null;
+  if (spec.type !== 'scatter' && res.rows.every((r) => typeof r[spec.x!] === 'number') && !isYear(spec.x)) return null;
   const rows = res.rows.slice(0, 200);
   const label = (r: Record<string, unknown>) => res.cols.filter((c) => typeof r[c] === 'string').map((c) => r[c]).join(' ');
   const isThu = (s: unknown) => String(s ?? '').includes(THU_NAME);
