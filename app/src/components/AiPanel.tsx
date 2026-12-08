@@ -133,33 +133,79 @@ function statChart(res: Result): { option: Record<string, unknown>; height: numb
     const years = [...new Set(rows.map((r) => Number(r[yearCol])))].sort((a, b) => a - b);
     const avg = years.map((y) => { const v = rows.filter((r) => Number(r[yearCol]) === y && typeof r[yc] === 'number').map((r) => r[yc] as number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
     const thu = years.map((y) => (rows.find((r) => Number(r[yearCol]) === y && isThu(r))?.[yc] as number | undefined) ?? null);
+    const fitOf = (vals: (number | null)[]) => {
+      const pts = years.map((y, i) => [y, vals[i]] as [number, number | null]).filter((p): p is [number, number] => p[1] != null);
+      if (pts.length < 3) return null;
+      const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+      const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
+      const b = sxx ? sxy / sxx : 0;
+      return { b, line: years.map((y) => my + b * (y - mx)) };
+    };
+    const fa = fitOf(avg), ft = fitOf(thu);
     return { height: 300, option: { ...base, tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => fmt(v) }, legend: { top: 0 },
       xAxis: { type: 'category', data: years.map(String) }, yAxis: { type: 'value', scale: true, ...axis },
-      series: [{ name: '全部平均', type: 'line', data: avg, itemStyle: { color: '#2f80ed' } }, ...(thu.some((v) => v != null) ? [{ name: '東海', type: 'line', data: thu, lineStyle: { width: 3 }, itemStyle: { color: '#e07a2e' } }] : [])] } };
+      series: [{ name: '全部平均', type: 'line', data: avg, itemStyle: { color: '#2f80ed' } },
+        ...(fa ? [{ name: `平均趨勢線（每年 ${fa.b >= 0 ? '+' : ''}${fa.b.toFixed(2)}）`, type: 'line', symbol: 'none', data: fa.line, lineStyle: { type: 'dashed', width: 2, color: '#2f80ed' }, itemStyle: { color: '#2f80ed' } }] : []),
+        ...(ft ? [{ name: `東海趨勢線（每年 ${ft.b >= 0 ? '+' : ''}${ft.b.toFixed(2)}）`, type: 'line', symbol: 'none', data: ft.line, lineStyle: { type: 'dashed', width: 2, color: '#e07a2e' }, itemStyle: { color: '#e07a2e' } }] : []), ...(thu.some((v) => v != null) ? [{ name: '東海', type: 'line', data: thu, lineStyle: { width: 3 }, itemStyle: { color: '#e07a2e' } }] : [])] } };
   }
   if (groupCol) {
     const groups = [...new Set(rows.map((r) => String(r[groupCol])))];
     const jit = (i: number) => { const x = Math.sin((i + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x) - 0.5) * 0.6; };
     const pts = (thu: boolean) => rows.map((r, i) => ({ r, i })).filter((x) => typeof x.r[yc] === 'number' && isThu(x.r) === thu)
       .map((x) => ({ name: nm(x.r), value: [groups.indexOf(String(x.r[groupCol])) + jit(x.i), x.r[yc]] }));
-    const mean = groups.map((g) => { const v = rows.filter((r) => String(r[groupCol]) === g && typeof r[yc] === 'number').map((r) => r[yc] as number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
-    return { height: 340, option: { ...base,
+    const q = (a: number[], p: number) => { const i = (a.length - 1) * p, lo = Math.floor(i); return a[lo] + (a[Math.min(lo + 1, a.length - 1)] - a[lo]) * (i - lo); };
+    const stats = groups.map((g, i) => {
+      const v = rows.filter((r) => String(r[groupCol]) === g && typeof r[yc] === 'number').map((r) => r[yc] as number).sort((a, b) => a - b);
+      if (!v.length) return null;
+      const iqr = q(v, 0.75) - q(v, 0.25);
+      const inFence = v.filter((x) => x >= q(v, 0.25) - 1.5 * iqr && x <= q(v, 0.75) + 1.5 * iqr);
+      return { i, n: v.length, mean: v.reduce((a, b) => a + b, 0) / v.length, q1: q(v, 0.25), med: q(v, 0.5), q3: q(v, 0.75), lo: inFence[0], hi: inFence[inFence.length - 1] };
+    }).filter((x): x is NonNullable<typeof x> => !!x);
+    const box = {
+      type: 'custom', z: 1, silent: true,
+      data: stats.map((t) => [t.i, t.q1, t.med, t.q3, t.lo, t.hi]),
+      renderItem: (_p: unknown, api: { value: (i: number) => number; coord: (v: number[]) => number[] }) => {
+        const x = api.value(0), w = 0.26;
+        const A = api.coord([x - w, api.value(3)]), B = api.coord([x + w, api.value(1)]);
+        const med = api.coord([x, api.value(2)]), lo = api.coord([x, api.value(4)]), hi = api.coord([x, api.value(5)]), top = api.coord([x, api.value(3)]), bot = api.coord([x, api.value(1)]);
+        const st = { stroke: '#1f3350', lineWidth: 2 };
+        return { type: 'group', children: [
+          { type: 'rect', shape: { x: A[0], y: A[1], width: B[0] - A[0], height: B[1] - A[1] }, style: { fill: 'rgba(31,51,80,.07)', ...st } },
+          { type: 'line', shape: { x1: A[0], y1: med[1], x2: B[0], y2: med[1] }, style: { ...st, lineWidth: 3 } },
+          { type: 'line', shape: { x1: top[0], y1: top[1], x2: hi[0], y2: hi[1] }, style: st },
+          { type: 'line', shape: { x1: bot[0], y1: bot[1], x2: lo[0], y2: lo[1] }, style: st },
+          { type: 'line', shape: { x1: hi[0] - 10, y1: hi[1], x2: hi[0] + 10, y2: hi[1] }, style: st },
+          { type: 'line', shape: { x1: lo[0] - 10, y1: lo[1], x2: lo[0] + 10, y2: lo[1] }, style: st },
+        ] };
+      },
+    };
+    const sub = stats.map((t) => `${groups[t.i]} n=${t.n} 平均 ${fmt(t.mean)} 中位數 ${fmt(t.med)}`).join('　｜　');
+    return { height: 360, option: { ...base, grid: { ...base.grid, top: 54 },
+      title: { text: sub, left: 'center', top: 0, textStyle: { fontSize: 13, fontWeight: 'normal', color: '#475569' } },
       tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => (p.data?.name ? `${p.data.name}<br>${yc}：${fmt(p.data.value[1])}` : '') },
-      xAxis: { type: 'value', min: -1, max: groups.length, interval: 1, axisLabel: { color: '#334155', formatter: (v: number) => groups[v] ?? '' }, splitLine: { show: false } },
+      xAxis: { type: 'value', min: -0.7, max: groups.length - 0.3, interval: 1, axisLabel: { color: '#334155', fontSize: 15, formatter: (v: number) => (Number.isInteger(v) ? groups[v] ?? '' : '') }, splitLine: { show: false } },
       yAxis: { type: 'value', scale: true, name: yc, ...axis },
       series: [
-        { type: 'scatter', symbolSize: 9, itemStyle: { color: 'rgba(47,128,237,.6)' }, data: pts(false) },
+        box,
+        { type: 'scatter', symbolSize: 8, itemStyle: { color: 'rgba(47,128,237,.55)' }, data: pts(false) },
         { type: 'scatter', symbolSize: 16, z: 5, itemStyle: { color: '#e07a2e' }, data: pts(true).map((d) => ({ ...d, name: '★ ' + d.name })) },
-        { type: 'scatter', symbol: 'rect', symbolSize: [46, 4], z: 6, itemStyle: { color: '#1f3350' }, data: mean.map((m, i) => ({ name: `${groups[i]} 平均`, value: [i, m] })) },
+        { type: 'scatter', symbol: 'diamond', symbolSize: 14, z: 6, itemStyle: { color: '#fff', borderColor: '#1f3350', borderWidth: 2 }, data: stats.map((t) => ({ name: `${groups[t.i]} 平均`, value: [t.i, t.mean] })) },
       ] } };
   }
   const xc = nums.length > 1 ? nums[nums.length - 2] : null;
   if (xc) {
     const pts = (thu: boolean) => rows.filter((r) => typeof r[xc] === 'number' && typeof r[yc] === 'number' && isThu(r) === thu).map((r) => ({ name: (thu ? '★ ' : '') + nm(r), value: [r[xc], r[yc]] }));
-    return { height: 340, option: { ...base,
-      tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => `${p.data.name}<br>${xc}：${fmt(p.data.value[0])}<br>${yc}：${fmt(p.data.value[1])}` },
+    const all = rows.filter((r) => typeof r[xc] === 'number' && typeof r[yc] === 'number');
+    const n = all.length, mx = all.reduce((a, r) => a + (r[xc] as number), 0) / n, my = all.reduce((a, r) => a + (r[yc] as number), 0) / n;
+    const sxx = all.reduce((a, r) => a + ((r[xc] as number) - mx) ** 2, 0), syy = all.reduce((a, r) => a + ((r[yc] as number) - my) ** 2, 0), sxy = all.reduce((a, r) => a + ((r[xc] as number) - mx) * ((r[yc] as number) - my), 0);
+    const b = sxx ? sxy / sxx : 0, rr = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
+    const xs = all.map((r) => r[xc] as number), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    return { height: 360, option: { ...base, grid: { ...base.grid, top: 40 },
+      title: { text: `n=${n}　r = ${rr.toFixed(2)}　R² = ${(rr * rr).toFixed(2)}　斜率 ${b.toFixed(4)}`, left: 'center', top: 0, textStyle: { fontSize: 14, fontWeight: 'normal', color: '#475569' } },
+      tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => `${p.data.name ?? ''}<br>${xc}：${fmt(p.data.value[0])}<br>${yc}：${fmt(p.data.value[1])}` },
       xAxis: { type: 'value', scale: true, name: xc, nameLocation: 'middle', nameGap: 28, ...axis }, yAxis: { type: 'value', scale: true, name: yc, ...axis },
-      series: [{ type: 'scatter', symbolSize: 9, itemStyle: { color: 'rgba(47,128,237,.6)' }, data: pts(false) }, { type: 'scatter', symbolSize: 16, z: 5, itemStyle: { color: '#e07a2e' }, data: pts(true) }] } };
+      series: [{ type: 'scatter', symbolSize: 9, itemStyle: { color: 'rgba(47,128,237,.6)' }, data: pts(false) }, { type: 'scatter', symbolSize: 16, z: 5, itemStyle: { color: '#e07a2e' }, data: pts(true) },
+        { type: 'line', symbol: 'none', silent: true, lineStyle: { color: '#1f3350', type: 'dashed', width: 2 }, data: [[x0, my + b * (x0 - mx)], [x1, my + b * (x1 - mx)]] }] } };
   }
   return null;
 }
