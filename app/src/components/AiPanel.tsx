@@ -444,13 +444,51 @@ export const AiPanel: React.FC<{
   if (!open) return null;
   return (
     <aside style={page ? undefined : { width: Math.min(width, window.innerWidth * 0.94) }}
-      className={page ? 'fixed inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-[#faf9f6]' : 'fixed inset-y-0 right-0 z-40 flex flex-col border-l border-[#e5e1d8] bg-[#faf9f6] shadow-[-12px_0_32px_rgba(31,51,80,0.18)]'} aria-label="AI 問答">
+      className={page ? 'fixed inset-x-0 bottom-0 top-14 z-20 flex flex-col overflow-y-auto bg-[#f4f2ee] lg:flex-row lg:overflow-hidden' : 'fixed inset-y-0 right-0 z-40 flex flex-col border-l border-[#e5e1d8] bg-[#faf9f6] shadow-[-12px_0_32px_rgba(31,51,80,0.18)]'} aria-label="AI 問答">
       {!page && <div onPointerDown={startDrag} title="拖曳調整寬度" onDoubleClick={() => { setWidth(480); localStorage.setItem('udataAiWidth', '480'); }}
         className="group absolute inset-y-0 -left-1.5 z-10 w-3 cursor-col-resize">
         <div className="mx-auto h-full w-[3px] bg-transparent transition-colors group-hover:bg-[#c9a54c]" />
         <div className="absolute top-1/2 left-0.5 h-10 w-2 -translate-y-1/2 rounded-full bg-[#c9c3b5] group-hover:bg-[#c9a54c]" />
       </div>}
-      <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-white px-4 py-3">
+      {page && (
+        <div className="flex w-full shrink-0 flex-col gap-3 bg-[#1f3350] p-4 text-white lg:h-full lg:w-[276px] lg:overflow-hidden">
+          <button type="button" onClick={() => setCurId(null)} className="flex items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[15.5px] font-semibold hover:bg-white/20"><Plus size={16} />新對話</button>
+          <div className="flex items-center gap-2 text-[14.5px] text-white/75">
+            <span className={`h-2 w-2 rounded-full ${apiKey ? 'bg-[#3ddc97]' : 'bg-[#ff6b6b]'}`} />
+            {apiKey ? '學校 AI 已連線' : '尚未設定金鑰'}
+            <button type="button" className="text-[#9cc4ff] hover:underline" onClick={() => setKeyOpen((v) => !v)}>{apiKey ? '變更' : '設定'}</button>
+          </div>
+          {models.length > 0 && (
+            <label className="flex items-center gap-2 text-[14px] text-white/60">模型
+              <select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem(MODEL_KEY, e.target.value); }}
+                className="min-w-0 flex-1 rounded-md border border-white/15 bg-white/10 px-2 py-1 text-[14px] text-white [&>option]:text-[#1f2937]">
+                {models.map((m) => <option key={m}>{m}</option>)}
+              </select>
+            </label>
+          )}
+          <div className="mt-1 text-[14px] text-white/55">對話紀錄</div>
+          <div className="sidebar-scroll max-h-40 min-h-0 space-y-1 overflow-y-auto lg:max-h-none lg:flex-1">
+            {convos.length === 0 && <div className="px-1 text-[14px] text-white/40">還沒有對話</div>}
+            {convos.map((c) => (
+              <button key={c.id} type="button" onClick={() => setCurId(c.id)}
+                className={`block w-full rounded-lg px-3 py-2 text-left text-[14.5px] leading-snug ${c.id === curId ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/10'}`}>
+                <span className="block truncate">{c.title}</span>
+                <span className="text-[12.5px] text-white/45">{new Date(c.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className={page ? 'flex min-h-0 min-w-0 flex-1 flex-col lg:h-full' : 'contents'}>
+      {page && (
+        <header className="space-y-3 px-4 pb-4 pt-6 sm:px-8 sm:pt-7">
+          <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
+            <span>分析工具</span><ChevronRight className="h-3.5 w-3.5 text-[#94a3b8]" /><span className="font-medium text-[#1f3350]">AI 問答</span>
+          </div>
+          <h1 className="font-serif-tc text-[24px] font-bold tracking-tight text-[#1f3350] sm:text-[30px]">AI 問答</h1>
+        </header>
+      )}
+      {!page && <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-white px-4 py-3">
         <span className="font-serif-tc text-[18.5px] font-bold text-[#1f3350] whitespace-nowrap">✦ AI 問答</span>
         <select value={curId || ''} onChange={(e) => setCurId(e.target.value || null)} title="對話紀錄"
           className="min-w-0 flex-1 rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-2 py-1 text-[14.5px] text-[#1f3350]">
@@ -459,8 +497,8 @@ export const AiPanel: React.FC<{
         </select>
         <button type="button" title="開新對話" onClick={() => setCurId(null)} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><Plus size={16} /></button>
         {!page && <button type="button" title="收合（Esc）" onClick={onClose} className="rounded-lg border border-[#e5e1d8] p-1.5 text-[#1f3350] hover:border-[#c9a54c]"><ChevronRight size={16} /></button>}
-      </div>
-      <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-[#f4f2ee] px-4 py-1.5 text-[14.5px] text-[#64748b]">
+      </div>}
+      {!page && <div className="flex items-center gap-2 border-b border-[#e5e1d8] bg-[#f4f2ee] px-4 py-1.5 text-[14.5px] text-[#64748b]">
         <span className={`h-2 w-2 rounded-full ${apiKey ? 'bg-[#1b9e62]' : 'bg-[#d64545]'}`} />
         {apiKey ? '學校 AI 已連線' : '尚未設定金鑰'}
         <button type="button" className="text-[#1f6bd1] hover:underline" onClick={() => setKeyOpen((v) => !v)}>{apiKey ? '變更' : '設定'}</button>
@@ -472,7 +510,7 @@ export const AiPanel: React.FC<{
             </select>
           </label>
         )}
-      </div>
+      </div>}
 
       {keyOpen && (
         <div className="border-b border-[#e5e1d8] bg-white px-4 py-3 text-[15.5px]">
@@ -569,6 +607,7 @@ export const AiPanel: React.FC<{
           )}
         </div>
       )}
+      </div>
       </div>
     </aside>
   );
