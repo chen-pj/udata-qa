@@ -139,13 +139,13 @@ function statChart(res: Result): { option: Record<string, unknown>; height: numb
   }
   if (groupCol) {
     const groups = [...new Set(rows.map((r) => String(r[groupCol])))];
-    const jit = (i: number) => (((i * 9301 + 49297) % 233280) / 233280 - 0.5) * 0.55;
+    const jit = (i: number) => { const x = Math.sin((i + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x) - 0.5) * 0.6; };
     const pts = (thu: boolean) => rows.map((r, i) => ({ r, i })).filter((x) => typeof x.r[yc] === 'number' && isThu(x.r) === thu)
       .map((x) => ({ name: nm(x.r), value: [groups.indexOf(String(x.r[groupCol])) + jit(x.i), x.r[yc]] }));
     const mean = groups.map((g) => { const v = rows.filter((r) => String(r[groupCol]) === g && typeof r[yc] === 'number').map((r) => r[yc] as number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
     return { height: 340, option: { ...base,
       tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => (p.data?.name ? `${p.data.name}<br>${yc}：${fmt(p.data.value[1])}` : '') },
-      xAxis: { type: 'value', min: -0.5, max: groups.length - 0.5, interval: 1, axisLabel: { color: '#334155', formatter: (v: number) => groups[v] ?? '' }, splitLine: { show: false } },
+      xAxis: { type: 'value', min: -1, max: groups.length, interval: 1, axisLabel: { color: '#334155', formatter: (v: number) => groups[v] ?? '' }, splitLine: { show: false } },
       yAxis: { type: 'value', scale: true, name: yc, ...axis },
       series: [
         { type: 'scatter', symbolSize: 9, itemStyle: { color: 'rgba(47,128,237,.6)' }, data: pts(false) },
