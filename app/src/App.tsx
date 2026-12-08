@@ -654,7 +654,7 @@ export default function App() {
             />
           </svg>
 
-          <div className="relative z-10 mx-auto max-w-6xl">
+          <div className="relative z-10 w-full">
             {dataStatus === 'loading' ? (
               <div className="rounded-2xl border border-[#e5e1d8] bg-white p-12 text-center shadow-[0_2px_12px_rgba(31,51,80,0.04)]">
                 <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[#1f3350] border-t-transparent" />

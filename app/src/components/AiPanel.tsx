@@ -496,7 +496,7 @@ export const AiPanel: React.FC<{
         </div>
       )}
       <div className={page ? 'flex min-h-0 min-w-0 flex-1 flex-col px-4 pb-5 pt-6 sm:px-8 sm:pt-7 lg:h-full' : 'contents'}>
-      <div className={page ? 'mx-auto flex min-h-[640px] w-full max-w-6xl flex-1 flex-col lg:min-h-0' : 'contents'}>
+      <div className={page ? 'flex min-h-[640px] w-full flex-1 flex-col lg:min-h-0' : 'contents'}>
       {page && (
         <header className="space-y-3 pb-4">
           <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
