@@ -89,13 +89,13 @@ function Md({ text }: { text: string }) {
   };
   for (const raw of text.split('\n')) {
     const l = raw.trim();
-    const m = l.match(/^([-•・*]|\d+[.、])\s*(.*)$/);
+    const m = l.match(/^(?:[-•・]|\*(?=\s)|\d+[.、])\s*(.*)$/);
     if (m) {
-      list.push(m[2]);
+      list.push(m[1]);
       continue;
     }
     flush();
-    if (l) blocks.push(<p key={blocks.length} className="mb-1.5">{bold(l)}</p>);
+    if (l) blocks.push(/^\*\*[^*]+\*\*$/.test(l) ? <p key={blocks.length} className="mb-2 font-serif-tc text-[19px] font-bold leading-snug text-[#1f3350]">{l.slice(2, -2)}</p> : <p key={blocks.length} className="mb-1.5">{bold(l)}</p>);
   }
   flush();
   return <div className="text-[16.5px] leading-relaxed text-[#1f2937]">{blocks}</div>;
@@ -183,7 +183,7 @@ function statChart(res: Result): { option: Record<string, unknown>; height: numb
     return { height: 360, option: { ...base, grid: { ...base.grid, top: 54 },
       title: { text: sub, left: 'center', top: 0, textStyle: { fontSize: 13, fontWeight: 'normal', color: '#475569' } },
       tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => (p.data?.name ? `${p.data.name}<br>${yc}：${fmt(p.data.value[1])}` : '') },
-      xAxis: { type: 'value', min: -0.7, max: groups.length - 0.3, interval: 1, axisLabel: { color: '#334155', fontSize: 15, formatter: (v: number) => (Number.isInteger(v) ? groups[v] ?? '' : '') }, splitLine: { show: false } },
+      xAxis: { type: 'value', min: -1, max: groups.length, interval: 1, axisLabel: { color: '#334155', fontSize: 15, formatter: (v: number) => (Number.isInteger(v) ? groups[v] ?? '' : '') }, splitLine: { show: false } },
       yAxis: { type: 'value', scale: true, name: yc, ...axis },
       series: [
         box,
@@ -200,7 +200,7 @@ function statChart(res: Result): { option: Record<string, unknown>; height: numb
     const sxx = all.reduce((a, r) => a + ((r[xc] as number) - mx) ** 2, 0), syy = all.reduce((a, r) => a + ((r[yc] as number) - my) ** 2, 0), sxy = all.reduce((a, r) => a + ((r[xc] as number) - mx) * ((r[yc] as number) - my), 0);
     const b = sxx ? sxy / sxx : 0, rr = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
     const xs = all.map((r) => r[xc] as number), x0 = Math.min(...xs), x1 = Math.max(...xs);
-    return { height: 360, option: { ...base, grid: { ...base.grid, top: 40 },
+    return { height: 380, option: { ...base, grid: { ...base.grid, top: 40, bottom: 34 },
       title: { text: `n=${n}　r = ${rr.toFixed(2)}　R² = ${(rr * rr).toFixed(2)}　斜率 ${b.toFixed(4)}`, left: 'center', top: 0, textStyle: { fontSize: 14, fontWeight: 'normal', color: '#475569' } },
       tooltip: { trigger: 'item', confine: true, formatter: (p: { data: { name?: string; value: number[] } }) => `${p.data.name ?? ''}<br>${xc}：${fmt(p.data.value[0])}<br>${yc}：${fmt(p.data.value[1])}` },
       xAxis: { type: 'value', scale: true, name: xc, nameLocation: 'middle', nameGap: 28, ...axis }, yAxis: { type: 'value', scale: true, name: yc, ...axis },
