@@ -327,7 +327,6 @@ export const AiPanel: React.FC<{
     fetch(`${DATA_BASE_URL}/ai_key.enc.json`).then((r) => (r.ok ? r.json() : null)).then((j) => { setEnc(j); if (!j) setKeyMode('key'); }).catch(() => setKeyMode('key'));
     const k = keyStore.get();
     if (k) useKey(k, !!localStorage.getItem('udataKey')).catch(() => { keyStore.clear(); setKeyOpen(true); });
-    else setKeyOpen(true);   // 第一次使用：直接顯示金鑰設定
   }, []);
 
   useEffect(() => {
@@ -530,7 +529,9 @@ export const AiPanel: React.FC<{
       </div>}
 
       {keyOpen && (
-        <div className={`border-[#e5e1d8] bg-white px-4 py-3 text-[15.5px] ${page ? 'mb-4 rounded-2xl border' : 'border-b'}`}>
+        <div className={page ? 'fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-24' : 'contents'} onClick={page ? () => setKeyOpen(false) : undefined}>
+        <div onClick={(e) => e.stopPropagation()} className={`border-[#e5e1d8] bg-white px-4 py-3 text-[15.5px] ${page ? 'w-full max-w-xl rounded-2xl border p-5 shadow-2xl' : 'border-b'}`}>
+          {page && <div className="mb-3 flex items-center justify-between"><span className="font-serif-tc text-[18px] font-bold text-[#1f3350]">設定學校 AI 金鑰</span><button type="button" onClick={() => setKeyOpen(false)} className="rounded-md px-2 py-0.5 text-[20px] leading-none text-[#64748b] hover:bg-[#f4f2ee]" aria-label="關閉">×</button></div>}
           <div className="mb-2 flex gap-1.5">
             {(['pw', 'key'] as const).map((m) => (
               <button key={m} type="button" onClick={() => setKeyMode(m)} disabled={m === 'pw' && !enc}
@@ -561,6 +562,7 @@ export const AiPanel: React.FC<{
             </div>
           </details>
           <div className="mt-1 text-[13.5px] text-[#94a3b8]">金鑰只存在你的瀏覽器；向圖資處申請學校 LLM API 金鑰，或向校務研究組索取團隊密碼。</div>
+        </div>
         </div>
       )}
 
