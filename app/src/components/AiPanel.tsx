@@ -5,6 +5,7 @@ import { duckdbEngine } from '../services/duckdbService';
 import { runCode } from '../services/pyService';
 import {
   decryptKey,
+  encryptKey,
   explain,
   isStatQuestion,
   MAX_ROWS_STAT,
@@ -274,6 +275,21 @@ export const AiPanel: React.FC<{
   const [sel, setSel] = useState<number | null>(null);
   const handled = useRef(0);
   const [keyErr, setKeyErr] = useState('');
+  const [mkKey, setMkKey] = useState('');
+  const [mkPw, setMkPw] = useState('');
+  const [mkMsg, setMkMsg] = useState('');
+  async function makeKeyFile() {
+    setMkMsg('');
+    if (!/^sk-\S{10,}$/.test(mkKey.trim())) return setMkMsg('金鑰格式不對，應以 sk- 開頭');
+    if (mkPw.length < 12) return setMkMsg('團隊密碼至少 12 個字元（檔案公開在網站上，密碼太短容易被猜出）');
+    const enc = await encryptKey(mkKey.trim(), mkPw);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(enc)], { type: 'application/json' }));
+    a.download = 'ai_key.enc.json';
+    a.click();
+    setMkKey(''); setMkPw('');
+    setMkMsg('已下載 ai_key.enc.json（只有加密後的內容）。把它交給網站管理者放進 data 資料夾，之後輸入團隊密碼即可。');
+  }
   const [enc, setEnc] = useState<EncryptedKey | null>(null);
   const [convos, setConvos] = useState<Convo[]>(loadConvos);
   const [curId, setCurId] = useState<string | null>(null);
@@ -479,9 +495,10 @@ export const AiPanel: React.FC<{
           </div>
         </div>
       )}
-      <div className={page ? 'flex min-h-0 min-w-0 flex-1 flex-col lg:h-full' : 'contents'}>
+      <div className={page ? 'flex min-h-0 min-w-0 flex-1 flex-col px-4 pb-5 pt-6 sm:px-8 sm:pt-7 lg:h-full' : 'contents'}>
+      <div className={page ? 'mx-auto flex min-h-[640px] w-full max-w-6xl flex-1 flex-col lg:min-h-0' : 'contents'}>
       {page && (
-        <header className="space-y-3 px-4 pb-4 pt-6 sm:px-8 sm:pt-7">
+        <header className="space-y-3 pb-4">
           <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
             <span>分析工具</span><ChevronRight className="h-3.5 w-3.5 text-[#94a3b8]" /><span className="font-medium text-[#1f3350]">AI 問答</span>
           </div>
@@ -513,7 +530,7 @@ export const AiPanel: React.FC<{
       </div>}
 
       {keyOpen && (
-        <div className="border-b border-[#e5e1d8] bg-white px-4 py-3 text-[15.5px]">
+        <div className={`border-[#e5e1d8] bg-white px-4 py-3 text-[15.5px] ${page ? 'mb-4 rounded-2xl border' : 'border-b'}`}>
           <div className="mb-2 flex gap-1.5">
             {(['pw', 'key'] as const).map((m) => (
               <button key={m} type="button" onClick={() => setKeyMode(m)} disabled={m === 'pw' && !enc}
@@ -533,11 +550,21 @@ export const AiPanel: React.FC<{
           </label>
           {apiKey && <button type="button" className="mt-1 text-[14px] text-[#b42318] hover:underline" onClick={() => { keyStore.clear(); setApiKey(null); setModels([]); }}>清除金鑰</button>}
           {keyErr && <div className="mt-1 text-[14.5px] text-[#b42318]">{keyErr}</div>}
+          <details className="mt-2 text-[14.5px] text-[#475569]">
+            <summary className="cursor-pointer text-[#1f6bd1]">不想記金鑰？改用「團隊密碼」（管理者設定一次）</summary>
+            <div className="mt-2 space-y-2 rounded-lg bg-[#faf9f6] p-3">
+              <p className="text-[13.5px] text-[#64748b]">輸入金鑰和你自己決定的團隊密碼，會在你的瀏覽器內加密成一個檔案；之後大家只要輸入團隊密碼，不用再記金鑰。金鑰與密碼不會傳出去。</p>
+              <input type="password" value={mkKey} onChange={(e) => setMkKey(e.target.value)} placeholder="學校 LLM API 金鑰（sk- 開頭）" autoComplete="off" className="w-full rounded-lg border border-[#e5e1d8] px-3 py-1.5" />
+              <input type="password" value={mkPw} onChange={(e) => setMkPw(e.target.value)} placeholder="團隊密碼（至少 12 字元）" autoComplete="new-password" className="w-full rounded-lg border border-[#e5e1d8] px-3 py-1.5" />
+              <button type="button" onClick={makeKeyFile} className="rounded-lg border border-[#1f3350] px-3 py-1 font-semibold text-[#1f3350] hover:bg-[#1f3350] hover:text-white">產生加密檔</button>
+              {mkMsg && <div className="text-[13.5px] text-[#475569]">{mkMsg}</div>}
+            </div>
+          </details>
           <div className="mt-1 text-[13.5px] text-[#94a3b8]">金鑰只存在你的瀏覽器；向圖資處申請學校 LLM API 金鑰，或向校務研究組索取團隊密碼。</div>
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1"><div className={`flex min-h-0 flex-col ${page ? 'w-full md:w-[460px] md:shrink-0 md:border-r md:border-[#e5e1d8] lg:w-[500px]' : 'flex-1'}`}><div ref={scroller} className="table-scroll flex-1 overflow-y-auto"><div className="space-y-4 px-4 py-4">
+      <div className={`flex min-h-0 flex-1 ${page ? 'flex-col gap-4 md:flex-row' : ''}`}><div className={`flex min-h-0 flex-col ${page ? 'min-h-[480px] w-full overflow-hidden rounded-2xl border border-[#e5e1d8] bg-white shadow-[0_2px_12px_rgba(31,51,80,0.04)] md:w-[420px] md:shrink-0 lg:w-[460px]' : 'flex-1'}`}><div ref={scroller} className="table-scroll flex-1 overflow-y-auto"><div className="space-y-4 px-4 py-4">
         {!cur && !pending && (
           <div className="rounded-xl border border-[#e5e1d8] bg-white p-4">
             {view && <p className="mb-2 text-[15px] text-[#64748b]">目前畫面：<b className="text-[#1f3350]">{view.name}</b>（{view.level}・{view.year}・{view.peer}），直接問「那私立的呢？」也可以。</p>}
@@ -597,9 +624,9 @@ export const AiPanel: React.FC<{
       </div>
       </div>
       {page && (
-        <div className="table-scroll hidden min-w-0 flex-1 overflow-y-auto bg-[#f4f2ee] p-5 md:block">
+        <div className="table-scroll hidden min-w-0 flex-1 overflow-y-auto rounded-2xl border border-[#e5e1d8] bg-white p-5 shadow-[0_2px_12px_rgba(31,51,80,0.04)] md:block">
           {cur && cur.turns.length > 0 && cur.turns[sel ?? cur.turns.length - 1]?.plan ? (
-            <div className="mx-auto max-w-4xl">
+            <div>
               <ResultCard turn={cur.turns[sel ?? cur.turns.length - 1]} tables={tables} onRerun={(sql) => rerun(sel ?? cur.turns.length - 1, sql)} part="detail" />
             </div>
           ) : (
@@ -607,6 +634,7 @@ export const AiPanel: React.FC<{
           )}
         </div>
       )}
+      </div>
       </div>
       </div>
     </aside>

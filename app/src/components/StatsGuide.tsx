@@ -104,7 +104,7 @@ export function StatsGuide({ tables, onAsk }: { tables: CatalogTable[]; onAsk: (
       </aside>
 
       <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7">
-        <div className="max-w-4xl space-y-5">
+        <div className="mx-auto max-w-6xl space-y-5">
           <header className="space-y-3">
             <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
               <span>分析工具</span>
@@ -115,6 +115,13 @@ export function StatsGuide({ tables, onAsk }: { tables: CatalogTable[]; onAsk: (
             <p className="text-[15px] text-[#64748b]">在左邊選方法和指標，系統會幫你寫好問題，交給 AI 用 Python（scipy、statsmodels）在你的瀏覽器內計算，再用白話說明。</p>
           </header>
 
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {['在左邊選分析方法、報表和指標', '確認下方寫好的問題（可以改成自己的話）', '按「交給 AI 分析」，會切到 AI 問答頁，右邊顯示結果'].map((t, i) => (
+              <li key={t} className="flex items-start gap-3 rounded-2xl border border-[#e5e1d8] bg-white p-4 text-[15px] text-[#334155]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1f3350] text-[14px] font-bold text-white">{i + 1}</span>{t}
+              </li>
+            ))}
+          </ol>
           <section className="space-y-4 rounded-2xl border border-[#e5e1d8] bg-white p-5">
             <div className="text-[14.5px] font-medium text-[#64748b]">要問 AI 的問題（可以直接修改）</div>
             <textarea value={shown} onChange={(e) => { setText(e.target.value); setEdited(true); }} rows={4}
@@ -122,7 +129,7 @@ export function StatsGuide({ tables, onAsk }: { tables: CatalogTable[]; onAsk: (
               className="w-full rounded-lg border border-[#e5e1d8] bg-[#faf9f6] p-3 text-[16px] leading-relaxed text-[#1f2937] focus:border-[#c9a54c] focus:outline-none" />
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" disabled={!shown.trim()} onClick={() => onAsk(shown.trim())}
-                className="rounded-full bg-[#1f3350] px-6 py-2 text-[16px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-40">交給 AI 分析</button>
+                className="rounded-full bg-[#1f3350] px-6 py-2 text-[16px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-40">交給 AI 分析（結果在 AI 問答頁）</button>
               <span className="text-[13.5px] text-[#94a3b8]">第一次需下載 Python 和統計套件（約 40～60MB），之後會快取。</span>
             </div>
           </section>

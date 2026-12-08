@@ -87,6 +87,18 @@ export async function decryptKey(enc: EncryptedKey, pw: string): Promise<string>
   return new TextDecoder().decode(pt);
 }
 
+const b64e = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b)));
+/** 在瀏覽器內把金鑰用團隊密碼加密（格式與 tools/encrypt_key.py、decryptKey 相同）；金鑰與密碼都不會傳到任何地方 */
+export async function encryptKey(apiKey: string, pw: string): Promise<EncryptedKey> {
+  const iter = 600000;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(apiKey));
+  return { salt: b64e(salt), iv: b64e(iv), ct: b64e(ct), iter };
+}
+
 export async function listModels(apiKey: string): Promise<{ ids: string[]; preferred: string }> {
   const res = await fetch(`${AI_API}/models`, { headers: { Authorization: `Bearer ${apiKey}` } });
   if (!res.ok) throw new Error(res.status === 401 ? '金鑰無效或已過期' : `學校 AI 服務回應 ${res.status}`);

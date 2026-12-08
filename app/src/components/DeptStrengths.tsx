@@ -302,7 +302,7 @@ export function DeptStrengths({ ready, tables, schools, focusSchoolCode, focusSc
           </div>
         )}
       </aside>
-      <div className="min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-8 sm:py-7">
+      <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7"><div className="mx-auto max-w-6xl space-y-5">
       <header className="space-y-3">
         <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]">
           <span>分析工具</span>
@@ -349,6 +349,7 @@ export function DeptStrengths({ ready, tables, schools, focusSchoolCode, focusSc
           )}
         </>
       )}
+      </div>
       </div>
     </div>
   );
