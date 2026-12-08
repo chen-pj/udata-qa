@@ -261,7 +261,7 @@ export function DeptStrengths({ ready, tables, schools, focusSchoolCode, focusSc
 
   return (
     <div className="flex min-w-0 flex-1 flex-col lg:flex-row">
-      <aside className="flex w-full shrink-0 flex-col gap-4 bg-[#1f3350] p-4 text-white lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-[300px] lg:overflow-hidden">
+      <aside className="flex w-full shrink-0 flex-col gap-4 bg-[#1f3350] p-4 text-white lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-[276px] lg:overflow-hidden">
         <div>
           <div className="mb-3 text-[15px] font-semibold text-white/90">比較條件</div>
           <label className="mb-1 block text-[14px] text-white/60">學制</label>
