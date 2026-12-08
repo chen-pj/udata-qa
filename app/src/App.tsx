@@ -616,6 +616,7 @@ export default function App() {
           />
         )}
 
+        {navTab === 'stats' && <StatsGuide tables={tables} onAsk={askAi} />}
         {navTab === 'dept' && (
           <DeptStrengths
             ready={dataStatus === 'ready'}
@@ -625,7 +626,7 @@ export default function App() {
             focusSchoolName={focusSchoolName}
           />
         )}
-        {navTab !== 'dept' && <main className="relative flex-1 min-w-0 overflow-x-hidden px-4 py-6 sm:px-8 sm:py-7">
+        {navTab !== 'dept' && navTab !== 'stats' && <main className="relative flex-1 min-w-0 overflow-x-hidden px-4 py-6 sm:px-8 sm:py-7">
           {/* Subtle top-right sage & gold decorative curves */}
           <svg
             aria-hidden="true"
@@ -718,8 +719,6 @@ export default function App() {
                   </div>
                 </section>
               )
-            ) : navTab === 'stats' ? (
-              <StatsGuide tables={tables} onAsk={askAi} />
             ) : navTab === 'ai' ? (
               <div />
             ) : navTab === 'guide' ? (
