@@ -36,6 +36,11 @@ import {
   normalizeCatalog,
   normalizeSchools,
   PEER_GROUP_OPTIONS,
+  PEER_SCOPE_OPTIONS,
+  joinPeerGroup,
+  splitPeerGroup,
+  type PeerOwn,
+  type PeerScope,
   pickDefaultMetricColumn,
   TUNGHAI_CODE,
 } from './utils/catalogUtils';
@@ -806,26 +811,36 @@ export default function App() {
                       </select>
                     </div>
 
-                    {/* 2. 比較對象 */}
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="filter-peer"
-                        className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap"
-                      >
+                    {/* 2. 比較對象：範圍＋公私立（公私立直接列出，一眼看到目前是哪一種） */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label htmlFor="filter-peer" className="text-[14.5px] font-medium text-[#64748b] whitespace-nowrap">
                         比較對象
                       </label>
                       <select
                         id="filter-peer"
-                        value={peerGroup}
-                        onChange={(e) => setPeerGroup(e.target.value as PeerGroupKey)}
-                        className="w-full lg:w-auto min-w-[160px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
+                        value={splitPeerGroup(peerGroup).scope}
+                        onChange={(e) => setPeerGroup(joinPeerGroup(e.target.value as PeerScope, splitPeerGroup(peerGroup).own))}
+                        className="min-w-[130px] rounded-lg border border-[#e5e1d8] bg-[#faf9f6] px-3 py-1.5 text-[14.5px] font-medium text-[#1f3350] focus:border-[#c9a54c] focus:bg-white focus:outline-none"
                       >
-                        {PEER_GROUP_OPTIONS.map((opt) => (
-                          <option key={opt.key} value={opt.key}>
-                            {opt.label}
-                          </option>
+                        {PEER_SCOPE_OPTIONS.map((opt) => (
+                          <option key={opt.key} value={opt.key}>{opt.label}</option>
                         ))}
                       </select>
+                      <div role="group" aria-label="公私立" className="flex rounded-lg border border-[#e5e1d8] bg-[#faf9f6] p-0.5 text-[14.5px] font-medium">
+                        {([['any', '公＋私'], ['public', '公立'], ['private', '私立']] as [PeerOwn, string][]).map(([k, label]) => {
+                          const on = splitPeerGroup(peerGroup).own === k;
+                          return (
+                            <button
+                              key={k}
+                              type="button"
+                              onClick={() => setPeerGroup(joinPeerGroup(splitPeerGroup(peerGroup).scope, k))}
+                              className={`rounded-md px-3 py-1 transition-colors ${on ? 'bg-[#1f3350] text-white' : 'text-[#475569] hover:bg-white'}`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     {/* 3. 學校 */}

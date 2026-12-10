@@ -28,6 +28,8 @@ export const PEER_GROUP_OPTIONS: { key: PeerGroupKey; label: string; description
   { key: 'central_general', label: '中部一般大學', description: '中部地區一般大學（含公私立）' },
   { key: 'central_public_general', label: '中部公立一般大學', description: '中部地區公立一般大學' },
   { key: 'central_private_general', label: '中部私立一般大學', description: '中部地區私立一般大學' },
+  { key: 'all_public', label: '全部公立學校', description: '全國公立大專校院（含技專）' },
+  { key: 'all_private', label: '全部私立學校', description: '全國私立大專校院（含技專）' },
   { key: 'all', label: '全部學校', description: '全國所有大專校院（含一般大學與技專校院）' },
 ];
 
@@ -199,6 +201,24 @@ export function normalizeSchools(raw: unknown): SchoolInfo[] {
   }));
 }
 
+export type PeerScope = 'general' | 'central' | 'all';
+export type PeerOwn = 'any' | 'public' | 'private';
+export const PEER_SCOPE_OPTIONS: { key: PeerScope; label: string }[] = [
+  { key: 'general', label: '一般大學' },
+  { key: 'central', label: '中部一般大學' },
+  { key: 'all', label: '全部學校' },
+];
+export function splitPeerGroup(key: PeerGroupKey): { scope: PeerScope; own: PeerOwn } {
+  const own: PeerOwn = key.includes('public') ? 'public' : key.includes('private') ? 'private' : 'any';
+  const scope: PeerScope = key.startsWith('central') ? 'central' : key.startsWith('all') ? 'all' : 'general';
+  return { scope, own };
+}
+export function joinPeerGroup(scope: PeerScope, own: PeerOwn): PeerGroupKey {
+  if (scope === 'all') return own === 'public' ? 'all_public' : own === 'private' ? 'all_private' : 'all';
+  const base = scope === 'central' ? 'central_' : '';
+  return `${base}${own === 'public' ? 'public_' : own === 'private' ? 'private_' : ''}general` as PeerGroupKey;
+}
+
 export function filterSchoolsByPeerGroup(
   schools: SchoolInfo[],
   group: PeerGroupKey,
@@ -227,6 +247,10 @@ export function filterSchoolsByPeerGroup(
           s.ownership.includes('私') &&
           s.region.includes('中'),
       );
+    case 'all_public':
+      return schools.filter((s) => s.ownership.includes('公'));
+    case 'all_private':
+      return schools.filter((s) => s.ownership.includes('私'));
     case 'all':
     default:
       return schools;

@@ -15,6 +15,8 @@ export type PeerGroupKey =
   | 'central_general'
   | 'central_public_general'
   | 'central_private_general'
+  | 'all_public'
+  | 'all_private'
   | 'all';
 
 export type LevelKey = '校' | '校(含學制班別)' | '系所';
