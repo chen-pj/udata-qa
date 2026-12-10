@@ -15,6 +15,7 @@ interface Kpi {
   dir: Dir;
   extra?: ExtraFilter[];
   wan?: boolean;
+  more?: boolean; // 放在「更多指標」
 }
 
 const KPIS: Kpi[] = [
@@ -22,10 +23,10 @@ const KPIS: Kpi[] = [
   { id: 'reg', tableId: 'stat_university_registration_rate', col: '全校新生註冊率', label: '新生註冊率', ask: '錄取的新生有多少人來報到', unit: '%', dir: 'high' },
   { id: 'stable', tableId: 'studb_university_student_school_attendance_rate', col: '前一學年度學生就學穩定率', label: '學士班就學穩定率', ask: '上學年的學生，這學年還在學的比例', unit: '%', dir: 'high', extra: [{ col: '學制班別', value: '學士班(日間)' }] },
   { id: 'ratio', tableId: 'stat_university_teacher_student_ratio', col: '日間生師比', label: '日間生師比', ask: '平均每位老師帶幾位學生（越低越好）', dir: 'low' },
-  { id: 'teacher', tableId: 'stat_university_regular_teacher', col: '專任教師數-教師總數總計', label: '專任教師數', ask: '全校專任老師人數', unit: '人', dir: 'none' },
   { id: 'fund', tableId: 'sird_industry_cooperative_research_project_ratio', col: '專任教師每師平均承接計畫總經費', label: '每位老師承接計畫經費', ask: '老師平均爭取到的計畫經費', dir: 'high', wan: true },
   { id: 'foreign', tableId: 'stat_foreign_student_group_by_identity', col: '境外學位生總人數(A)(A=B+C+D+E)小計', label: '境外學位生數', ask: '正在修讀學位的境外學生人數', unit: '人', dir: 'none' },
   { id: 'tuition', tableId: 'accounting_private_tuitions_fees_income', col: '學雜費收入占總收入之比率', label: '學雜費占總收入', ask: '學校收入有多少靠學費（僅私立學校有資料）', unit: '%', dir: 'none' },
+  { id: 'teacher', tableId: 'stat_university_regular_teacher', col: '專任教師數-教師總數總計', label: '專任教師數', ask: '全校專任老師人數', unit: '人', dir: 'none', more: true },
 ];
 
 interface Card {
@@ -54,6 +55,7 @@ export function Overview({
   schools: SchoolInfo[];
   onOpen: (tableId: string, colName: string, own: 'private' | 'any') => void;
 }) {
+  const [showMore, setShowMore] = useState(false);
   const [own, setOwn] = useState<'private' | 'any'>('private');
   const [data, setData] = useState<Record<string, State>>({});
   const peers = useMemo(() => filterSchoolsByPeerGroup(schools, own === 'private' ? 'private_general' : 'general'), [schools, own]);
@@ -138,6 +140,7 @@ export function Overview({
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7">
         <div className="flex items-center gap-1.5 text-[14.5px] text-[#64748b]"><span>首頁</span><ChevronRight className="h-3.5 w-3.5" /><span className="text-[#1f3350]">總覽</span></div>
         <h1 className="mt-1.5 font-serif-tc text-2xl font-bold leading-tight text-[#1f3350] sm:text-[30px]">東海大學　校務重點總覽</h1>
+        <p className="mt-1.5 text-[15.5px] text-[#64748b]">東海和同類學校比，目前在哪個位置。點任一張卡片，看完整排名與各校比較。</p>
 
         <div className="mt-4 rounded-2xl border border-[#e5e1d8] bg-white p-5 shadow-[0_2px_12px_rgba(31,51,80,0.04)] sm:p-6">
           {!loaded && dirCards.length === 0 ? (
@@ -155,11 +158,11 @@ export function Overview({
           )}
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {KPIS.map((k) => {
-            const s = data[k.id];
-            if (!s) return <div key={k.id} className="h-[236px] animate-pulse rounded-2xl border border-[#e5e1d8] bg-white/70" />;
-            if (s.status !== 'ok') {
+        {(() => {
+          const render = (list: Kpi[]) => list.map((k) => {
+            const st = data[k.id];
+            if (!st) return <div key={k.id} className="h-[236px] animate-pulse rounded-2xl border border-[#e5e1d8] bg-white/70" />;
+            if (st.status !== 'ok') {
               return (
                 <div key={k.id} className="rounded-2xl border border-dashed border-[#d9d4c7] bg-white/60 p-5">
                   <div className="text-[17px] font-bold text-[#1f3350]">{k.label}</div>
@@ -167,10 +170,24 @@ export function Overview({
                 </div>
               );
             }
-            const c = s.card;
-            return <KpiCard key={k.id} c={c} peerName={peerName} onOpen={() => onOpen(c.kpi.tableId, c.colName, own)} />;
-          })}
-        </div>
+            return <KpiCard key={k.id} c={st.card} peerName={peerName} onOpen={() => onOpen(st.card.kpi.tableId, st.card.colName, own)} />;
+          });
+          const main = KPIS.filter((k) => !k.more), more = KPIS.filter((k) => k.more);
+          return (
+            <>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{render(main)}</div>
+              {more.length > 0 && (
+                <div className="mt-5">
+                  <button type="button" onClick={() => setShowMore((v) => !v)}
+                    className="rounded-lg border border-[#d9d4c7] bg-white px-4 py-2 text-[15.5px] font-semibold text-[#1f3350] hover:border-[#c9a54c]">
+                    {showMore ? '收起' : `更多指標（${more.length}）`}
+                  </button>
+                  {showMore && <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{render(more)}</div>}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </main>
     </div>
   );
