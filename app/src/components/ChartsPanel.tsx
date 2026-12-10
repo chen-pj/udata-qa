@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 // 台灣光點地圖（three.js）只在點到「台灣地圖」時才下載，首頁不會變慢
 const GlowMapView = lazy(() => import('./GlowMapView').then((m) => ({ default: m.GlowMapView })));
 import type {
@@ -369,8 +369,19 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
     };
   }, [displayRows]);
 
+  // 依容器實際寬度畫 SVG，字才會與頁面其他文字同大小（不隨縮放放大）
+  const secRef = useRef<HTMLElement>(null);
+  const [boxW, setBoxW] = useState(860);
+  useEffect(() => {
+    const el = secRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBoxW(Math.max(520, Math.round(el.clientWidth - 56))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <section className="rounded-2xl border border-[#e5e1d8] bg-white p-5 sm:p-6 shadow-[0_2px_12px_rgba(31,51,80,0.04)]">
+    <section ref={secRef} className="rounded-2xl border border-[#e5e1d8] bg-white p-5 sm:p-6 shadow-[0_2px_12px_rgba(31,51,80,0.04)]">
       {/* Top Row: Conclusion Title + Chart Type Tabs */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
@@ -521,7 +532,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                   const maxLabel = Math.max(...displayRows.map((r) => shortSchoolName(r.schoolName).length + (r.deptNames ? Math.min(r.deptNames.length, 18) + 1 : 0) + 4));
                   const leftPad = Math.min(420, Math.max(150, maxLabel * 13 + 16));
                   const rightPad = 76;
-                  const svgW = 860;
+                  const svgW = boxW;
                   const plotW = svgW - leftPad - rightPad;
                   const svgH = topPad + displayRows.length * rowH + bottomPad;
                   const xPos = (val: number) =>
@@ -688,7 +699,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               </div>
 
               {(() => {
-                const svgW = 860;
+                const svgW = boxW;
                 const svgH = 320;
                 const padL = 76;
                 const padR = 36;
@@ -871,7 +882,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               </div>
 
               {(() => {
-                const svgW = 860;
+                const svgW = boxW;
                 const svgH = 310;
                 const padL = 56;
                 const padR = 24;
@@ -1134,7 +1145,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               </div>
 
               {(() => {
-                const svgW = 860;
+                const svgW = boxW;
                 const svgH = 330;
                 const padL = 76;
                 const padR = 32;
