@@ -478,7 +478,7 @@ function HeatMap({ series, years, fmt, yr }: { series: Series[]; years: string[]
       <table className="w-full border-separate" style={{ borderSpacing: 3 }}>
         <thead>
           <tr>
-            <th />
+            <th className="w-[1%]" />
             {years.map((y) => (
               <th key={y} className="px-2 pb-1 text-center text-[14px] font-medium text-[#64748b]">{yr(y)}</th>
             ))}
@@ -487,7 +487,7 @@ function HeatMap({ series, years, fmt, yr }: { series: Series[]; years: string[]
         <tbody>
           {series.map((s) => (
             <tr key={s.key}>
-              <th className={`whitespace-nowrap pr-3 text-right text-[14.5px] ${s.isFocus ? 'font-bold text-[#e07a2e]' : 'font-normal text-[#334155]'}`}>
+              <th className={`w-[1%] whitespace-nowrap pr-3 text-left text-[14.5px] ${s.isFocus ? 'font-bold text-[#e07a2e]' : 'font-normal text-[#334155]'}`}>
                 {s.isFocus ? '★ ' : ''}{s.label}
               </th>
               {s.values.map((v, i) => {
