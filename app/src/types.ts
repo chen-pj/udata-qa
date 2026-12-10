@@ -10,8 +10,10 @@ export type ChartTabKey =
 
 export type PeerGroupKey =
   | 'general'
+  | 'public_general'
   | 'private_general'
   | 'central_general'
+  | 'central_public_general'
   | 'central_private_general'
   | 'all';
 

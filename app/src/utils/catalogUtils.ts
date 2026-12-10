@@ -23,8 +23,10 @@ export const CATEGORY_ORDER = [
 
 export const PEER_GROUP_OPTIONS: { key: PeerGroupKey; label: string; description: string }[] = [
   { key: 'general', label: '一般大學', description: '全國一般大學（含公私立）' },
+  { key: 'public_general', label: '公立一般大學', description: '全國公立一般大學' },
   { key: 'private_general', label: '私立一般大學', description: '全國私立一般大學' },
   { key: 'central_general', label: '中部一般大學', description: '中部地區一般大學（含公私立）' },
+  { key: 'central_public_general', label: '中部公立一般大學', description: '中部地區公立一般大學' },
   { key: 'central_private_general', label: '中部私立一般大學', description: '中部地區私立一般大學' },
   { key: 'all', label: '全部學校', description: '全國所有大專校院（含一般大學與技專校院）' },
 ];
@@ -204,6 +206,12 @@ export function filterSchoolsByPeerGroup(
   switch (group) {
     case 'general':
       return schools.filter((s) => s.schoolType.includes('一般'));
+    case 'public_general':
+      return schools.filter((s) => s.schoolType.includes('一般') && s.ownership.includes('公'));
+    case 'central_public_general':
+      return schools.filter(
+        (s) => s.schoolType.includes('一般') && s.ownership.includes('公') && s.region.includes('中'),
+      );
     case 'private_general':
       return schools.filter(
         (s) => s.schoolType.includes('一般') && s.ownership.includes('私'),
