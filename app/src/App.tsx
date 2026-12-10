@@ -74,7 +74,7 @@ export default function App() {
   const [selectedLevelId, setSelectedLevelId] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<string | number>('');
   const [availableYears, setAvailableYears] = useState<(string | number)[]>([]);
-  const [peerGroup, setPeerGroup] = useState<PeerGroupKey>('general');
+  const [peerGroup, setPeerGroup] = useState<PeerGroupKey>('private_general');
   const [focusSchoolCode, setFocusSchoolCode] = useState<string>(TUNGHAI_CODE);
   const [selectedDept, setSelectedDept] = useState<string>('');
   // 學制層級、系所層級：學制與日間/進修篩選（預設日間學士班），避免不同學制混在一起比
