@@ -25,7 +25,7 @@ const KPIS: Kpi[] = [
   { id: 'ratio', tableId: 'stat_university_teacher_student_ratio', col: '日間生師比', label: '日間生師比', ask: '平均每位老師帶幾位學生（越低越好）', dir: 'low' },
   { id: 'fund', tableId: 'sird_industry_cooperative_research_project_ratio', col: '專任教師每師平均承接計畫總經費', label: '每位老師承接計畫經費', ask: '老師平均爭取到的計畫經費', dir: 'high', wan: true },
   { id: 'foreign', tableId: 'stat_foreign_student_group_by_identity', col: '境外學位生總人數(A)(A=B+C+D+E)小計', label: '境外學位生數', ask: '正在修讀學位的境外學生人數', unit: '人', dir: 'none' },
-  { id: 'tuition', tableId: 'accounting_private_tuitions_fees_income', col: '學雜費收入占總收入之比率', label: '學雜費占總收入', ask: '學校收入有多少靠學費（僅私立學校有資料）', unit: '%', dir: 'none' },
+  { id: 'tuition', tableId: 'accounting_private_tuitions_fees_income', col: '學雜費收入占總收入之比率', label: '學雜費占總收入', ask: '學校收入有多少靠學費（僅私立學校有資料）', unit: '%', dir: 'none', more: true },
   { id: 'teacher', tableId: 'stat_university_regular_teacher', col: '專任教師數-教師總數總計', label: '專任教師數', ask: '全校專任老師人數', unit: '人', dir: 'none', more: true },
 ];
 
@@ -128,7 +128,7 @@ export function Overview({
           <div className="mb-2 text-[15px] font-semibold text-white/90">和誰比？</div>
           <div className="flex gap-1 rounded-lg bg-white/10 p-1">{seg('private', '私立')}{seg('any', '公＋私')}</div>
           <p className="mt-2 text-[13.5px] leading-snug text-white/65">
-            {own === 'private' ? '只和私立一般大學比（東海同屬此類）。' : '和公立、私立一般大學一起比。'}共 {peers.length} 所。
+            {own === 'private' ? '只和私立一般大學比（東海同屬此類）。' : '和公立、私立一般大學一起比。'}共 {peers.length} 所，實際比較的學校數以各卡片為準（有些學校當年沒資料）。
           </p>
         </div>
         <div className="hidden text-[13.5px] leading-relaxed text-white/65 lg:block">
@@ -148,7 +148,7 @@ export function Overview({
           ) : (
             <>
               <p className="font-serif-tc text-[22px] font-bold leading-snug text-[#1f3350] sm:text-[26px]">
-                在{peerName} {peers.length} 所中，東海有 <span className="text-[#2e7d5b]">{good.length}</span> 項重點指標排前三分之一，
+                在{peerName}（有資料的 {Math.max(...dirCards.map((c) => c.total))} 所）中，東海有 <span className="text-[#2e7d5b]">{good.length}</span> 項重點指標排前三分之一，
                 <span className={weak.length > 0 ? 'text-[#d2493f]' : 'text-[#2e7d5b]'}>{weak.length}</span> 項排後三分之一。
               </p>
               <p className="mt-2 text-[14.5px] text-[#64748b]">
