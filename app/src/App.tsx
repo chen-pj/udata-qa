@@ -1,9 +1,10 @@
 import { DeptStrengths } from './components/DeptStrengths';
 import { StatsGuide } from './components/StatsGuide';
+import { Overview } from './components/Overview';
 import { DeptPicker } from './components/DeptPicker';
 import { EXCLUDE_KEY } from './services/duckdbService';
 import { SchoolCompare } from './components/SchoolCompare';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, FolderOpen, Menu } from 'lucide-react';
 import { AiPanel } from './components/AiPanel';
 import { ChartsPanel } from './components/ChartsPanel';
@@ -46,10 +47,20 @@ import {
 } from './utils/catalogUtils';
 
 export default function App() {
-  const [navTab, setNavTab] = useState<NavTab>('browse');
+  const [navTab, setNavTab] = useState<NavTab>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [inject, setInject] = useState<{ id: number; q: string } | null>(null);
+  const pendingMetric = useRef<string | null>(null);
+  const openIndicator = (tableId: string, colName: string, own: 'private' | 'any') => {
+    const g = groupCatalogTables(tables).find((x) => x.levels.some((l) => l.id === tableId));
+    if (!g) return;
+    setPeerGroup(own === 'private' ? 'private_general' : 'general');
+    setChartTab('ranking');
+    if (g.key === selectedGroupKey && selectedLevelId === tableId) setMetricColName(colName);
+    else { pendingMetric.current = colName; setSelectedGroupKey(g.key); setSelectedLevelId(tableId); }
+    setNavTab('browse');
+  };
   const askAi = (q: string) => { setInject({ id: Date.now(), q }); setNavTab('ai'); };
   // 標題捲出畫面後，篩選列上方顯示精簡的指標名稱
   const titleRef = React.useRef<HTMLHeadingElement>(null);
@@ -272,7 +283,9 @@ export default function App() {
 
     const cols = getMetricColumns(selectedTable);
     const defaultCol = pickDefaultMetricColumn(selectedTable, cols);
-    setMetricColName(defaultCol?.name || '');
+    const wantCol = pendingMetric.current ? cols.find((c) => c.name === pendingMetric.current) : null;
+    pendingMetric.current = null;
+    setMetricColName((wantCol || defaultCol)?.name || '');
     const altCol = cols.find((c) => c.name !== defaultCol?.name);
     setSecondaryMetricColName(altCol?.name || '');
     setSelectedDept('');
@@ -531,6 +544,7 @@ export default function App() {
 
         {(() => {
           const items = [
+            { key: 'overview', label: '總覽' },
             { key: 'browse', label: '資料瀏覽' },
             { key: 'dept', label: '學系優勢' },
             { key: 'stats', label: '統計分析' },
@@ -621,6 +635,7 @@ export default function App() {
           />
         )}
 
+        {navTab === 'overview' && <Overview ready={dataStatus === 'ready'} tables={tables} schools={schools} onOpen={openIndicator} />}
         {navTab === 'stats' && <StatsGuide tables={tables} onAsk={askAi} />}
         {navTab === 'dept' && (
           <DeptStrengths
@@ -631,7 +646,7 @@ export default function App() {
             focusSchoolName={focusSchoolName}
           />
         )}
-        {navTab !== 'dept' && navTab !== 'stats' && <main className="relative flex-1 min-w-0 overflow-x-hidden px-4 py-6 sm:px-8 sm:py-7">
+        {navTab !== 'dept' && navTab !== 'stats' && navTab !== 'overview' && <main className="relative flex-1 min-w-0 overflow-x-hidden px-4 py-6 sm:px-8 sm:py-7">
           {/* Subtle top-right sage & gold decorative curves */}
           <svg
             aria-hidden="true"
