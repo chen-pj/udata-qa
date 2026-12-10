@@ -827,7 +827,7 @@ export default function App() {
                         ))}
                       </select>
                       <div role="group" aria-label="公私立" className="flex rounded-lg border border-[#e5e1d8] bg-[#faf9f6] p-0.5 text-[14.5px] font-medium">
-                        {([['any', '公＋私'], ['public', '公立'], ['private', '私立']] as [PeerOwn, string][]).map(([k, label]) => {
+                        {([['any', '公＋私'], ['private', '私立']] as [PeerOwn, string][]).map(([k, label]) => {
                           const on = splitPeerGroup(peerGroup).own === k;
                           return (
                             <button
