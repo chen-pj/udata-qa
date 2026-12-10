@@ -294,7 +294,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
         const highStr = formatMetricValue(histogramData.thuBin.end, selectedMetric);
         return `高於 ${pct}% 的學校｜東海位於 ${lowStr}～${highStr} 區間`;
       }
-      return `${peerGroupLabel}數值分布（共 ${rankingRows.length} 校）`;
+      return `${peerGroupLabel}數值分布（共 ${rankingRows.length} ${deptMode ? '系' : '校'}）`;
     }
 
     if (activeTab === 'composition') {
@@ -517,7 +517,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                   {rankingRows.length > 22 && (
                     <button type="button" onClick={() => setShowAllRanks((v) => !v)}
                       className="rounded-md border border-[#e5e1d8] px-2 py-0.5 text-[#1f3350] hover:border-[#c9a54c]">
-                      {showAllRanks ? '只看前 20 名' : `顯示全部 ${rankingRows.length} ${rankingRows.some((r) => r.deptNames) ? '系' : '校'}`}
+                      {showAllRanks ? '只看前 20 名' : `顯示全部 ${rankingRows.length} ${deptMode || rankingRows.some((r) => r.deptNames) ? '系' : '校'}`}
                     </button>
                   )}
                 </span>
@@ -667,8 +667,10 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               {hoverRanking && (
                 <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg flex flex-col gap-1">
                   <span className="font-semibold text-[#1f3350]">
-                    第 {hoverRanking.rank} 名 · {hoverRanking.row.schoolName}{hoverRanking.row.deptNames ? ` ${hoverRanking.row.deptNames}` : ''}（
-                    {hoverRanking.row.ownership} · {hoverRanking.row.city || hoverRanking.row.region}）
+                    第 {hoverRanking.rank} 名 · {hoverRanking.row.schoolName}{hoverRanking.row.deptNames ? ` ${hoverRanking.row.deptNames}` : ''}
+                    {[hoverRanking.row.ownership, hoverRanking.row.city || hoverRanking.row.region].filter(Boolean).length > 0
+                      ? `（${[hoverRanking.row.ownership, hoverRanking.row.city || hoverRanking.row.region].filter(Boolean).join(' · ')}）`
+                      : ''}
                   </span>
                   <span
                     className="tabular-nums font-bold"
@@ -914,7 +916,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                             textAnchor="end"
                             className="fill-[#64748b] text-[13.5px] tabular-nums"
                           >
-                            {Math.round(t)} 校
+                            {Math.round(t)} {deptMode ? '系' : '校'}
                           </text>
                         </g>
                       );
@@ -981,11 +983,11 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                 <div style={tipStyle} className="rounded-lg border border-[#e5e1d8] bg-white/95 px-3 py-2 text-[14.5px] text-[#1f2937] shadow-lg">
                   <span className="font-semibold text-[#1f3350] tabular-nums">
                     區間 {formatMetricValue(hoverBin.start, selectedMetric ?? undefined)}～
-                    {formatMetricValue(hoverBin.end, selectedMetric ?? undefined)}（{hoverBin.count} 校）：
+                    {formatMetricValue(hoverBin.end, selectedMetric ?? undefined)}（{hoverBin.count} {deptMode ? '系' : '校'}）：
                   </span>
                   <span className="text-[#475569]">
                     {hoverBin.schools.slice(0, 8).join('、')}
-                    {hoverBin.schools.length > 8 ? ` 等 ${hoverBin.schools.length} 校` : ''}
+                    {hoverBin.schools.length > 8 ? ` 等 ${hoverBin.schools.length} ${deptMode ? "系" : "校"}` : ''}
                   </span>
                 </div>
               )}
